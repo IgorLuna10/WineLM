@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+@theme {
+  --color-wine: #881337;
+}
+
+html { font: -apple-system-body; }   /* follows iOS Dynamic Type; verify in Phase 3 */
+body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
