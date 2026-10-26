@@ -19,8 +19,8 @@ import httpx
 from app.pipeline.extraction import VLMBackend, MockVLMBackend
 
 # Primary model requested
-DEFAULT_MODEL = "gemini-3.7-flash"
-FALLBACK_MODELS = ["gemini-3.5-flash", "gemini-3.1-flash-lite", "gemini-3.8-flash", "gemini-flash-latest"]
+DEFAULT_MODEL = "gemini-1.5-flash"
+FALLBACK_MODELS = ["gemini-2.0-flash", "gemini-1.5-flash-8b", "gemini-1.5-pro"]
 DEFAULT_PROJECT = "738731032656"
 DEFAULT_LOCATION = "us-central1"
 
@@ -89,7 +89,7 @@ class GeminiFlashVLM(VLMBackend):
         # Candidate models to try in order
         candidate_models = list(dict.fromkeys([self.model] + FALLBACK_MODELS))
 
-        async with httpx.AsyncClient(timeout=60.0) as client:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(20.0, connect=10.0)) as client:
             last_error: Optional[Exception] = None
 
             for model_id in candidate_models:
@@ -99,7 +99,7 @@ class GeminiFlashVLM(VLMBackend):
                     "x-goog-api-key": self.api_key,
                 }
 
-                max_retries = 3
+                max_retries = 2
                 for attempt in range(1, max_retries + 1):
                     try:
                         resp = await client.post(url, json=payload, headers=headers)
@@ -115,7 +115,7 @@ class GeminiFlashVLM(VLMBackend):
                             # Model not found on this endpoint, try next model
                             break
                         elif resp.status_code in (503, 429):
-                            wait_s = float(attempt * 4)
+                            wait_s = float(attempt * 2)
                             if resp.status_code == 429:
                                 retry_delay = None
                                 try:
@@ -124,11 +124,11 @@ class GeminiFlashVLM(VLMBackend):
                                             retry_delay = float(d["retryDelay"].rstrip("s"))
                                 except Exception:
                                     pass
-                                if retry_delay and retry_delay > 120:
+                                if retry_delay and retry_delay > 60:
                                     print(f"[*] Quota limit reached for {model_id} (retryDelay: {retry_delay:.0f}s). Switching to fallback model...")
                                     break
                                 elif retry_delay:
-                                    wait_s = max(retry_delay + 1.0, wait_s)
+                                    wait_s = max(retry_delay + 0.5, wait_s)
 
                             print(f"[*] Gemini ({model_id}) returned HTTP {resp.status_code} (attempt {attempt}/{max_retries}). Retrying in {wait_s:.1f}s...")
                             await asyncio.sleep(wait_s)
@@ -140,9 +140,13 @@ class GeminiFlashVLM(VLMBackend):
                             print(f"[!] Gemini ({model_id}) returned HTTP {resp.status_code}: {resp.text[:300]}")
                             last_error = RuntimeError(f"HTTP {resp.status_code}: {resp.text[:200]}")
                             break
-                    except (httpx.TimeoutException, httpx.NetworkError) as net_err:
-                        wait_s = float(attempt * 3)
-                        print(f"[*] Network/timeout error calling {model_id} (attempt {attempt}/{max_retries}): {net_err}. Retrying in {wait_s:.1f}s...")
+                    except httpx.TimeoutException as time_err:
+                        print(f"[*] Gemini call timed out for {model_id} (attempt {attempt}/{max_retries})")
+                        last_error = TimeoutError("Gemini VLM extraction timed out.")
+                        break
+                    except httpx.NetworkError as net_err:
+                        wait_s = float(attempt * 2)
+                        print(f"[*] Network error calling {model_id} (attempt {attempt}/{max_retries}): {net_err}. Retrying in {wait_s:.1f}s...")
                         last_error = net_err
                         await asyncio.sleep(wait_s)
 

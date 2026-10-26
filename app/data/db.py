@@ -2,36 +2,62 @@
 
 Provides sub-millisecond barcode lookups and FTS5 full-text search candidate
 retrieval for RapidFuzz re-ranking.
-Designed for offline local storage of European supermarket and cave wines.
+Splits read-only canonical catalog (wines.sqlite) from writable user data (userdata.sqlite).
 """
 
 from __future__ import annotations
 import json
+import os
 import re
 import sqlite3
 import unicodedata
 from pathlib import Path
 from typing import Optional, Dict, Any, List
 
-DEFAULT_DB_PATH = Path(__file__).resolve().parent / "wines.sqlite"
+DEFAULT_CATALOG_DB_PATH = Path(__file__).resolve().parent / "wines.sqlite"
+DEFAULT_USER_DB_PATH = Path(__file__).resolve().parent / "userdata.sqlite"
 SEED_JSON_PATH = Path(__file__).resolve().parent / "reference_wines.json"
 
 
 class SqliteWineDatabase:
-    """Manages local SQLite database with indexing and FTS5 support."""
+    """Manages local SQLite database with indexing, FTS5 support, and device-scoped user data."""
 
-    def __init__(self, db_path: Optional[Path] = None):
-        self.db_path = db_path or DEFAULT_DB_PATH
-        self.db_path.parent.mkdir(parents=True, exist_ok=True)
-        self._init_db()
+    def __init__(
+        self,
+        catalog_db_path: Optional[Path] = None,
+        user_db_path: Optional[Path] = None,
+    ):
+        cat_env = os.getenv("CATALOG_DB_PATH")
+        usr_env = os.getenv("USER_DB_PATH")
+        self.catalog_db_path = catalog_db_path or (Path(cat_env) if cat_env else DEFAULT_CATALOG_DB_PATH)
+        self.user_db_path = user_db_path or (Path(usr_env) if usr_env else DEFAULT_USER_DB_PATH)
 
-    def get_connection(self) -> sqlite3.Connection:
-        con = sqlite3.connect(str(self.db_path))
+        self.catalog_db_path.parent.mkdir(parents=True, exist_ok=True)
+        self.user_db_path.parent.mkdir(parents=True, exist_ok=True)
+
+        self._init_catalog_db()
+        self._init_user_db()
+
+    def get_catalog_connection(self) -> sqlite3.Connection:
+        con = sqlite3.connect(str(self.catalog_db_path))
         con.row_factory = sqlite3.Row
+        con.execute("PRAGMA journal_mode=WAL;")
+        con.execute("PRAGMA busy_timeout=5000;")
         return con
 
-    def _init_db(self):
-        with self.get_connection() as con:
+    # Alias for pipeline compatibility
+    def get_connection(self) -> sqlite3.Connection:
+        return self.get_catalog_connection()
+
+    def get_user_connection(self) -> sqlite3.Connection:
+        con = sqlite3.connect(str(self.user_db_path))
+        con.row_factory = sqlite3.Row
+        con.execute("PRAGMA journal_mode=WAL;")
+        con.execute("PRAGMA busy_timeout=5000;")
+        return con
+
+    def _init_catalog_db(self):
+        with self.get_catalog_connection() as con:
             cur = con.cursor()
             # Main catalog table
             cur.execute("""
@@ -51,11 +77,11 @@ class SqliteWineDatabase:
                     source TEXT DEFAULT 'curated'
                 )
             """)
-            # Fast index on barcode
+            # Fast index on barcode and appellation
             cur.execute("CREATE INDEX IF NOT EXISTS idx_wines_barcode ON wines(barcode)")
             cur.execute("CREATE INDEX IF NOT EXISTS idx_wines_appellation ON wines(appellation)")
 
-            # FTS5 virtual table for full-text candidate searching (with automatic diacritics stripping)
+            # FTS5 virtual table for full-text candidate searching
             cur.execute("""
                 CREATE VIRTUAL TABLE IF NOT EXISTS wines_fts USING fts5(
                     id UNINDEXED,
@@ -81,11 +107,18 @@ class SqliteWineDatabase:
                     VALUES('delete', old.rowid, old.id, old.canonical_producer, old.canonical_wine_name, old.appellation);
                 END;
             """)
+            con.commit()
 
-            # Persistent scan history table (backend holding scans)
+        self._auto_seed_catalog_if_empty()
+
+    def _init_user_db(self):
+        with self.get_user_connection() as con:
+            cur = con.cursor()
+            # Persistent scan history table (scoped by device_id)
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS scan_history (
                     id TEXT PRIMARY KEY,
+                    device_id TEXT NOT NULL DEFAULT 'legacy',
                     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                     barcode TEXT,
                     canonical_producer TEXT,
@@ -97,11 +130,13 @@ class SqliteWineDatabase:
                 )
             """)
             cur.execute("CREATE INDEX IF NOT EXISTS idx_scan_history_created ON scan_history(created_at DESC)")
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_scan_device ON scan_history(device_id)")
 
-            # Cellar inventory table (bottles saved in user's cellar)
+            # Cellar inventory table (scoped by device_id)
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS cellar_bottles (
                     id TEXT PRIMARY KEY,
+                    device_id TEXT NOT NULL DEFAULT 'legacy',
                     wine_id TEXT,
                     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                     canonical_producer TEXT NOT NULL,
@@ -117,14 +152,30 @@ class SqliteWineDatabase:
                 )
             """)
             cur.execute("CREATE INDEX IF NOT EXISTS idx_cellar_producer ON cellar_bottles(canonical_producer)")
-
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_cellar_device ON cellar_bottles(device_id)")
             con.commit()
 
-        # Seed if empty
-        self._auto_seed_if_empty()
+        self._migrate_user_db()
 
-    def _auto_seed_if_empty(self):
-        with self.get_connection() as con:
+    def _migrate_user_db(self):
+        """Ensures device_id column and indices exist in user tables."""
+        with self.get_user_connection() as con:
+            cur = con.cursor()
+            cur.execute("PRAGMA table_info(scan_history)")
+            cols = [row["name"] for row in cur.fetchall()]
+            if cols and "device_id" not in cols:
+                cur.execute("ALTER TABLE scan_history ADD COLUMN device_id TEXT NOT NULL DEFAULT 'legacy'")
+                cur.execute("CREATE INDEX IF NOT EXISTS idx_scan_device ON scan_history(device_id)")
+
+            cur.execute("PRAGMA table_info(cellar_bottles)")
+            cols = [row["name"] for row in cur.fetchall()]
+            if cols and "device_id" not in cols:
+                cur.execute("ALTER TABLE cellar_bottles ADD COLUMN device_id TEXT NOT NULL DEFAULT 'legacy'")
+                cur.execute("CREATE INDEX IF NOT EXISTS idx_cellar_device ON cellar_bottles(device_id)")
+            con.commit()
+
+    def _auto_seed_catalog_if_empty(self):
+        with self.get_catalog_connection() as con:
             cur = con.cursor()
             cur.execute("SELECT COUNT(*) FROM wines")
             count = cur.fetchone()[0]
@@ -137,7 +188,7 @@ class SqliteWineDatabase:
             data = json.load(f)
             wines = data.get("wines", [])
 
-        with self.get_connection() as con:
+        with self.get_catalog_connection() as con:
             cur = con.cursor()
             for w in wines:
                 grapes_val = json.dumps(w.get("grapes", []))
@@ -169,7 +220,7 @@ class SqliteWineDatabase:
         if not barcode:
             return None
         clean = barcode.strip().replace(" ", "").replace("-", "")
-        with self.get_connection() as con:
+        with self.get_catalog_connection() as con:
             cur = con.cursor()
             cur.execute("SELECT * FROM wines WHERE barcode = ?", (clean,))
             row = cur.fetchone()
@@ -183,7 +234,7 @@ class SqliteWineDatabase:
         """Exact lookup by canonical wine ID."""
         if not wine_id:
             return None
-        with self.get_connection() as con:
+        with self.get_catalog_connection() as con:
             cur = con.cursor()
             cur.execute("SELECT * FROM wines WHERE id = ?", (wine_id.strip(),))
             row = cur.fetchone()
@@ -198,7 +249,6 @@ class SqliteWineDatabase:
         if not query or not query.strip():
             return []
 
-        # Sanitize query for FTS5 syntax: replace punctuation with spaces
         clean_text = re.sub(r"[^\w\s]", " ", query)
         clean_tokens = [t for t in clean_text.split() if len(t) > 1]
         if not clean_tokens:
@@ -206,7 +256,7 @@ class SqliteWineDatabase:
 
         fts_query = " OR ".join(f'"{t}"*' for t in clean_tokens[:8])
 
-        with self.get_connection() as con:
+        with self.get_catalog_connection() as con:
             cur = con.cursor()
             try:
                 cur.execute("""
@@ -218,7 +268,6 @@ class SqliteWineDatabase:
                 """, (fts_query, limit))
                 rows = cur.fetchall()
             except sqlite3.OperationalError:
-                # Fallback to standard LIKE matching if FTS syntax error
                 cur.execute("SELECT * FROM wines LIMIT ?", (limit,))
                 rows = cur.fetchall()
 
@@ -230,8 +279,8 @@ class SqliteWineDatabase:
             return candidates
 
     def get_all_wines(self, limit: int = 500) -> List[Dict[str, Any]]:
-        """Returns all registered wines (useful for small benchmarks or in-memory caches)."""
-        with self.get_connection() as con:
+        """Returns all registered canonical wines."""
+        with self.get_catalog_connection() as con:
             cur = con.cursor()
             cur.execute("SELECT * FROM wines LIMIT ?", (limit,))
             rows = cur.fetchall()
@@ -243,10 +292,15 @@ class SqliteWineDatabase:
             return wines
 
     # -------------------------------------------------------------
-    # Scan History Methods (Backend holding past scans)
+    # Scan History Methods (User data scoped by device_id)
     # -------------------------------------------------------------
-    def record_scan(self, response_dict: Dict[str, Any], barcode: Optional[str] = None) -> str:
-        """Stores a scan result and full payload in the backend database."""
+    def record_scan(
+        self,
+        response_dict: Dict[str, Any],
+        barcode: Optional[str] = None,
+        device_id: str = "legacy",
+    ) -> str:
+        """Stores a scan result and full payload in the user database."""
         import uuid
         scan_id = f"scan_{uuid.uuid4().hex[:12]}"
         summary = response_dict.get("summary") or {}
@@ -258,15 +312,16 @@ class SqliteWineDatabase:
         wine_name = (summary.get("match_info") or {}).get("canonical_wine_name")
         vintage = summary.get("vintage")
 
-        with self.get_connection() as con:
+        with self.get_user_connection() as con:
             cur = con.cursor()
             cur.execute("""
                 INSERT INTO scan_history (
-                    id, barcode, canonical_producer, canonical_wine_name,
+                    id, device_id, barcode, canonical_producer, canonical_wine_name,
                     vintage, tier, headline, response_json
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
                 scan_id,
+                device_id,
                 barcode,
                 producer,
                 wine_name,
@@ -278,24 +333,30 @@ class SqliteWineDatabase:
             con.commit()
         return scan_id
 
-    def get_scan_history(self, limit: int = 50, offset: int = 0) -> List[Dict[str, Any]]:
-        """Retrieves past scan entries held by the backend."""
-        with self.get_connection() as con:
+    def get_scan_history(
+        self,
+        device_id: str,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> List[Dict[str, Any]]:
+        """Retrieves past scan entries for a specific device."""
+        with self.get_user_connection() as con:
             cur = con.cursor()
             cur.execute("""
-                SELECT id, created_at, barcode, canonical_producer, canonical_wine_name,
+                SELECT id, device_id, created_at, barcode, canonical_producer, canonical_wine_name,
                        vintage, tier, headline
                 FROM scan_history
+                WHERE device_id = ?
                 ORDER BY created_at DESC
                 LIMIT ? OFFSET ?
-            """, (limit, offset))
+            """, (device_id, limit, offset))
             return [dict(r) for r in cur.fetchall()]
 
-    def get_scan_by_id(self, scan_id: str) -> Optional[Dict[str, Any]]:
-        """Retrieves full scan payload by ID."""
-        with self.get_connection() as con:
+    def get_scan_by_id(self, scan_id: str, device_id: str) -> Optional[Dict[str, Any]]:
+        """Retrieves full scan payload by scan ID and device ID."""
+        with self.get_user_connection() as con:
             cur = con.cursor()
-            cur.execute("SELECT * FROM scan_history WHERE id = ?", (scan_id,))
+            cur.execute("SELECT * FROM scan_history WHERE id = ? AND device_id = ?", (scan_id, device_id))
             row = cur.fetchone()
             if row:
                 d = dict(row)
@@ -304,22 +365,23 @@ class SqliteWineDatabase:
         return None
 
     # -------------------------------------------------------------
-    # Cellar Management Methods (Backend holding user cellar bottles)
+    # Cellar Management Methods (User data scoped by device_id)
     # -------------------------------------------------------------
-    def add_cellar_bottle(self, bottle: Dict[str, Any]) -> Dict[str, Any]:
-        """Saves a bottle to the persistent cellar inventory."""
+    def add_cellar_bottle(self, bottle: Dict[str, Any], device_id: str = "legacy") -> Dict[str, Any]:
+        """Saves a bottle to the persistent cellar inventory for a specific device."""
         import uuid
         bottle_id = bottle.get("id") or f"btl_{uuid.uuid4().hex[:12]}"
-        with self.get_connection() as con:
+        with self.get_user_connection() as con:
             cur = con.cursor()
             cur.execute("""
                 INSERT OR REPLACE INTO cellar_bottles (
-                    id, wine_id, canonical_producer, canonical_wine_name,
+                    id, device_id, wine_id, canonical_producer, canonical_wine_name,
                     cuvee, vintage, appellation, wine_type,
                     bottle_count, storage_location, user_notes, drink_window
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
                 bottle_id,
+                device_id,
                 bottle.get("wine_id"),
                 bottle.get("canonical_producer", "Unknown Estate"),
                 bottle.get("canonical_wine_name", "Unknown Wine"),
@@ -335,23 +397,30 @@ class SqliteWineDatabase:
             con.commit()
 
         bottle["id"] = bottle_id
+        bottle["device_id"] = device_id
         return bottle
 
-    def get_cellar_bottles(self, limit: int = 100, offset: int = 0) -> List[Dict[str, Any]]:
-        """Retrieves all bottles in the cellar inventory."""
-        with self.get_connection() as con:
+    def get_cellar_bottles(
+        self,
+        device_id: str,
+        limit: int = 100,
+        offset: int = 0,
+    ) -> List[Dict[str, Any]]:
+        """Retrieves all bottles in the cellar inventory for a specific device."""
+        with self.get_user_connection() as con:
             cur = con.cursor()
             cur.execute("""
                 SELECT * FROM cellar_bottles
+                WHERE device_id = ?
                 ORDER BY created_at DESC
                 LIMIT ? OFFSET ?
-            """, (limit, offset))
+            """, (device_id, limit, offset))
             return [dict(r) for r in cur.fetchall()]
 
-    def delete_cellar_bottle(self, bottle_id: str) -> bool:
-        """Deletes a bottle from the cellar inventory."""
-        with self.get_connection() as con:
+    def delete_cellar_bottle(self, bottle_id: str, device_id: str) -> bool:
+        """Deletes a bottle from the cellar inventory matching the device ID."""
+        with self.get_user_connection() as con:
             cur = con.cursor()
-            cur.execute("DELETE FROM cellar_bottles WHERE id = ?", (bottle_id,))
+            cur.execute("DELETE FROM cellar_bottles WHERE id = ? AND device_id = ?", (bottle_id, device_id))
             con.commit()
             return cur.rowcount > 0

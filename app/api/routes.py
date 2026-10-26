@@ -2,29 +2,39 @@
 
 Endpoints:
 - POST /api/v1/explain: Upload bottle image(s) -> returns FinalResponse & persists to scan_history
-- GET /api/v1/history: List past scans held in backend
-- GET /api/v1/history/{scan_id}: Retrieve full past scan response
-- GET /api/v1/cellar: List saved bottles in user's cellar
-- POST /api/v1/cellar: Add/save bottle to cellar
-- DELETE /api/v1/cellar/{id}: Remove bottle from cellar
+- GET /api/v1/history: List past scans for the current device
+- GET /api/v1/history/{scan_id}: Retrieve full past scan response for the current device
+- GET /api/v1/cellar: List saved bottles in device cellar
+- POST /api/v1/cellar: Add/save bottle to device cellar
+- DELETE /api/v1/cellar/{id}: Remove bottle from device cellar
 - GET /api/v1/wines/search: Search canonical database candidates
 - GET /api/v1/wines/barcode/{barcode}: Instant barcode lookup
 - GET /api/v1/wines/{wine_id}: Get canonical wine by ID
 - GET /health: Healthcheck and component status
 """
 
+import logging
+import uuid
 from typing import Optional, List, Dict, Any
-from fastapi import APIRouter, UploadFile, File, Form, HTTPException, Depends, Query
+from fastapi import APIRouter, UploadFile, File, Form, HTTPException, Depends, Query, Header, Request
+from slowapi import Limiter
+from slowapi.util import get_remote_address
+
 from app.schemas.response import FinalResponse
 from app.schemas.cellar import CellarBottleCreate, CellarBottleResponse, ScanHistoryItem
 from app.pipeline.orchestrator import WinePipeline
 from app.data.db import SqliteWineDatabase
 
+logger = logging.getLogger(__name__)
 router = APIRouter()
+limiter = Limiter(key_func=get_remote_address)
 
 # Default singleton pipeline instance and database instance
 _pipeline_instance: Optional[WinePipeline] = None
 _db_instance: Optional[SqliteWineDatabase] = None
+
+MAX_UPLOAD_BYTES = 8 * 1024 * 1024
+ALLOWED_TYPES = {"image/jpeg", "image/png", "image/heic", "image/webp"}
 
 
 def get_pipeline() -> WinePipeline:
@@ -41,34 +51,61 @@ def get_db() -> SqliteWineDatabase:
     return _db_instance
 
 
+def device_id(x_device_id: str = Header(..., description="Unique client device UUID")) -> str:
+    """Validates and returns normalized device UUID from X-Device-ID header."""
+    try:
+        return str(uuid.UUID(x_device_id.strip()))
+    except (ValueError, AttributeError):
+        raise HTTPException(status_code=400, detail="Invalid or missing X-Device-ID header.")
+
+
+async def read_limited(f: UploadFile) -> bytes:
+    """Validates MIME type and enforces MAX_UPLOAD_BYTES on uploaded files."""
+    if f.content_type not in ALLOWED_TYPES:
+        raise HTTPException(
+            status_code=415,
+            detail=f"Unsupported image type '{f.content_type}'. Allowed types: {', '.join(sorted(ALLOWED_TYPES))}",
+        )
+    data = await f.read(MAX_UPLOAD_BYTES + 1)
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail=f"Image file '{f.filename}' exceeds 8MB limit.")
+    if len(data) == 0:
+        raise HTTPException(status_code=400, detail=f"Uploaded file '{f.filename}' is empty.")
+    return data
+
+
 @router.get("/health", tags=["system"])
-async def health_check():
+def health_check():
     """Health check verifying pipeline readiness."""
     return {
         "status": "healthy",
-        "service": "Panela.Build Wine Explanation Pipeline",
-        "phase": 1,
+        "service": "WineLM Explanation Pipeline",
+        "phase": 2,
         "features": {
             "hallucination_control": "strict",
             "confidence_tiers": ["identified_wine", "identified_style", "unidentified"],
             "ratings_enabled": False,
             "social_features": False,
-            "backend_persistence": True,
+            "device_scoping": True,
+            "rate_limiting": True,
         }
     }
 
 
 @router.post("/api/v1/explain", response_model=FinalResponse, tags=["explanation"])
+@limiter.limit("10/minute")
 async def explain_wine(
+    request: Request,
     files: List[UploadFile] = File(default=[], description="One or more wine bottle images (e.g. front + back label)"),
     file: Optional[UploadFile] = File(default=None, description="Single image upload fallback"),
     additional_context: Optional[str] = Form(default="", description="Optional hint (e.g. 'Front label' or 'Back label')"),
+    dev_id: str = Depends(device_id),
     pipeline: WinePipeline = Depends(get_pipeline),
     db: SqliteWineDatabase = Depends(get_db),
 ):
     """Processes 1 or multiple wine bottle photographs through the 4-stage pipeline.
     
-    Persists the resulting factual analysis in backend scan history.
+    Persists the resulting factual analysis in backend scan history scoped by device_id.
     """
     upload_list: List[UploadFile] = []
     if files:
@@ -81,11 +118,7 @@ async def explain_wine(
 
     image_bytes_list: List[bytes] = []
     for f in upload_list:
-        if not f.content_type or not f.content_type.startswith("image/"):
-            raise HTTPException(status_code=400, detail=f"File '{f.filename}' must be a valid image.")
-        b = await f.read()
-        if len(b) == 0:
-            raise HTTPException(status_code=400, detail=f"Uploaded file '{f.filename}' is empty.")
+        b = await read_limited(f)
         image_bytes_list.append(b)
 
     try:
@@ -94,85 +127,90 @@ async def explain_wine(
             additional_context=additional_context or "",
         )
 
-        # Automatically hold scan information in backend database
         try:
             barcode = None
             if response.extraction and response.extraction.barcode:
                 barcode = response.extraction.barcode.value
-            db.record_scan(response.model_dump(), barcode=barcode)
-        except Exception as db_err:
-            # Non-blocking logging if history storage fails
-            pass
+            db.record_scan(response.model_dump(), barcode=barcode, device_id=dev_id)
+        except Exception:
+            logger.exception("scan_history persistence failed")
 
         return response
+    except TimeoutError:
+        raise HTTPException(status_code=504, detail="Gemini VLM processing timed out.")
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Pipeline processing failed: {str(exc)}")
 
 
 # -------------------------------------------------------------
-# Backend Scan History Endpoints
+# Backend Scan History Endpoints (Scoped by device_id)
 # -------------------------------------------------------------
 @router.get("/api/v1/history", response_model=List[ScanHistoryItem], tags=["history"])
-async def get_history(
+def get_history(
     limit: int = Query(default=30, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
+    dev_id: str = Depends(device_id),
     db: SqliteWineDatabase = Depends(get_db),
 ):
-    """Returns past bottle scans held by the backend."""
-    return db.get_scan_history(limit=limit, offset=offset)
+    """Returns past bottle scans for the requesting device."""
+    return db.get_scan_history(device_id=dev_id, limit=limit, offset=offset)
 
 
 @router.get("/api/v1/history/{scan_id}", tags=["history"])
-async def get_history_detail(
+def get_history_detail(
     scan_id: str,
+    dev_id: str = Depends(device_id),
     db: SqliteWineDatabase = Depends(get_db),
 ):
-    """Returns complete factual payload for a past scan."""
-    scan = db.get_scan_by_id(scan_id)
+    """Returns complete factual payload for a past scan belonging to the device."""
+    scan = db.get_scan_by_id(scan_id, device_id=dev_id)
     if not scan:
         raise HTTPException(status_code=404, detail=f"Scan '{scan_id}' not found.")
     return scan
 
 
 # -------------------------------------------------------------
-# Backend Cellar Management Endpoints
+# Backend Cellar Management Endpoints (Scoped by device_id)
 # -------------------------------------------------------------
 @router.get("/api/v1/cellar", response_model=List[CellarBottleResponse], tags=["cellar"])
-async def get_cellar(
+def get_cellar(
     limit: int = Query(default=100, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
+    dev_id: str = Depends(device_id),
     db: SqliteWineDatabase = Depends(get_db),
 ):
-    """Returns wine bottles held in the user's cellar inventory."""
-    return db.get_cellar_bottles(limit=limit, offset=offset)
+    """Returns wine bottles held in the device cellar inventory."""
+    return db.get_cellar_bottles(device_id=dev_id, limit=limit, offset=offset)
 
 
 @router.post("/api/v1/cellar", response_model=CellarBottleResponse, tags=["cellar"])
-async def add_bottle_to_cellar(
+def add_bottle_to_cellar(
     bottle: CellarBottleCreate,
+    dev_id: str = Depends(device_id),
     db: SqliteWineDatabase = Depends(get_db),
 ):
-    """Saves a bottle to the persistent cellar inventory held by the backend."""
-    return db.add_cellar_bottle(bottle.model_dump())
+    """Saves a bottle to the persistent cellar inventory for this device."""
+    return db.add_cellar_bottle(bottle.model_dump(), device_id=dev_id)
 
 
 @router.delete("/api/v1/cellar/{bottle_id}", tags=["cellar"])
-async def delete_bottle_from_cellar(
+def delete_bottle_from_cellar(
     bottle_id: str,
+    dev_id: str = Depends(device_id),
     db: SqliteWineDatabase = Depends(get_db),
 ):
-    """Removes a bottle from the cellar inventory."""
-    success = db.delete_cellar_bottle(bottle_id)
+    """Removes a bottle from the device cellar inventory."""
+    success = db.delete_cellar_bottle(bottle_id, device_id=dev_id)
     if not success:
         raise HTTPException(status_code=404, detail=f"Bottle '{bottle_id}' not found in cellar.")
     return {"status": "deleted", "bottle_id": bottle_id}
 
 
 # -------------------------------------------------------------
-# Canonical Database Query Endpoints
+# Canonical Database Query Endpoints (Read-only Catalog)
 # -------------------------------------------------------------
 @router.get("/api/v1/wines/search", tags=["wines"])
-async def search_wines(
+def search_wines(
     q: str = Query(..., min_length=2, description="Search query string"),
     limit: int = Query(default=20, ge=1, le=50),
     db: SqliteWineDatabase = Depends(get_db),
@@ -182,7 +220,7 @@ async def search_wines(
 
 
 @router.get("/api/v1/wines/barcode/{barcode}", tags=["wines"])
-async def get_wine_by_barcode(
+def get_wine_by_barcode(
     barcode: str,
     db: SqliteWineDatabase = Depends(get_db),
 ):
@@ -194,7 +232,7 @@ async def get_wine_by_barcode(
 
 
 @router.get("/api/v1/wines/{wine_id}", tags=["wines"])
-async def get_wine_by_id(
+def get_wine_by_id(
     wine_id: str,
     db: SqliteWineDatabase = Depends(get_db),
 ):
