@@ -857,6 +857,3360 @@
       "grapes": [],
       "abv": 13.0,
       "source": "winery_annotations"
+    },
+    {
+      "id": "ref_chateau_margaux_premier_grand_cru_classe_",
+      "barcode": "3348120000017",
+      "canonical_producer": "Château Margaux",
+      "canonical_wine_name": "Château Margaux Premier Grand Cru Classé",
+      "cuvee": null,
+      "vintage": 2015,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Margaux",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Sauvignon",
+        "Merlot",
+        "Cabernet Franc",
+        "Petit Verdot"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_latour_premier_grand_cru_classe_2",
+      "barcode": "3348120000024",
+      "canonical_producer": "Château Latour",
+      "canonical_wine_name": "Château Latour Premier Grand Cru Classé",
+      "cuvee": null,
+      "vintage": 2014,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Pauillac",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Sauvignon",
+        "Merlot",
+        "Cabernet Franc",
+        "Petit Verdot"
+      ],
+      "abv": 13.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_mouton_rothschild_premier_grand_c",
+      "barcode": "3348120000031",
+      "canonical_producer": "Château Mouton Rothschild",
+      "canonical_wine_name": "Château Mouton Rothschild Premier Grand Cru Classé",
+      "cuvee": null,
+      "vintage": 2016,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Pauillac",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Sauvignon",
+        "Merlot",
+        "Cabernet Franc",
+        "Petit Verdot"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_lafite_rothschild_premier_grand_c",
+      "barcode": "3348120000048",
+      "canonical_producer": "Château Lafite Rothschild",
+      "canonical_wine_name": "Château Lafite Rothschild Premier Grand Cru Classé",
+      "cuvee": null,
+      "vintage": 2017,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Pauillac",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Sauvignon",
+        "Merlot",
+        "Cabernet Franc",
+        "Petit Verdot"
+      ],
+      "abv": 12.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_haut_brion_premier_grand_cru_clas",
+      "barcode": "3348120000055",
+      "canonical_producer": "Château Haut-Brion",
+      "canonical_wine_name": "Château Haut-Brion Premier Grand Cru Classé",
+      "cuvee": null,
+      "vintage": 2015,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Pessac-Léognan",
+      "wine_type": "red",
+      "grapes": [
+        "Merlot",
+        "Cabernet Sauvignon",
+        "Cabernet Franc"
+      ],
+      "abv": 14.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_cheval_blanc_premier_grand_cru_cl",
+      "barcode": "3348120000062",
+      "canonical_producer": "Château Cheval Blanc",
+      "canonical_wine_name": "Château Cheval Blanc Premier Grand Cru Classé A",
+      "cuvee": "Premier Grand Cru Classé A",
+      "vintage": 2016,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Saint-Émilion",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Franc",
+        "Merlot"
+      ],
+      "abv": 14.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_angelus_premier_grand_cru_classe_",
+      "barcode": "3348120000079",
+      "canonical_producer": "Château Angélus",
+      "canonical_wine_name": "Château Angélus Premier Grand Cru Classé",
+      "cuvee": null,
+      "vintage": 2018,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Saint-Émilion",
+      "wine_type": "red",
+      "grapes": [
+        "Merlot",
+        "Cabernet Franc"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_figeac_premier_grand_cru_classe_2",
+      "barcode": "3348120000086",
+      "canonical_producer": "Château Figeac",
+      "canonical_wine_name": "Château Figeac Premier Grand Cru Classé",
+      "cuvee": null,
+      "vintage": 2019,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Saint-Émilion",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Franc",
+        "Cabernet Sauvignon",
+        "Merlot"
+      ],
+      "abv": 14.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_pontet_canet_grand_cru_classe_201",
+      "barcode": "3348120000093",
+      "canonical_producer": "Château Pontet-Canet",
+      "canonical_wine_name": "Château Pontet-Canet Grand Cru Classé",
+      "cuvee": "Grand Cru Classé",
+      "vintage": 2018,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Pauillac",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Sauvignon",
+        "Merlot",
+        "Cabernet Franc",
+        "Petit Verdot"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_pichon_longueville_comtesse_de_la",
+      "barcode": "3348120000109",
+      "canonical_producer": "Château Pichon Longueville Comtesse de Lalande",
+      "canonical_wine_name": "Château Pichon Longueville Comtesse de Lalande Deuxième Grand Cru Classé",
+      "cuvee": "Deuxième Grand Cru Classé",
+      "vintage": 2016,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Pauillac",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Sauvignon",
+        "Merlot",
+        "Cabernet Franc",
+        "Petit Verdot"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_pichon_baron_deuxieme_grand_cru_c",
+      "barcode": "3348120000116",
+      "canonical_producer": "Château Pichon Baron",
+      "canonical_wine_name": "Château Pichon Baron Deuxième Grand Cru Classé",
+      "cuvee": "Deuxième Grand Cru Classé",
+      "vintage": 2017,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Pauillac",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Sauvignon",
+        "Merlot"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_leoville_las_cases_deuxieme_grand",
+      "barcode": "3348120000123",
+      "canonical_producer": "Château Léoville Las Cases",
+      "canonical_wine_name": "Château Léoville Las Cases Deuxième Grand Cru Classé",
+      "cuvee": "Deuxième Grand Cru Classé",
+      "vintage": 2015,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Saint-Julien",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Sauvignon",
+        "Merlot",
+        "Cabernet Franc"
+      ],
+      "abv": 13.8,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_leoville_barton_deuxieme_grand_cr",
+      "barcode": "3348120000130",
+      "canonical_producer": "Château Léoville Barton",
+      "canonical_wine_name": "Château Léoville Barton Deuxième Grand Cru Classé",
+      "cuvee": "Deuxième Grand Cru Classé",
+      "vintage": 2016,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Saint-Julien",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Sauvignon",
+        "Merlot",
+        "Cabernet Franc"
+      ],
+      "abv": 13.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_ducru_beaucaillou_deuxieme_grand_",
+      "barcode": "3348120000147",
+      "canonical_producer": "Château Ducru-Beaucaillou",
+      "canonical_wine_name": "Château Ducru-Beaucaillou Deuxième Grand Cru Classé",
+      "cuvee": "Deuxième Grand Cru Classé",
+      "vintage": 2018,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Saint-Julien",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Sauvignon",
+        "Merlot"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_cos_d_estournel_deuxieme_grand_cr",
+      "barcode": "3348120000154",
+      "canonical_producer": "Château Cos d'Estournel",
+      "canonical_wine_name": "Château Cos d'Estournel Deuxième Grand Cru Classé",
+      "cuvee": "Deuxième Grand Cru Classé",
+      "vintage": 2016,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Saint-Estèphe",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Sauvignon",
+        "Merlot",
+        "Cabernet Franc"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_montrose_deuxieme_grand_cru_class",
+      "barcode": "3348120000161",
+      "canonical_producer": "Château Montrose",
+      "canonical_wine_name": "Château Montrose Deuxième Grand Cru Classé",
+      "cuvee": "Deuxième Grand Cru Classé",
+      "vintage": 2017,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Saint-Estèphe",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Sauvignon",
+        "Merlot",
+        "Cabernet Franc",
+        "Petit Verdot"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_calon_segur_troisieme_grand_cru_c",
+      "barcode": "3348120000178",
+      "canonical_producer": "Château Calon-Ségur",
+      "canonical_wine_name": "Château Calon-Ségur Troisième Grand Cru Classé",
+      "cuvee": "Troisième Grand Cru Classé",
+      "vintage": 2018,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Saint-Estèphe",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Sauvignon",
+        "Merlot",
+        "Cabernet Franc",
+        "Petit Verdot"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_palmer_troisieme_grand_cru_classe",
+      "barcode": "3348120000185",
+      "canonical_producer": "Château Palmer",
+      "canonical_wine_name": "Château Palmer Troisième Grand Cru Classé",
+      "cuvee": "Troisième Grand Cru Classé",
+      "vintage": 2015,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Margaux",
+      "wine_type": "red",
+      "grapes": [
+        "Merlot",
+        "Cabernet Sauvignon",
+        "Petit Verdot"
+      ],
+      "abv": 14.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_beychevelle_quatrieme_grand_cru_c",
+      "barcode": "3348120000192",
+      "canonical_producer": "Château Beychevelle",
+      "canonical_wine_name": "Château Beychevelle Quatrième Grand Cru Classé",
+      "cuvee": "Quatrième Grand Cru Classé",
+      "vintage": 2019,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Saint-Julien",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Sauvignon",
+        "Merlot",
+        "Cabernet Franc",
+        "Petit Verdot"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_talbot_quatrieme_grand_cru_classe",
+      "barcode": "3348120000208",
+      "canonical_producer": "Château Talbot",
+      "canonical_wine_name": "Château Talbot Quatrième Grand Cru Classé",
+      "cuvee": "Quatrième Grand Cru Classé",
+      "vintage": 2018,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Saint-Julien",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Sauvignon",
+        "Merlot",
+        "Petit Verdot"
+      ],
+      "abv": 14.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_batailley_cinquieme_grand_cru_cla",
+      "barcode": "3348120000215",
+      "canonical_producer": "Château Batailley",
+      "canonical_wine_name": "Château Batailley Cinquième Grand Cru Classé",
+      "cuvee": "Cinquième Grand Cru Classé",
+      "vintage": 2016,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Pauillac",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Sauvignon",
+        "Merlot",
+        "Cabernet Franc",
+        "Petit Verdot"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_grand_puy_lacoste_cinquieme_grand",
+      "barcode": "3348120000222",
+      "canonical_producer": "Château Grand-Puy-Lacoste",
+      "canonical_wine_name": "Château Grand-Puy-Lacoste Cinquième Grand Cru Classé",
+      "cuvee": "Cinquième Grand Cru Classé",
+      "vintage": 2019,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Pauillac",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Sauvignon",
+        "Merlot"
+      ],
+      "abv": 14.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_cantemerle_cinquieme_grand_cru_cl",
+      "barcode": "3348120000239",
+      "canonical_producer": "Château Cantemerle",
+      "canonical_wine_name": "Château Cantemerle Cinquième Grand Cru Classé",
+      "cuvee": "Cinquième Grand Cru Classé",
+      "vintage": 2018,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Haut-Médoc",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Sauvignon",
+        "Merlot",
+        "Cabernet Franc",
+        "Petit Verdot"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_sociando_mallet_sociando_mallet_2",
+      "barcode": "3348120000246",
+      "canonical_producer": "Château Sociando-Mallet",
+      "canonical_wine_name": "Château Sociando-Mallet Sociando-Mallet",
+      "cuvee": "Sociando-Mallet",
+      "vintage": 2017,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Haut-Médoc",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Sauvignon",
+        "Merlot",
+        "Cabernet Franc"
+      ],
+      "abv": 13.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_chasse_spleen_chasse_spleen_2018",
+      "barcode": "3348120000253",
+      "canonical_producer": "Château Chasse-Spleen",
+      "canonical_wine_name": "Château Chasse-Spleen Chasse-Spleen",
+      "cuvee": "Chasse-Spleen",
+      "vintage": 2018,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Moulis-en-Médoc",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Sauvignon",
+        "Merlot",
+        "Petit Verdot"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_poujeaux_poujeaux_2019",
+      "barcode": "3348120000260",
+      "canonical_producer": "Château Poujeaux",
+      "canonical_wine_name": "Château Poujeaux Poujeaux",
+      "cuvee": "Poujeaux",
+      "vintage": 2019,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Moulis-en-Médoc",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Sauvignon",
+        "Merlot",
+        "Petit Verdot",
+        "Cabernet Franc"
+      ],
+      "abv": 14.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_gloria_gloria_2018",
+      "barcode": "3348120000277",
+      "canonical_producer": "Château Gloria",
+      "canonical_wine_name": "Château Gloria Gloria",
+      "cuvee": "Gloria",
+      "vintage": 2018,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Saint-Julien",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Sauvignon",
+        "Merlot",
+        "Cabernet Franc",
+        "Petit Verdot"
+      ],
+      "abv": 14.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_d_yquem_premier_cru_superieur_201",
+      "barcode": "3348120000284",
+      "canonical_producer": "Château d'Yquem",
+      "canonical_wine_name": "Château d'Yquem Premier Cru Supérieur",
+      "cuvee": "Premier Cru Supérieur",
+      "vintage": 2017,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Sauternes",
+      "wine_type": "white",
+      "grapes": [
+        "Sémillon",
+        "Sauvignon Blanc"
+      ],
+      "abv": 14.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_climens_premier_cru_classe_2015",
+      "barcode": "3348120000291",
+      "canonical_producer": "Château Climens",
+      "canonical_wine_name": "Château Climens Premier Cru Classé",
+      "cuvee": "Premier Cru Classé",
+      "vintage": 2015,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Sauternes",
+      "wine_type": "white",
+      "grapes": [
+        "Sémillon"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_suduiraut_premier_cru_classe_2016",
+      "barcode": "3348120000307",
+      "canonical_producer": "Château Suduiraut",
+      "canonical_wine_name": "Château Suduiraut Premier Cru Classé",
+      "cuvee": "Premier Cru Classé",
+      "vintage": 2016,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Sauternes",
+      "wine_type": "white",
+      "grapes": [
+        "Sémillon",
+        "Sauvignon Blanc"
+      ],
+      "abv": 14.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_carbonnieux_cru_classe_de_graves_",
+      "barcode": "3348120000314",
+      "canonical_producer": "Château Carbonnieux",
+      "canonical_wine_name": "Château Carbonnieux Cru Classé de Graves Blanc",
+      "cuvee": "Cru Classé de Graves Blanc",
+      "vintage": 2020,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Pessac-Léognan",
+      "wine_type": "white",
+      "grapes": [
+        "Sauvignon Blanc",
+        "Sémillon"
+      ],
+      "abv": 13.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_domaine_de_chevalier_grand_cru_classe_de_",
+      "barcode": "3348120000321",
+      "canonical_producer": "Domaine de Chevalier",
+      "canonical_wine_name": "Domaine de Chevalier Grand Cru Classé de Graves",
+      "cuvee": "Grand Cru Classé de Graves",
+      "vintage": 2018,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Pessac-Léognan",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Sauvignon",
+        "Merlot",
+        "Cabernet Franc",
+        "Petit Verdot"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_pape_clement_grand_cru_classe_de_",
+      "barcode": "3348120000338",
+      "canonical_producer": "Château Pape Clément",
+      "canonical_wine_name": "Château Pape Clément Grand Cru Classé de Graves",
+      "cuvee": "Grand Cru Classé de Graves",
+      "vintage": 2019,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Pessac-Léognan",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Sauvignon",
+        "Merlot",
+        "Cabernet Franc"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_smith_haut_lafitte_grand_cru_clas",
+      "barcode": "3348120000345",
+      "canonical_producer": "Château Smith Haut Lafitte",
+      "canonical_wine_name": "Château Smith Haut Lafitte Grand Cru Classé de Graves",
+      "cuvee": "Grand Cru Classé de Graves",
+      "vintage": 2018,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Pessac-Léognan",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Sauvignon",
+        "Merlot",
+        "Cabernet Franc",
+        "Petit Verdot"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_petrus_petrus_2015",
+      "barcode": "3348120000352",
+      "canonical_producer": "Château Petrus",
+      "canonical_wine_name": "Château Petrus Petrus",
+      "cuvee": "Petrus",
+      "vintage": 2015,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Pomerol",
+      "wine_type": "red",
+      "grapes": [
+        "Merlot"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_le_pin_le_pin_2016",
+      "barcode": "3348120000369",
+      "canonical_producer": "Château Le Pin",
+      "canonical_wine_name": "Château Le Pin Le Pin",
+      "cuvee": "Le Pin",
+      "vintage": 2016,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Pomerol",
+      "wine_type": "red",
+      "grapes": [
+        "Merlot"
+      ],
+      "abv": 14.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_trotanoy_trotanoy_2018",
+      "barcode": "3348120000376",
+      "canonical_producer": "Château Trotanoy",
+      "canonical_wine_name": "Château Trotanoy Trotanoy",
+      "cuvee": "Trotanoy",
+      "vintage": 2018,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Pomerol",
+      "wine_type": "red",
+      "grapes": [
+        "Merlot",
+        "Cabernet Franc"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_gazin_gazin_2019",
+      "barcode": "3348120000383",
+      "canonical_producer": "Château Gazin",
+      "canonical_wine_name": "Château Gazin Gazin",
+      "cuvee": "Gazin",
+      "vintage": 2019,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Pomerol",
+      "wine_type": "red",
+      "grapes": [
+        "Merlot",
+        "Cabernet Sauvignon",
+        "Cabernet Franc"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_la_conseillante_la_conseillante_2",
+      "barcode": "3348120000390",
+      "canonical_producer": "Château La Conseillante",
+      "canonical_wine_name": "Château La Conseillante La Conseillante",
+      "cuvee": "La Conseillante",
+      "vintage": 2017,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Pomerol",
+      "wine_type": "red",
+      "grapes": [
+        "Merlot",
+        "Cabernet Franc"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_l_evangile_l_evangile_2018",
+      "barcode": "3348120000406",
+      "canonical_producer": "Château L'Évangile",
+      "canonical_wine_name": "Château L'Évangile L'Évangile",
+      "cuvee": "L'Évangile",
+      "vintage": 2018,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Pomerol",
+      "wine_type": "red",
+      "grapes": [
+        "Merlot",
+        "Cabernet Franc"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_mouton_cadet_baron_philippe_de_rothschild",
+      "barcode": "3262151000014",
+      "canonical_producer": "Mouton Cadet",
+      "canonical_wine_name": "Mouton Cadet Baron Philippe de Rothschild Rouge",
+      "cuvee": "Baron Philippe de Rothschild Rouge",
+      "vintage": 2021,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Bordeaux",
+      "wine_type": "red",
+      "grapes": [
+        "Merlot",
+        "Cabernet Sauvignon",
+        "Cabernet Franc"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_michel_lynch_bordeaux_rouge_2020",
+      "barcode": "3348120010016",
+      "canonical_producer": "Michel Lynch",
+      "canonical_wine_name": "Michel Lynch Bordeaux Rouge",
+      "cuvee": "Bordeaux Rouge",
+      "vintage": 2020,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Bordeaux",
+      "wine_type": "red",
+      "grapes": [
+        "Merlot",
+        "Cabernet Sauvignon"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_dourthe_n_1_bordeaux_rouge_2020",
+      "barcode": "3172920000012",
+      "canonical_producer": "Dourthe",
+      "canonical_wine_name": "Dourthe N°1 Bordeaux Rouge",
+      "cuvee": "N°1 Bordeaux Rouge",
+      "vintage": 2020,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Bordeaux",
+      "wine_type": "red",
+      "grapes": [
+        "Merlot",
+        "Cabernet Sauvignon"
+      ],
+      "abv": 14.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_bonnet_chateau_bonnet_rouge_2019",
+      "barcode": "3252570000015",
+      "canonical_producer": "Château Bonnet",
+      "canonical_wine_name": "Château Bonnet Château Bonnet Rouge",
+      "cuvee": "Château Bonnet Rouge",
+      "vintage": 2019,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Bordeaux",
+      "wine_type": "red",
+      "grapes": [
+        "Merlot",
+        "Cabernet Sauvignon"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_bonnet_chateau_bonnet_blanc_2022",
+      "barcode": "3252570000022",
+      "canonical_producer": "Château Bonnet",
+      "canonical_wine_name": "Château Bonnet Château Bonnet Blanc",
+      "cuvee": "Château Bonnet Blanc",
+      "vintage": 2022,
+      "country": "France",
+      "region": "Bordeaux",
+      "appellation": "Bordeaux",
+      "wine_type": "white",
+      "grapes": [
+        "Sauvignon Blanc",
+        "Sémillon",
+        "Muscadelle"
+      ],
+      "abv": 12.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_domaine_de_la_romanee_conti_romanee_conti",
+      "barcode": "3256220000016",
+      "canonical_producer": "Domaine de la Romanée-Conti",
+      "canonical_wine_name": "Domaine de la Romanée-Conti Romanée-Conti Grand Cru",
+      "cuvee": "Romanée-Conti Grand Cru",
+      "vintage": 2018,
+      "country": "France",
+      "region": "Bourgogne",
+      "appellation": "Bourgogne",
+      "wine_type": "red",
+      "grapes": [
+        "Pinot Noir"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_domaine_de_la_romanee_conti_la_tache_gran",
+      "barcode": "3256220000023",
+      "canonical_producer": "Domaine de la Romanée-Conti",
+      "canonical_wine_name": "Domaine de la Romanée-Conti La Tâche Grand Cru Monopole",
+      "cuvee": "La Tâche Grand Cru Monopole",
+      "vintage": 2017,
+      "country": "France",
+      "region": "Bourgogne",
+      "appellation": "Bourgogne",
+      "wine_type": "red",
+      "grapes": [
+        "Pinot Noir"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_domaine_armand_rousseau_chambertin_grand_",
+      "barcode": "3256220000030",
+      "canonical_producer": "Domaine Armand Rousseau",
+      "canonical_wine_name": "Domaine Armand Rousseau Chambertin Grand Cru",
+      "cuvee": "Chambertin Grand Cru",
+      "vintage": 2018,
+      "country": "France",
+      "region": "Bourgogne",
+      "appellation": "Bourgogne",
+      "wine_type": "red",
+      "grapes": [
+        "Pinot Noir"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_domaine_armand_rousseau_gevrey_chambertin",
+      "barcode": "3256220000047",
+      "canonical_producer": "Domaine Armand Rousseau",
+      "canonical_wine_name": "Domaine Armand Rousseau Gevrey-Chambertin Clos Saint-Jacques",
+      "cuvee": "Gevrey-Chambertin Clos Saint-Jacques",
+      "vintage": 2019,
+      "country": "France",
+      "region": "Bourgogne",
+      "appellation": "Bourgogne",
+      "wine_type": "red",
+      "grapes": [
+        "Pinot Noir"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_domaine_georges_roumier_bonnes_mares_gran",
+      "barcode": "3256220000054",
+      "canonical_producer": "Domaine Georges Roumier",
+      "canonical_wine_name": "Domaine Georges Roumier Bonnes-Mares Grand Cru",
+      "cuvee": "Bonnes-Mares Grand Cru",
+      "vintage": 2017,
+      "country": "France",
+      "region": "Bourgogne",
+      "appellation": "Bourgogne",
+      "wine_type": "red",
+      "grapes": [
+        "Pinot Noir"
+      ],
+      "abv": 13.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_domaine_georges_roumier_chambolle_musigny",
+      "barcode": "3256220000061",
+      "canonical_producer": "Domaine Georges Roumier",
+      "canonical_wine_name": "Domaine Georges Roumier Chambolle-Musigny",
+      "cuvee": "Chambolle-Musigny",
+      "vintage": 2019,
+      "country": "France",
+      "region": "Bourgogne",
+      "appellation": "Bourgogne",
+      "wine_type": "red",
+      "grapes": [
+        "Pinot Noir"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_domaine_comte_georges_de_vogue_musigny_gr",
+      "barcode": "3256220000078",
+      "canonical_producer": "Domaine Comte Georges de Vogüé",
+      "canonical_wine_name": "Domaine Comte Georges de Vogüé Musigny Grand Cru Cuvée Vieilles Vignes",
+      "cuvee": "Musigny Grand Cru Cuvée Vieilles Vignes",
+      "vintage": 2016,
+      "country": "France",
+      "region": "Bourgogne",
+      "appellation": "Bourgogne",
+      "wine_type": "red",
+      "grapes": [
+        "Pinot Noir"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_domaine_dujac_clos_de_la_roche_grand_cru_",
+      "barcode": "3256220000085",
+      "canonical_producer": "Domaine Dujac",
+      "canonical_wine_name": "Domaine Dujac Clos de la Roche Grand Cru",
+      "cuvee": "Clos de la Roche Grand Cru",
+      "vintage": 2018,
+      "country": "France",
+      "region": "Bourgogne",
+      "appellation": "Bourgogne",
+      "wine_type": "red",
+      "grapes": [
+        "Pinot Noir"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_domaine_leflaive_puligny_montrachet_les_p",
+      "barcode": "3256220000092",
+      "canonical_producer": "Domaine Leflaive",
+      "canonical_wine_name": "Domaine Leflaive Puligny-Montrachet Les Pucelles",
+      "cuvee": "Puligny-Montrachet Les Pucelles",
+      "vintage": 2019,
+      "country": "France",
+      "region": "Bourgogne",
+      "appellation": "Bourgogne",
+      "wine_type": "white",
+      "grapes": [
+        "Chardonnay"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_domaine_des_comtes_lafon_meursault_premie",
+      "barcode": "3256220000108",
+      "canonical_producer": "Domaine des Comtes Lafon",
+      "canonical_wine_name": "Domaine des Comtes Lafon Meursault Premier Cru Charmes",
+      "cuvee": "Meursault Premier Cru Charmes",
+      "vintage": 2018,
+      "country": "France",
+      "region": "Bourgogne",
+      "appellation": "Bourgogne",
+      "wine_type": "white",
+      "grapes": [
+        "Chardonnay"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_domaine_coche_dury_meursault_2019",
+      "barcode": "3256220000115",
+      "canonical_producer": "Domaine Coche-Dury",
+      "canonical_wine_name": "Domaine Coche-Dury Meursault",
+      "cuvee": "Meursault",
+      "vintage": 2019,
+      "country": "France",
+      "region": "Bourgogne",
+      "appellation": "Bourgogne",
+      "wine_type": "white",
+      "grapes": [
+        "Chardonnay"
+      ],
+      "abv": 13.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_maison_louis_latour_corton_charlemagne_gr",
+      "barcode": "3256220000122",
+      "canonical_producer": "Maison Louis Latour",
+      "canonical_wine_name": "Maison Louis Latour Corton-Charlemagne Grand Cru",
+      "cuvee": "Corton-Charlemagne Grand Cru",
+      "vintage": 2018,
+      "country": "France",
+      "region": "Bourgogne",
+      "appellation": "Bourgogne",
+      "wine_type": "white",
+      "grapes": [
+        "Chardonnay"
+      ],
+      "abv": 14.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_maison_louis_jadot_beaune_premier_cru_clo",
+      "barcode": "3535920000017",
+      "canonical_producer": "Maison Louis Jadot",
+      "canonical_wine_name": "Maison Louis Jadot Beaune Premier Cru Clos des Ursules",
+      "cuvee": "Beaune Premier Cru Clos des Ursules",
+      "vintage": 2018,
+      "country": "France",
+      "region": "Bourgogne",
+      "appellation": "Bourgogne",
+      "wine_type": "red",
+      "grapes": [
+        "Pinot Noir"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_maison_louis_jadot_chablis_2022",
+      "barcode": "3535920000024",
+      "canonical_producer": "Maison Louis Jadot",
+      "canonical_wine_name": "Maison Louis Jadot Chablis",
+      "cuvee": "Chablis",
+      "vintage": 2022,
+      "country": "France",
+      "region": "Bourgogne",
+      "appellation": "Chablis",
+      "wine_type": "white",
+      "grapes": [
+        "Chardonnay"
+      ],
+      "abv": 12.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_maison_joseph_drouhin_chablis_reserve_de_",
+      "barcode": "3252370000018",
+      "canonical_producer": "Maison Joseph Drouhin",
+      "canonical_wine_name": "Maison Joseph Drouhin Chablis Réserve de Vaudon",
+      "cuvee": "Chablis Réserve de Vaudon",
+      "vintage": 2021,
+      "country": "France",
+      "region": "Bourgogne",
+      "appellation": "Chablis",
+      "wine_type": "white",
+      "grapes": [
+        "Chardonnay"
+      ],
+      "abv": 12.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_maison_joseph_drouhin_beaune_premier_cru_",
+      "barcode": "3252370000025",
+      "canonical_producer": "Maison Joseph Drouhin",
+      "canonical_wine_name": "Maison Joseph Drouhin Beaune Premier Cru Clos des Mouches Rouge",
+      "cuvee": "Beaune Premier Cru Clos des Mouches Rouge",
+      "vintage": 2018,
+      "country": "France",
+      "region": "Bourgogne",
+      "appellation": "Bourgogne",
+      "wine_type": "red",
+      "grapes": [
+        "Pinot Noir"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_domaine_william_fevre_chablis_premier_cru",
+      "barcode": "3445120000015",
+      "canonical_producer": "Domaine William Fèvre",
+      "canonical_wine_name": "Domaine William Fèvre Chablis Premier Cru Montée de Tonnerre",
+      "cuvee": "Chablis Premier Cru Montée de Tonnerre",
+      "vintage": 2020,
+      "country": "France",
+      "region": "Bourgogne",
+      "appellation": "Chablis",
+      "wine_type": "white",
+      "grapes": [
+        "Chardonnay"
+      ],
+      "abv": 13.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_domaine_william_fevre_chablis_domaine_202",
+      "barcode": "3445120000022",
+      "canonical_producer": "Domaine William Fèvre",
+      "canonical_wine_name": "Domaine William Fèvre Chablis Domaine",
+      "cuvee": "Chablis Domaine",
+      "vintage": 2022,
+      "country": "France",
+      "region": "Bourgogne",
+      "appellation": "Chablis",
+      "wine_type": "white",
+      "grapes": [
+        "Chardonnay"
+      ],
+      "abv": 12.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_domaine_christian_moreau_pere_et_fils_cha",
+      "barcode": "3445120000039",
+      "canonical_producer": "Domaine Christian Moreau Père et Fils",
+      "canonical_wine_name": "Domaine Christian Moreau Père et Fils Chablis Grand Cru Les Clos",
+      "cuvee": "Chablis Grand Cru Les Clos",
+      "vintage": 2019,
+      "country": "France",
+      "region": "Bourgogne",
+      "appellation": "Chablis",
+      "wine_type": "white",
+      "grapes": [
+        "Chardonnay"
+      ],
+      "abv": 13.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_domaine_rene_et_vincent_dauvissat_chablis",
+      "barcode": "3445120000046",
+      "canonical_producer": "Domaine René et Vincent Dauvissat",
+      "canonical_wine_name": "Domaine René et Vincent Dauvissat Chablis Premier Cru La Forest",
+      "cuvee": "Chablis Premier Cru La Forest",
+      "vintage": 2020,
+      "country": "France",
+      "region": "Bourgogne",
+      "appellation": "Chablis",
+      "wine_type": "white",
+      "grapes": [
+        "Chardonnay"
+      ],
+      "abv": 13.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_domaine_francois_raveneau_chablis_premier",
+      "barcode": "3445120000053",
+      "canonical_producer": "Domaine François Raveneau",
+      "canonical_wine_name": "Domaine François Raveneau Chablis Premier Cru Montée de Tonnerre",
+      "cuvee": "Chablis Premier Cru Montée de Tonnerre",
+      "vintage": 2019,
+      "country": "France",
+      "region": "Bourgogne",
+      "appellation": "Chablis",
+      "wine_type": "white",
+      "grapes": [
+        "Chardonnay"
+      ],
+      "abv": 13.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_maison_louis_jadot_bourgogne_pinot_noir_c",
+      "barcode": "3535920000031",
+      "canonical_producer": "Maison Louis Jadot",
+      "canonical_wine_name": "Maison Louis Jadot Bourgogne Pinot Noir Couvent des Jacobins",
+      "cuvee": "Bourgogne Pinot Noir Couvent des Jacobins",
+      "vintage": 2021,
+      "country": "France",
+      "region": "Bourgogne",
+      "appellation": "Bourgogne",
+      "wine_type": "red",
+      "grapes": [
+        "Pinot Noir"
+      ],
+      "abv": 13.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_maison_louis_jadot_bourgogne_chardonnay_c",
+      "barcode": "3535920000048",
+      "canonical_producer": "Maison Louis Jadot",
+      "canonical_wine_name": "Maison Louis Jadot Bourgogne Chardonnay Couvent des Jacobins",
+      "cuvee": "Bourgogne Chardonnay Couvent des Jacobins",
+      "vintage": 2022,
+      "country": "France",
+      "region": "Bourgogne",
+      "appellation": "Bourgogne",
+      "wine_type": "white",
+      "grapes": [
+        "Chardonnay"
+      ],
+      "abv": 13.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_bouchard_pere___fils_bourgogne_pinot_noir",
+      "barcode": "3252590000019",
+      "canonical_producer": "Bouchard Père & Fils",
+      "canonical_wine_name": "Bouchard Père & Fils Bourgogne Pinot Noir Réserve",
+      "cuvee": "Bourgogne Pinot Noir Réserve",
+      "vintage": 2020,
+      "country": "France",
+      "region": "Bourgogne",
+      "appellation": "Bourgogne",
+      "wine_type": "red",
+      "grapes": [
+        "Pinot Noir"
+      ],
+      "abv": 12.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_joseph_drouhin_laforet_bourgogne_pinot_no",
+      "barcode": "3252370000032",
+      "canonical_producer": "Joseph Drouhin",
+      "canonical_wine_name": "Joseph Drouhin Laforêt Bourgogne Pinot Noir",
+      "cuvee": "Laforêt Bourgogne Pinot Noir",
+      "vintage": 2021,
+      "country": "France",
+      "region": "Bourgogne",
+      "appellation": "Bourgogne",
+      "wine_type": "red",
+      "grapes": [
+        "Pinot Noir"
+      ],
+      "abv": 12.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_joseph_drouhin_laforet_bourgogne_chardonn",
+      "barcode": "3252370000049",
+      "canonical_producer": "Joseph Drouhin",
+      "canonical_wine_name": "Joseph Drouhin Laforêt Bourgogne Chardonnay",
+      "cuvee": "Laforêt Bourgogne Chardonnay",
+      "vintage": 2022,
+      "country": "France",
+      "region": "Bourgogne",
+      "appellation": "Bourgogne",
+      "wine_type": "white",
+      "grapes": [
+        "Chardonnay"
+      ],
+      "abv": 12.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_domaine_leflaive_macon_verze_2021",
+      "barcode": "3256220000139",
+      "canonical_producer": "Domaine Leflaive",
+      "canonical_wine_name": "Domaine Leflaive Mâcon-Verzé",
+      "cuvee": "Mâcon-Verzé",
+      "vintage": 2021,
+      "country": "France",
+      "region": "Bourgogne",
+      "appellation": "Bourgogne",
+      "wine_type": "white",
+      "grapes": [
+        "Chardonnay"
+      ],
+      "abv": 13.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_domaine_j_a__ferret_pouilly_fuisse_2020",
+      "barcode": "3535920000055",
+      "canonical_producer": "Domaine J.A. Ferret",
+      "canonical_wine_name": "Domaine J.A. Ferret Pouilly-Fuissé",
+      "cuvee": "Pouilly-Fuissé",
+      "vintage": 2020,
+      "country": "France",
+      "region": "Bourgogne",
+      "appellation": "Bourgogne",
+      "wine_type": "white",
+      "grapes": [
+        "Chardonnay"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_fuisse_pouilly_fuisse_tete_de_cuv",
+      "barcode": "3256220000146",
+      "canonical_producer": "Château Fuissé",
+      "canonical_wine_name": "Château Fuissé Pouilly-Fuissé Tête de Cuvée",
+      "cuvee": "Pouilly-Fuissé Tête de Cuvée",
+      "vintage": 2020,
+      "country": "France",
+      "region": "Bourgogne",
+      "appellation": "Bourgogne",
+      "wine_type": "white",
+      "grapes": [
+        "Chardonnay"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_moet___chandon_brut_imperial",
+      "barcode": "3185370000332",
+      "canonical_producer": "Moët & Chandon",
+      "canonical_wine_name": "Moët & Chandon Brut Impérial",
+      "cuvee": "Brut Impérial",
+      "vintage": null,
+      "country": "France",
+      "region": "Champagne",
+      "appellation": "Champagne",
+      "wine_type": "sparkling",
+      "grapes": [
+        "Pinot Noir",
+        "Meunier",
+        "Chardonnay"
+      ],
+      "abv": 12.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_moet___chandon_dom_perignon_vintage_brut_",
+      "barcode": "3185370000349",
+      "canonical_producer": "Moët & Chandon",
+      "canonical_wine_name": "Moët & Chandon Dom Pérignon Vintage Brut",
+      "cuvee": "Dom Pérignon Vintage Brut",
+      "vintage": 2013,
+      "country": "France",
+      "region": "Champagne",
+      "appellation": "Champagne",
+      "wine_type": "sparkling",
+      "grapes": [
+        "Chardonnay",
+        "Pinot Noir"
+      ],
+      "abv": 12.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_veuve_clicquot_brut_yellow_label",
+      "barcode": "3049610004104",
+      "canonical_producer": "Veuve Clicquot",
+      "canonical_wine_name": "Veuve Clicquot Brut Yellow Label",
+      "cuvee": "Brut Yellow Label",
+      "vintage": null,
+      "country": "France",
+      "region": "Champagne",
+      "appellation": "Champagne",
+      "wine_type": "sparkling",
+      "grapes": [
+        "Pinot Noir",
+        "Chardonnay",
+        "Meunier"
+      ],
+      "abv": 12.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_veuve_clicquot_la_grande_dame_2015",
+      "barcode": "3049610004111",
+      "canonical_producer": "Veuve Clicquot",
+      "canonical_wine_name": "Veuve Clicquot La Grande Dame",
+      "cuvee": "La Grande Dame",
+      "vintage": 2015,
+      "country": "France",
+      "region": "Champagne",
+      "appellation": "Champagne",
+      "wine_type": "sparkling",
+      "grapes": [
+        "Pinot Noir",
+        "Chardonnay"
+      ],
+      "abv": 12.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_champagne_bollinger_special_cuvee_brut",
+      "barcode": "3052850000013",
+      "canonical_producer": "Champagne Bollinger",
+      "canonical_wine_name": "Champagne Bollinger Special Cuvée Brut",
+      "cuvee": "Special Cuvée Brut",
+      "vintage": null,
+      "country": "France",
+      "region": "Champagne",
+      "appellation": "Champagne",
+      "wine_type": "sparkling",
+      "grapes": [
+        "Pinot Noir",
+        "Chardonnay",
+        "Meunier"
+      ],
+      "abv": 12.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_champagne_bollinger_la_grande_annee_2014",
+      "barcode": "3052850000020",
+      "canonical_producer": "Champagne Bollinger",
+      "canonical_wine_name": "Champagne Bollinger La Grande Année",
+      "cuvee": "La Grande Année",
+      "vintage": 2014,
+      "country": "France",
+      "region": "Champagne",
+      "appellation": "Champagne",
+      "wine_type": "sparkling",
+      "grapes": [
+        "Pinot Noir",
+        "Chardonnay"
+      ],
+      "abv": 12.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_champagne_taittinger_brut_reserve",
+      "barcode": "3016570001030",
+      "canonical_producer": "Champagne Taittinger",
+      "canonical_wine_name": "Champagne Taittinger Brut Réserve",
+      "cuvee": "Brut Réserve",
+      "vintage": null,
+      "country": "France",
+      "region": "Champagne",
+      "appellation": "Champagne",
+      "wine_type": "sparkling",
+      "grapes": [
+        "Chardonnay",
+        "Pinot Noir",
+        "Meunier"
+      ],
+      "abv": 12.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_champagne_taittinger_comtes_de_champagne_",
+      "barcode": "3016570001047",
+      "canonical_producer": "Champagne Taittinger",
+      "canonical_wine_name": "Champagne Taittinger Comtes de Champagne Blanc de Blancs",
+      "cuvee": "Comtes de Champagne Blanc de Blancs",
+      "vintage": 2012,
+      "country": "France",
+      "region": "Champagne",
+      "appellation": "Champagne",
+      "wine_type": "sparkling",
+      "grapes": [
+        "Chardonnay"
+      ],
+      "abv": 12.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_pol_roger_brut_reserve",
+      "barcode": "3016570002013",
+      "canonical_producer": "Pol Roger",
+      "canonical_wine_name": "Pol Roger Brut Réserve",
+      "cuvee": "Brut Réserve",
+      "vintage": null,
+      "country": "France",
+      "region": "Champagne",
+      "appellation": "Champagne",
+      "wine_type": "sparkling",
+      "grapes": [
+        "Pinot Noir",
+        "Chardonnay",
+        "Meunier"
+      ],
+      "abv": 12.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_pol_roger_cuvee_sir_winston_churchill_201",
+      "barcode": "3016570002020",
+      "canonical_producer": "Pol Roger",
+      "canonical_wine_name": "Pol Roger Cuvée Sir Winston Churchill",
+      "cuvee": "Cuvée Sir Winston Churchill",
+      "vintage": 2013,
+      "country": "France",
+      "region": "Champagne",
+      "appellation": "Champagne",
+      "wine_type": "sparkling",
+      "grapes": [
+        "Pinot Noir",
+        "Chardonnay"
+      ],
+      "abv": 12.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_louis_roederer_collection_243",
+      "barcode": "3114080000014",
+      "canonical_producer": "Louis Roederer",
+      "canonical_wine_name": "Louis Roederer Collection 243",
+      "cuvee": "Collection 243",
+      "vintage": null,
+      "country": "France",
+      "region": "Champagne",
+      "appellation": "Champagne",
+      "wine_type": "sparkling",
+      "grapes": [
+        "Chardonnay",
+        "Pinot Noir",
+        "Meunier"
+      ],
+      "abv": 12.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_louis_roederer_cristal_millesime_brut_201",
+      "barcode": "3114080000021",
+      "canonical_producer": "Louis Roederer",
+      "canonical_wine_name": "Louis Roederer Cristal Millésimé Brut",
+      "cuvee": "Cristal Millésimé Brut",
+      "vintage": 2014,
+      "country": "France",
+      "region": "Champagne",
+      "appellation": "Champagne",
+      "wine_type": "sparkling",
+      "grapes": [
+        "Pinot Noir",
+        "Chardonnay"
+      ],
+      "abv": 12.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_champagne_ruinart_ruinart_blanc_de_blancs",
+      "barcode": "3185370000356",
+      "canonical_producer": "Champagne Ruinart",
+      "canonical_wine_name": "Champagne Ruinart Ruinart Blanc de Blancs",
+      "cuvee": "Ruinart Blanc de Blancs",
+      "vintage": null,
+      "country": "France",
+      "region": "Champagne",
+      "appellation": "Champagne",
+      "wine_type": "sparkling",
+      "grapes": [
+        "Chardonnay"
+      ],
+      "abv": 12.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_champagne_ruinart_ruinart_rose",
+      "barcode": "3185370000363",
+      "canonical_producer": "Champagne Ruinart",
+      "canonical_wine_name": "Champagne Ruinart Ruinart Rosé",
+      "cuvee": "Ruinart Rosé",
+      "vintage": null,
+      "country": "France",
+      "region": "Champagne",
+      "appellation": "Champagne",
+      "wine_type": "sparkling",
+      "grapes": [
+        "Chardonnay",
+        "Pinot Noir"
+      ],
+      "abv": 12.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_champagne_laurent_perrier_cuvee_rose_brut",
+      "barcode": "3258430000015",
+      "canonical_producer": "Champagne Laurent-Perrier",
+      "canonical_wine_name": "Champagne Laurent-Perrier Cuvée Rosé Brut",
+      "cuvee": "Cuvée Rosé Brut",
+      "vintage": null,
+      "country": "France",
+      "region": "Champagne",
+      "appellation": "Champagne",
+      "wine_type": "sparkling",
+      "grapes": [
+        "Pinot Noir"
+      ],
+      "abv": 12.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_champagne_laurent_perrier_la_cuvee_brut",
+      "barcode": "3258430000022",
+      "canonical_producer": "Champagne Laurent-Perrier",
+      "canonical_wine_name": "Champagne Laurent-Perrier La Cuvée Brut",
+      "cuvee": "La Cuvée Brut",
+      "vintage": null,
+      "country": "France",
+      "region": "Champagne",
+      "appellation": "Champagne",
+      "wine_type": "sparkling",
+      "grapes": [
+        "Chardonnay",
+        "Pinot Noir",
+        "Meunier"
+      ],
+      "abv": 12.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_champagne_billecart_salmon_brut_rose",
+      "barcode": "3113940000011",
+      "canonical_producer": "Champagne Billecart-Salmon",
+      "canonical_wine_name": "Champagne Billecart-Salmon Brut Rosé",
+      "cuvee": "Brut Rosé",
+      "vintage": null,
+      "country": "France",
+      "region": "Champagne",
+      "appellation": "Champagne",
+      "wine_type": "sparkling",
+      "grapes": [
+        "Chardonnay",
+        "Pinot Noir",
+        "Meunier"
+      ],
+      "abv": 12.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_champagne_krug_grande_cuvee_170eme_editio",
+      "barcode": "3258430000039",
+      "canonical_producer": "Champagne Krug",
+      "canonical_wine_name": "Champagne Krug Grande Cuvée 170ème Édition",
+      "cuvee": "Grande Cuvée 170ème Édition",
+      "vintage": null,
+      "country": "France",
+      "region": "Champagne",
+      "appellation": "Champagne",
+      "wine_type": "sparkling",
+      "grapes": [
+        "Pinot Noir",
+        "Chardonnay",
+        "Meunier"
+      ],
+      "abv": 12.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_piper_heidsieck_cuvee_brut",
+      "barcode": "3016570003010",
+      "canonical_producer": "Piper-Heidsieck",
+      "canonical_wine_name": "Piper-Heidsieck Cuvée Brut",
+      "cuvee": "Cuvée Brut",
+      "vintage": null,
+      "country": "France",
+      "region": "Champagne",
+      "appellation": "Champagne",
+      "wine_type": "sparkling",
+      "grapes": [
+        "Pinot Noir",
+        "Meunier",
+        "Chardonnay"
+      ],
+      "abv": 12.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_nicolas_feuillatte_reserve_exclusive_brut",
+      "barcode": "3277730000014",
+      "canonical_producer": "Nicolas Feuillatte",
+      "canonical_wine_name": "Nicolas Feuillatte Réserve Exclusive Brut",
+      "cuvee": "Réserve Exclusive Brut",
+      "vintage": null,
+      "country": "France",
+      "region": "Champagne",
+      "appellation": "Champagne",
+      "wine_type": "sparkling",
+      "grapes": [
+        "Pinot Noir",
+        "Meunier",
+        "Chardonnay"
+      ],
+      "abv": 12.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_e__guigal_cote_rotie_brune_et_blonde_2018",
+      "barcode": "3352270001022",
+      "canonical_producer": "E. Guigal",
+      "canonical_wine_name": "E. Guigal Côte-Rôtie Brune et Blonde",
+      "cuvee": "Côte-Rôtie Brune et Blonde",
+      "vintage": 2018,
+      "country": "France",
+      "region": "Rhône Valley",
+      "appellation": "Côtes du Rhône",
+      "wine_type": "red",
+      "grapes": [
+        "Syrah",
+        "Viognier"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_e__guigal_cote_rotie_la_mouline_2017",
+      "barcode": "3352270001039",
+      "canonical_producer": "E. Guigal",
+      "canonical_wine_name": "E. Guigal Côte-Rôtie La Mouline",
+      "cuvee": "Côte-Rôtie La Mouline",
+      "vintage": 2017,
+      "country": "France",
+      "region": "Rhône Valley",
+      "appellation": "Côtes du Rhône",
+      "wine_type": "red",
+      "grapes": [
+        "Syrah",
+        "Viognier"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_e__guigal_hermitage_rouge_2018",
+      "barcode": "3352270001046",
+      "canonical_producer": "E. Guigal",
+      "canonical_wine_name": "E. Guigal Hermitage Rouge",
+      "cuvee": "Hermitage Rouge",
+      "vintage": 2018,
+      "country": "France",
+      "region": "Rhône Valley",
+      "appellation": "Côtes du Rhône",
+      "wine_type": "red",
+      "grapes": [
+        "Syrah"
+      ],
+      "abv": 14.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_e__guigal_condrieu_2021",
+      "barcode": "3352270001053",
+      "canonical_producer": "E. Guigal",
+      "canonical_wine_name": "E. Guigal Condrieu",
+      "cuvee": "Condrieu",
+      "vintage": 2021,
+      "country": "France",
+      "region": "Rhône Valley",
+      "appellation": "Côtes du Rhône",
+      "wine_type": "white",
+      "grapes": [
+        "Viognier"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_paul_jaboulet_aine_hermitage_la_chapelle_",
+      "barcode": "3352270002012",
+      "canonical_producer": "Paul Jaboulet Aîné",
+      "canonical_wine_name": "Paul Jaboulet Aîné Hermitage La Chapelle",
+      "cuvee": "Hermitage La Chapelle",
+      "vintage": 2017,
+      "country": "France",
+      "region": "Rhône Valley",
+      "appellation": "Côtes du Rhône",
+      "wine_type": "red",
+      "grapes": [
+        "Syrah"
+      ],
+      "abv": 14.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_paul_jaboulet_aine_crozes_hermitage_les_j",
+      "barcode": "3352270002029",
+      "canonical_producer": "Paul Jaboulet Aîné",
+      "canonical_wine_name": "Paul Jaboulet Aîné Crozes-Hermitage Les Jalets",
+      "cuvee": "Crozes-Hermitage Les Jalets",
+      "vintage": 2020,
+      "country": "France",
+      "region": "Rhône Valley",
+      "appellation": "Côtes du Rhône",
+      "wine_type": "red",
+      "grapes": [
+        "Syrah"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_m__chapoutier_crozes_hermitage_les_meyson",
+      "barcode": "3352270003019",
+      "canonical_producer": "M. Chapoutier",
+      "canonical_wine_name": "M. Chapoutier Crozes-Hermitage Les Meysonniers",
+      "cuvee": "Crozes-Hermitage Les Meysonniers",
+      "vintage": 2020,
+      "country": "France",
+      "region": "Rhône Valley",
+      "appellation": "Côtes du Rhône",
+      "wine_type": "red",
+      "grapes": [
+        "Syrah"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_domaine_jean_louis_chave_hermitage_2018",
+      "barcode": "3352270004016",
+      "canonical_producer": "Domaine Jean-Louis Chave",
+      "canonical_wine_name": "Domaine Jean-Louis Chave Hermitage",
+      "cuvee": "Hermitage",
+      "vintage": 2018,
+      "country": "France",
+      "region": "Rhône Valley",
+      "appellation": "Côtes du Rhône",
+      "wine_type": "red",
+      "grapes": [
+        "Syrah"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_domaine_alain_graillot_crozes_hermitage_2",
+      "barcode": "3352270005013",
+      "canonical_producer": "Domaine Alain Graillot",
+      "canonical_wine_name": "Domaine Alain Graillot Crozes-Hermitage",
+      "cuvee": "Crozes-Hermitage",
+      "vintage": 2020,
+      "country": "France",
+      "region": "Rhône Valley",
+      "appellation": "Côtes du Rhône",
+      "wine_type": "red",
+      "grapes": [
+        "Syrah"
+      ],
+      "abv": 13.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_de_beaucastel_chateauneuf_du_pape",
+      "barcode": "3298620000014",
+      "canonical_producer": "Château de Beaucastel",
+      "canonical_wine_name": "Château de Beaucastel Châteauneuf-du-Pape",
+      "cuvee": "Châteauneuf-du-Pape",
+      "vintage": 2019,
+      "country": "France",
+      "region": "Rhône Valley",
+      "appellation": "Côtes du Rhône",
+      "wine_type": "red",
+      "grapes": [
+        "Mourvèdre",
+        "Grenache",
+        "Syrah",
+        "Counoise"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_rayas_chateauneuf_du_pape_2011",
+      "barcode": "3298620000021",
+      "canonical_producer": "Château Rayas",
+      "canonical_wine_name": "Château Rayas Châteauneuf-du-Pape",
+      "cuvee": "Châteauneuf-du-Pape",
+      "vintage": 2011,
+      "country": "France",
+      "region": "Rhône Valley",
+      "appellation": "Côtes du Rhône",
+      "wine_type": "red",
+      "grapes": [
+        "Grenache"
+      ],
+      "abv": 14.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_clos_des_papes_chateauneuf_du_pape_2019",
+      "barcode": "3298620000038",
+      "canonical_producer": "Clos des Papes",
+      "canonical_wine_name": "Clos des Papes Châteauneuf-du-Pape",
+      "cuvee": "Châteauneuf-du-Pape",
+      "vintage": 2019,
+      "country": "France",
+      "region": "Rhône Valley",
+      "appellation": "Côtes du Rhône",
+      "wine_type": "red",
+      "grapes": [
+        "Grenache",
+        "Mourvèdre",
+        "Syrah"
+      ],
+      "abv": 15.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_domaine_du_vieux_telegraphe_chateauneuf_d",
+      "barcode": "3298620000045",
+      "canonical_producer": "Domaine du Vieux Télégraphe",
+      "canonical_wine_name": "Domaine du Vieux Télégraphe Châteauneuf-du-Pape La Crau",
+      "cuvee": "Châteauneuf-du-Pape La Crau",
+      "vintage": 2020,
+      "country": "France",
+      "region": "Rhône Valley",
+      "appellation": "Côtes du Rhône",
+      "wine_type": "red",
+      "grapes": [
+        "Grenache",
+        "Mourvèdre",
+        "Syrah",
+        "Cinsault"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_mont_redon_chateauneuf_du_pape_20",
+      "barcode": "3298620000052",
+      "canonical_producer": "Château Mont-Redon",
+      "canonical_wine_name": "Château Mont-Redon Châteauneuf-du-Pape",
+      "cuvee": "Châteauneuf-du-Pape",
+      "vintage": 2018,
+      "country": "France",
+      "region": "Rhône Valley",
+      "appellation": "Côtes du Rhône",
+      "wine_type": "red",
+      "grapes": [
+        "Grenache",
+        "Syrah",
+        "Mourvèdre"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_famille_perrin_les_sinards_chateauneuf_du",
+      "barcode": "3298620000069",
+      "canonical_producer": "Famille Perrin",
+      "canonical_wine_name": "Famille Perrin Les Sinards Châteauneuf-du-Pape",
+      "cuvee": "Les Sinards Châteauneuf-du-Pape",
+      "vintage": 2020,
+      "country": "France",
+      "region": "Rhône Valley",
+      "appellation": "Côtes du Rhône",
+      "wine_type": "red",
+      "grapes": [
+        "Grenache",
+        "Syrah",
+        "Mourvèdre"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_famille_perrin_cotes_du_rhone_reserve_202",
+      "barcode": "3298620000076",
+      "canonical_producer": "Famille Perrin",
+      "canonical_wine_name": "Famille Perrin Côtes du Rhône Réserve",
+      "cuvee": "Côtes du Rhône Réserve",
+      "vintage": 2021,
+      "country": "France",
+      "region": "Rhône Valley",
+      "appellation": "Côtes du Rhône",
+      "wine_type": "red",
+      "grapes": [
+        "Grenache",
+        "Syrah",
+        "Mourvèdre"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_e__guigal_gigondas_2019",
+      "barcode": "3352270001060",
+      "canonical_producer": "E. Guigal",
+      "canonical_wine_name": "E. Guigal Gigondas",
+      "cuvee": "Gigondas",
+      "vintage": 2019,
+      "country": "France",
+      "region": "Rhône Valley",
+      "appellation": "Côtes du Rhône",
+      "wine_type": "red",
+      "grapes": [
+        "Grenache",
+        "Syrah",
+        "Mourvèdre"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_domaine_santa_duc_gigondas_aux_lieux_dits",
+      "barcode": "3352270006010",
+      "canonical_producer": "Domaine Santa Duc",
+      "canonical_wine_name": "Domaine Santa Duc Gigondas Aux Lieux-Dits",
+      "cuvee": "Gigondas Aux Lieux-Dits",
+      "vintage": 2019,
+      "country": "France",
+      "region": "Rhône Valley",
+      "appellation": "Côtes du Rhône",
+      "wine_type": "red",
+      "grapes": [
+        "Grenache",
+        "Syrah",
+        "Mourvèdre"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_domaine_de_la_janasse_cotes_du_rhone_2021",
+      "barcode": "3298620000083",
+      "canonical_producer": "Domaine de la Janasse",
+      "canonical_wine_name": "Domaine de la Janasse Côtes du Rhône",
+      "cuvee": "Côtes du Rhône",
+      "vintage": 2021,
+      "country": "France",
+      "region": "Rhône Valley",
+      "appellation": "Côtes du Rhône",
+      "wine_type": "red",
+      "grapes": [
+        "Grenache",
+        "Syrah",
+        "Carignan",
+        "Mourvèdre"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_domaine_vacheron_sancerre_blanc_2022",
+      "barcode": "3478910000012",
+      "canonical_producer": "Domaine Vacheron",
+      "canonical_wine_name": "Domaine Vacheron Sancerre Blanc",
+      "cuvee": "Sancerre Blanc",
+      "vintage": 2022,
+      "country": "France",
+      "region": "Loire Valley",
+      "appellation": "Sancerre",
+      "wine_type": "white",
+      "grapes": [
+        "Sauvignon Blanc"
+      ],
+      "abv": 13.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_domaine_henri_bourgeois_sancerre_les_baro",
+      "barcode": "3478910000029",
+      "canonical_producer": "Domaine Henri Bourgeois",
+      "canonical_wine_name": "Domaine Henri Bourgeois Sancerre Les Baronnes",
+      "cuvee": "Sancerre Les Baronnes",
+      "vintage": 2022,
+      "country": "France",
+      "region": "Loire Valley",
+      "appellation": "Sancerre",
+      "wine_type": "white",
+      "grapes": [
+        "Sauvignon Blanc"
+      ],
+      "abv": 13.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_domaine_alphonse_mellot_sancerre_la_mouss",
+      "barcode": "3478910000036",
+      "canonical_producer": "Domaine Alphonse Mellot",
+      "canonical_wine_name": "Domaine Alphonse Mellot Sancerre La Moussière",
+      "cuvee": "Sancerre La Moussière",
+      "vintage": 2021,
+      "country": "France",
+      "region": "Loire Valley",
+      "appellation": "Sancerre",
+      "wine_type": "white",
+      "grapes": [
+        "Sauvignon Blanc"
+      ],
+      "abv": 13.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_domaine_didier_dagueneau_pouilly_fume_sil",
+      "barcode": "3478910000043",
+      "canonical_producer": "Domaine Didier Dagueneau",
+      "canonical_wine_name": "Domaine Didier Dagueneau Pouilly-Fumé Silex",
+      "cuvee": "Pouilly-Fumé Silex",
+      "vintage": 2019,
+      "country": "France",
+      "region": "Loire Valley",
+      "appellation": "Sancerre",
+      "wine_type": "white",
+      "grapes": [
+        "Sauvignon Blanc"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_domaine_de_ladoucette_pouilly_fume_2021",
+      "barcode": "3478910000050",
+      "canonical_producer": "Domaine de Ladoucette",
+      "canonical_wine_name": "Domaine de Ladoucette Pouilly-Fumé",
+      "cuvee": "Pouilly-Fumé",
+      "vintage": 2021,
+      "country": "France",
+      "region": "Loire Valley",
+      "appellation": "Sancerre",
+      "wine_type": "white",
+      "grapes": [
+        "Sauvignon Blanc"
+      ],
+      "abv": 12.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_domaine_des_roches_neuves_saumur_champign",
+      "barcode": "3478910000067",
+      "canonical_producer": "Domaine des Roches Neuves",
+      "canonical_wine_name": "Domaine des Roches Neuves Saumur-Champigny",
+      "cuvee": "Saumur-Champigny",
+      "vintage": 2021,
+      "country": "France",
+      "region": "Loire Valley",
+      "appellation": "Bourgueil",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Franc"
+      ],
+      "abv": 13.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_domaine_bernard_baudry_chinon_les_grezeau",
+      "barcode": "3478910000074",
+      "canonical_producer": "Domaine Bernard Baudry",
+      "canonical_wine_name": "Domaine Bernard Baudry Chinon Les Grézeaux",
+      "cuvee": "Chinon Les Grézeaux",
+      "vintage": 2020,
+      "country": "France",
+      "region": "Loire Valley",
+      "appellation": "Chinon",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Franc"
+      ],
+      "abv": 13.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_charles_joguet_chinon_cuvee_terroir_2021",
+      "barcode": "3478910000081",
+      "canonical_producer": "Charles Joguet",
+      "canonical_wine_name": "Charles Joguet Chinon Cuvée Terroir",
+      "cuvee": "Chinon Cuvée Terroir",
+      "vintage": 2021,
+      "country": "France",
+      "region": "Loire Valley",
+      "appellation": "Chinon",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Franc"
+      ],
+      "abv": 13.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_domaine_trimbach_riesling_reserve_2020",
+      "barcode": "3272990000015",
+      "canonical_producer": "Domaine Trimbach",
+      "canonical_wine_name": "Domaine Trimbach Riesling Réserve",
+      "cuvee": "Riesling Réserve",
+      "vintage": 2020,
+      "country": "France",
+      "region": "Alsace",
+      "appellation": "Chablis",
+      "wine_type": "white",
+      "grapes": [
+        "Riesling"
+      ],
+      "abv": 13.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_domaine_trimbach_cuvee_frederic_emile_rie",
+      "barcode": "3272990000022",
+      "canonical_producer": "Domaine Trimbach",
+      "canonical_wine_name": "Domaine Trimbach Cuvée Frédéric Emile Riesling",
+      "cuvee": "Cuvée Frédéric Emile Riesling",
+      "vintage": 2015,
+      "country": "France",
+      "region": "Alsace",
+      "appellation": "Chablis",
+      "wine_type": "white",
+      "grapes": [
+        "Riesling"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_hugel___fils_gentil_hugel_2021",
+      "barcode": "3272990000039",
+      "canonical_producer": "Hugel & Fils",
+      "canonical_wine_name": "Hugel & Fils Gentil Hugel",
+      "cuvee": "Gentil Hugel",
+      "vintage": 2021,
+      "country": "France",
+      "region": "Alsace",
+      "appellation": "Chablis",
+      "wine_type": "white",
+      "grapes": [
+        "Riesling",
+        "Pinot Gris",
+        "Gewurztraminer"
+      ],
+      "abv": 12.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_hugel___fils_gewurztraminer_classic_2020",
+      "barcode": "3272990000046",
+      "canonical_producer": "Hugel & Fils",
+      "canonical_wine_name": "Hugel & Fils Gewurztraminer Classic",
+      "cuvee": "Gewurztraminer Classic",
+      "vintage": 2020,
+      "country": "France",
+      "region": "Alsace",
+      "appellation": "Chablis",
+      "wine_type": "white",
+      "grapes": [
+        "Gewurztraminer"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_marchesi_antinori_tignanello_2019",
+      "barcode": "8001935000017",
+      "canonical_producer": "Marchesi Antinori",
+      "canonical_wine_name": "Marchesi Antinori Tignanello",
+      "cuvee": "Tignanello",
+      "vintage": 2019,
+      "country": "Italy",
+      "region": "Toscana",
+      "appellation": "Chianti Classico",
+      "wine_type": "red",
+      "grapes": [
+        "Sangiovese",
+        "Cabernet Sauvignon",
+        "Cabernet Franc"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_marchesi_antinori_solaia_2018",
+      "barcode": "8001935000024",
+      "canonical_producer": "Marchesi Antinori",
+      "canonical_wine_name": "Marchesi Antinori Solaia",
+      "cuvee": "Solaia",
+      "vintage": 2018,
+      "country": "Italy",
+      "region": "Toscana",
+      "appellation": "Chianti Classico",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Sauvignon",
+        "Sangiovese",
+        "Cabernet Franc"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_tenuta_san_guido_sassicaia_2019",
+      "barcode": "8001935000031",
+      "canonical_producer": "Tenuta San Guido",
+      "canonical_wine_name": "Tenuta San Guido Sassicaia",
+      "cuvee": "Sassicaia",
+      "vintage": 2019,
+      "country": "Italy",
+      "region": "Toscana",
+      "appellation": "Chianti Classico",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Sauvignon",
+        "Cabernet Franc"
+      ],
+      "abv": 14.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_tenuta_dell_ornellaia_ornellaia_bolgheri_",
+      "barcode": "8001935000048",
+      "canonical_producer": "Tenuta dell'Ornellaia",
+      "canonical_wine_name": "Tenuta dell'Ornellaia Ornellaia Bolgheri Superiore",
+      "cuvee": "Ornellaia Bolgheri Superiore",
+      "vintage": 2018,
+      "country": "Italy",
+      "region": "Toscana",
+      "appellation": "Chianti Classico",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Sauvignon",
+        "Merlot",
+        "Cabernet Franc",
+        "Petit Verdot"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_tenuta_dell_ornellaia_masseto_2018",
+      "barcode": "8001935000055",
+      "canonical_producer": "Tenuta dell'Ornellaia",
+      "canonical_wine_name": "Tenuta dell'Ornellaia Masseto",
+      "cuvee": "Masseto",
+      "vintage": 2018,
+      "country": "Italy",
+      "region": "Toscana",
+      "appellation": "Chianti Classico",
+      "wine_type": "red",
+      "grapes": [
+        "Merlot"
+      ],
+      "abv": 15.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_marchesi_antinori_villa_antinori_rosso_20",
+      "barcode": "8001935000062",
+      "canonical_producer": "Marchesi Antinori",
+      "canonical_wine_name": "Marchesi Antinori Villa Antinori Rosso",
+      "cuvee": "Villa Antinori Rosso",
+      "vintage": 2020,
+      "country": "Italy",
+      "region": "Toscana",
+      "appellation": "Chianti Classico",
+      "wine_type": "red",
+      "grapes": [
+        "Sangiovese",
+        "Cabernet Sauvignon",
+        "Merlot",
+        "Syrah"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_castello_di_ama_san_lorenzo_chianti_class",
+      "barcode": "8001935000079",
+      "canonical_producer": "Castello di Ama",
+      "canonical_wine_name": "Castello di Ama San Lorenzo Chianti Classico Gran Selezione",
+      "cuvee": "San Lorenzo Chianti Classico Gran Selezione",
+      "vintage": 2018,
+      "country": "Italy",
+      "region": "Toscana",
+      "appellation": "Chianti Classico",
+      "wine_type": "red",
+      "grapes": [
+        "Sangiovese",
+        "Merlot",
+        "Malvasia Nera"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_barone_ricasoli_brolio_chianti_classico_2",
+      "barcode": "8001935000086",
+      "canonical_producer": "Barone Ricasoli",
+      "canonical_wine_name": "Barone Ricasoli Brolio Chianti Classico",
+      "cuvee": "Brolio Chianti Classico",
+      "vintage": 2021,
+      "country": "Italy",
+      "region": "Toscana",
+      "appellation": "Chianti Classico",
+      "wine_type": "red",
+      "grapes": [
+        "Sangiovese",
+        "Colorino"
+      ],
+      "abv": 14.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_fontodi_chianti_classico_2020",
+      "barcode": "8001935000093",
+      "canonical_producer": "Fontodi",
+      "canonical_wine_name": "Fontodi Chianti Classico",
+      "cuvee": "Chianti Classico",
+      "vintage": 2020,
+      "country": "Italy",
+      "region": "Toscana",
+      "appellation": "Chianti Classico",
+      "wine_type": "red",
+      "grapes": [
+        "Sangiovese"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_biondi_santi_brunello_di_montalcino_tenut",
+      "barcode": "8001935000109",
+      "canonical_producer": "Biondi-Santi",
+      "canonical_wine_name": "Biondi-Santi Brunello di Montalcino Tenuta Greppo",
+      "cuvee": "Brunello di Montalcino Tenuta Greppo",
+      "vintage": 2016,
+      "country": "Italy",
+      "region": "Toscana",
+      "appellation": "Chianti Classico",
+      "wine_type": "red",
+      "grapes": [
+        "Sangiovese"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_casanova_di_neri_brunello_di_montalcino_t",
+      "barcode": "8001935000116",
+      "canonical_producer": "Casanova di Neri",
+      "canonical_wine_name": "Casanova di Neri Brunello di Montalcino Tenuta Nuova",
+      "cuvee": "Brunello di Montalcino Tenuta Nuova",
+      "vintage": 2017,
+      "country": "Italy",
+      "region": "Toscana",
+      "appellation": "Chianti Classico",
+      "wine_type": "red",
+      "grapes": [
+        "Sangiovese"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_il_poggione_brunello_di_montalcino_2017",
+      "barcode": "8001935000123",
+      "canonical_producer": "Il Poggione",
+      "canonical_wine_name": "Il Poggione Brunello di Montalcino",
+      "cuvee": "Brunello di Montalcino",
+      "vintage": 2017,
+      "country": "Italy",
+      "region": "Toscana",
+      "appellation": "Chianti Classico",
+      "wine_type": "red",
+      "grapes": [
+        "Sangiovese"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_banfi_brunello_di_montalcino_2018",
+      "barcode": "8001935000130",
+      "canonical_producer": "Banfi",
+      "canonical_wine_name": "Banfi Brunello di Montalcino",
+      "cuvee": "Brunello di Montalcino",
+      "vintage": 2018,
+      "country": "Italy",
+      "region": "Toscana",
+      "appellation": "Chianti Classico",
+      "wine_type": "red",
+      "grapes": [
+        "Sangiovese"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_giacomo_conterno_barolo_francia_2017",
+      "barcode": "8001935000147",
+      "canonical_producer": "Giacomo Conterno",
+      "canonical_wine_name": "Giacomo Conterno Barolo Francia",
+      "cuvee": "Barolo Francia",
+      "vintage": 2017,
+      "country": "Italy",
+      "region": "Piemonte",
+      "appellation": "Chianti Classico",
+      "wine_type": "red",
+      "grapes": [
+        "Nebbiolo"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_gaja_barbaresco_2019",
+      "barcode": "8001935000154",
+      "canonical_producer": "Gaja",
+      "canonical_wine_name": "Gaja Barbaresco",
+      "cuvee": "Barbaresco",
+      "vintage": 2019,
+      "country": "Italy",
+      "region": "Piemonte",
+      "appellation": "Chianti Classico",
+      "wine_type": "red",
+      "grapes": [
+        "Nebbiolo"
+      ],
+      "abv": 14.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_vietti_barolo_castiglione_2018",
+      "barcode": "8001935000161",
+      "canonical_producer": "Vietti",
+      "canonical_wine_name": "Vietti Barolo Castiglione",
+      "cuvee": "Barolo Castiglione",
+      "vintage": 2018,
+      "country": "Italy",
+      "region": "Piemonte",
+      "appellation": "Chianti Classico",
+      "wine_type": "red",
+      "grapes": [
+        "Nebbiolo"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_massolino_barolo_2018",
+      "barcode": "8001935000178",
+      "canonical_producer": "Massolino",
+      "canonical_wine_name": "Massolino Barolo",
+      "cuvee": "Barolo",
+      "vintage": 2018,
+      "country": "Italy",
+      "region": "Piemonte",
+      "appellation": "Chianti Classico",
+      "wine_type": "red",
+      "grapes": [
+        "Nebbiolo"
+      ],
+      "abv": 14.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_pio_cesare_barolo_2018",
+      "barcode": "8001935000185",
+      "canonical_producer": "Pio Cesare",
+      "canonical_wine_name": "Pio Cesare Barolo",
+      "cuvee": "Barolo",
+      "vintage": 2018,
+      "country": "Italy",
+      "region": "Piemonte",
+      "appellation": "Chianti Classico",
+      "wine_type": "red",
+      "grapes": [
+        "Nebbiolo"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_michele_chiarlo_barolo_tortoniano_2018",
+      "barcode": "8001935000192",
+      "canonical_producer": "Michele Chiarlo",
+      "canonical_wine_name": "Michele Chiarlo Barolo Tortoniano",
+      "cuvee": "Barolo Tortoniano",
+      "vintage": 2018,
+      "country": "Italy",
+      "region": "Piemonte",
+      "appellation": "Chianti Classico",
+      "wine_type": "red",
+      "grapes": [
+        "Nebbiolo"
+      ],
+      "abv": 14.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_masi_costasera_amarone_della_valpolicella",
+      "barcode": "8002030000014",
+      "canonical_producer": "Masi",
+      "canonical_wine_name": "Masi Costasera Amarone della Valpolicella Classico",
+      "cuvee": "Costasera Amarone della Valpolicella Classico",
+      "vintage": 2017,
+      "country": "Italy",
+      "region": "Veneto",
+      "appellation": "Chianti Classico",
+      "wine_type": "red",
+      "grapes": [
+        "Corvina",
+        "Rondinella",
+        "Molinara"
+      ],
+      "abv": 15.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_tommasi_amarone_della_valpolicella_classi",
+      "barcode": "8002030000021",
+      "canonical_producer": "Tommasi",
+      "canonical_wine_name": "Tommasi Amarone della Valpolicella Classico",
+      "cuvee": "Amarone della Valpolicella Classico",
+      "vintage": 2018,
+      "country": "Italy",
+      "region": "Veneto",
+      "appellation": "Chianti Classico",
+      "wine_type": "red",
+      "grapes": [
+        "Corvina",
+        "Rondinella",
+        "Corvinone"
+      ],
+      "abv": 15.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_allegrini_palazzo_della_torre_2019",
+      "barcode": "8002030000038",
+      "canonical_producer": "Allegrini",
+      "canonical_wine_name": "Allegrini Palazzo della Torre",
+      "cuvee": "Palazzo della Torre",
+      "vintage": 2019,
+      "country": "Italy",
+      "region": "Veneto",
+      "appellation": "Chianti Classico",
+      "wine_type": "red",
+      "grapes": [
+        "Corvina",
+        "Rondinella",
+        "Sangiovese"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_zenato_amarone_della_valpolicella_classic",
+      "barcode": "8002030000045",
+      "canonical_producer": "Zenato",
+      "canonical_wine_name": "Zenato Amarone della Valpolicella Classico",
+      "cuvee": "Amarone della Valpolicella Classico",
+      "vintage": 2017,
+      "country": "Italy",
+      "region": "Veneto",
+      "appellation": "Chianti Classico",
+      "wine_type": "red",
+      "grapes": [
+        "Corvina",
+        "Rondinella",
+        "Oseleta"
+      ],
+      "abv": 16.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_pieropan_soave_classico_2022",
+      "barcode": "8002030000052",
+      "canonical_producer": "Pieropan",
+      "canonical_wine_name": "Pieropan Soave Classico",
+      "cuvee": "Soave Classico",
+      "vintage": 2022,
+      "country": "Italy",
+      "region": "Veneto",
+      "appellation": "Chianti Classico",
+      "wine_type": "white",
+      "grapes": [
+        "Garganega",
+        "Trebbiano di Soave"
+      ],
+      "abv": 12.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_nino_franco_rustico_valdobbiadene_prosecc",
+      "barcode": "8002030000069",
+      "canonical_producer": "Nino Franco",
+      "canonical_wine_name": "Nino Franco Rustico Valdobbiadene Prosecco Superiore",
+      "cuvee": "Rustico Valdobbiadene Prosecco Superiore",
+      "vintage": null,
+      "country": "Italy",
+      "region": "Veneto",
+      "appellation": "Chianti Classico",
+      "wine_type": "sparkling",
+      "grapes": [
+        "Glera"
+      ],
+      "abv": 11.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_bisol_jeio_prosecco_brut",
+      "barcode": "8002030000076",
+      "canonical_producer": "Bisol",
+      "canonical_wine_name": "Bisol Jeio Prosecco Brut",
+      "cuvee": "Jeio Prosecco Brut",
+      "vintage": null,
+      "country": "Italy",
+      "region": "Veneto",
+      "appellation": "Chianti Classico",
+      "wine_type": "sparkling",
+      "grapes": [
+        "Glera"
+      ],
+      "abv": 11.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_santa_margherita_pinot_grigio_valdadige_2",
+      "barcode": "8002030000083",
+      "canonical_producer": "Santa Margherita",
+      "canonical_wine_name": "Santa Margherita Pinot Grigio Valdadige",
+      "cuvee": "Pinot Grigio Valdadige",
+      "vintage": 2023,
+      "country": "Italy",
+      "region": "Veneto",
+      "appellation": "Chianti Classico",
+      "wine_type": "white",
+      "grapes": [
+        "Pinot Grigio"
+      ],
+      "abv": 12.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_san_marzano_sessantanni_primitivo_di_mand",
+      "barcode": "8002030000090",
+      "canonical_producer": "San Marzano",
+      "canonical_wine_name": "San Marzano Sessantanni Primitivo di Manduria",
+      "cuvee": "Sessantanni Primitivo di Manduria",
+      "vintage": 2018,
+      "country": "Italy",
+      "region": "Puglia",
+      "appellation": "Puglia",
+      "wine_type": "red",
+      "grapes": [
+        "Primitivo"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_tormaresca_neprica_primitivo_2021",
+      "barcode": "8002030000106",
+      "canonical_producer": "Tormaresca",
+      "canonical_wine_name": "Tormaresca Neprica Primitivo",
+      "cuvee": "Neprica Primitivo",
+      "vintage": 2021,
+      "country": "Italy",
+      "region": "Puglia",
+      "appellation": "Puglia",
+      "wine_type": "red",
+      "grapes": [
+        "Primitivo"
+      ],
+      "abv": 14.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_bodegas_vega_sicilia_unico_2011",
+      "barcode": "8410869000015",
+      "canonical_producer": "Bodegas Vega Sicilia",
+      "canonical_wine_name": "Bodegas Vega Sicilia Único",
+      "cuvee": "Único",
+      "vintage": 2011,
+      "country": "Spain",
+      "region": "Ribera del Duero",
+      "appellation": "Rioja",
+      "wine_type": "red",
+      "grapes": [
+        "Tempranillo",
+        "Cabernet Sauvignon"
+      ],
+      "abv": 14.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_bodegas_vega_sicilia_valbuena_5__2017",
+      "barcode": "8410869000022",
+      "canonical_producer": "Bodegas Vega Sicilia",
+      "canonical_wine_name": "Bodegas Vega Sicilia Valbuena 5°",
+      "cuvee": "Valbuena 5°",
+      "vintage": 2017,
+      "country": "Spain",
+      "region": "Ribera del Duero",
+      "appellation": "Rioja",
+      "wine_type": "red",
+      "grapes": [
+        "Tempranillo",
+        "Merlot"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_dominio_de_pingus_flor_de_pingus_2019",
+      "barcode": "8410869000039",
+      "canonical_producer": "Dominio de Pingus",
+      "canonical_wine_name": "Dominio de Pingus Flor de Pingus",
+      "cuvee": "Flor de Pingus",
+      "vintage": 2019,
+      "country": "Spain",
+      "region": "Ribera del Duero",
+      "appellation": "Rioja",
+      "wine_type": "red",
+      "grapes": [
+        "Tempranillo"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_bodegas_emilio_moro_malleolus_2019",
+      "barcode": "8410869000046",
+      "canonical_producer": "Bodegas Emilio Moro",
+      "canonical_wine_name": "Bodegas Emilio Moro Malleolus",
+      "cuvee": "Malleolus",
+      "vintage": 2019,
+      "country": "Spain",
+      "region": "Ribera del Duero",
+      "appellation": "Rioja",
+      "wine_type": "red",
+      "grapes": [
+        "Tempranillo"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_bodegas_protos_crianza_2019",
+      "barcode": "8410869000053",
+      "canonical_producer": "Bodegas Protos",
+      "canonical_wine_name": "Bodegas Protos Crianza",
+      "cuvee": "Crianza",
+      "vintage": 2019,
+      "country": "Spain",
+      "region": "Ribera del Duero",
+      "appellation": "Rioja",
+      "wine_type": "red",
+      "grapes": [
+        "Tempranillo"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_pago_de_carraovejas_crianza_2020",
+      "barcode": "8410869000060",
+      "canonical_producer": "Pago de Carraovejas",
+      "canonical_wine_name": "Pago de Carraovejas Crianza",
+      "cuvee": "Crianza",
+      "vintage": 2020,
+      "country": "Spain",
+      "region": "Ribera del Duero",
+      "appellation": "Rioja",
+      "wine_type": "red",
+      "grapes": [
+        "Tempranillo",
+        "Cabernet Sauvignon",
+        "Merlot"
+      ],
+      "abv": 15.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_la_rioja_alta_gran_reserva_904_2015",
+      "barcode": "8410869000077",
+      "canonical_producer": "La Rioja Alta",
+      "canonical_wine_name": "La Rioja Alta Gran Reserva 904",
+      "cuvee": "Gran Reserva 904",
+      "vintage": 2015,
+      "country": "Spain",
+      "region": "La Rioja",
+      "appellation": "Rioja",
+      "wine_type": "red",
+      "grapes": [
+        "Tempranillo",
+        "Graciano"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_la_rioja_alta_vina_ardanza_reserva_2016",
+      "barcode": "8410869000084",
+      "canonical_producer": "La Rioja Alta",
+      "canonical_wine_name": "La Rioja Alta Viña Ardanza Reserva",
+      "cuvee": "Viña Ardanza Reserva",
+      "vintage": 2016,
+      "country": "Spain",
+      "region": "La Rioja",
+      "appellation": "Rioja",
+      "wine_type": "red",
+      "grapes": [
+        "Tempranillo",
+        "Garnacha"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_bodegas_muga_prado_enea_gran_reserva_2015",
+      "barcode": "8410869000091",
+      "canonical_producer": "Bodegas Muga",
+      "canonical_wine_name": "Bodegas Muga Prado Enea Gran Reserva",
+      "cuvee": "Prado Enea Gran Reserva",
+      "vintage": 2015,
+      "country": "Spain",
+      "region": "La Rioja",
+      "appellation": "Rioja",
+      "wine_type": "red",
+      "grapes": [
+        "Tempranillo",
+        "Garnacha",
+        "Mazuelo",
+        "Graciano"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_bodegas_muga_reserva_seleccion_especial_2",
+      "barcode": "8410869000107",
+      "canonical_producer": "Bodegas Muga",
+      "canonical_wine_name": "Bodegas Muga Reserva Selección Especial",
+      "cuvee": "Reserva Selección Especial",
+      "vintage": 2018,
+      "country": "Spain",
+      "region": "La Rioja",
+      "appellation": "Rioja",
+      "wine_type": "red",
+      "grapes": [
+        "Tempranillo",
+        "Garnacha",
+        "Mazuelo",
+        "Graciano"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_cvne_imperial_gran_reserva_2016",
+      "barcode": "8410869000114",
+      "canonical_producer": "CVNE",
+      "canonical_wine_name": "CVNE Imperial Gran Reserva",
+      "cuvee": "Imperial Gran Reserva",
+      "vintage": 2016,
+      "country": "Spain",
+      "region": "La Rioja",
+      "appellation": "Rioja",
+      "wine_type": "red",
+      "grapes": [
+        "Tempranillo",
+        "Graciano",
+        "Mazuelo"
+      ],
+      "abv": 14.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_marques_de_murrieta_castillo_ygay_gran_re",
+      "barcode": "8410869000121",
+      "canonical_producer": "Marqués de Murrieta",
+      "canonical_wine_name": "Marqués de Murrieta Castillo Ygay Gran Reserva Especial",
+      "cuvee": "Castillo Ygay Gran Reserva Especial",
+      "vintage": 2011,
+      "country": "Spain",
+      "region": "La Rioja",
+      "appellation": "Rioja",
+      "wine_type": "red",
+      "grapes": [
+        "Tempranillo",
+        "Mazuelo"
+      ],
+      "abv": 14.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_marques_de_caceres_crianza_2019",
+      "barcode": "8410869000138",
+      "canonical_producer": "Marqués de Cáceres",
+      "canonical_wine_name": "Marqués de Cáceres Crianza",
+      "cuvee": "Crianza",
+      "vintage": 2019,
+      "country": "Spain",
+      "region": "La Rioja",
+      "appellation": "Rioja",
+      "wine_type": "red",
+      "grapes": [
+        "Tempranillo",
+        "Garnacha",
+        "Graciano"
+      ],
+      "abv": 14.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_ramon_bilbao_crianza_2019",
+      "barcode": "8410869000145",
+      "canonical_producer": "Ramón Bilbao",
+      "canonical_wine_name": "Ramón Bilbao Crianza",
+      "cuvee": "Crianza",
+      "vintage": 2019,
+      "country": "Spain",
+      "region": "La Rioja",
+      "appellation": "Rioja",
+      "wine_type": "red",
+      "grapes": [
+        "Tempranillo"
+      ],
+      "abv": 14.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_alvaro_palacios_les_terrasses_velles_viny",
+      "barcode": "8410869000152",
+      "canonical_producer": "Álvaro Palacios",
+      "canonical_wine_name": "Álvaro Palacios Les Terrasses Velles Vinyes",
+      "cuvee": "Les Terrasses Velles Vinyes",
+      "vintage": 2019,
+      "country": "Spain",
+      "region": "Priorat",
+      "appellation": "Rioja",
+      "wine_type": "red",
+      "grapes": [
+        "Garnacha",
+        "Cariñena"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_bodegas_terras_gauda_o_rosal_2022",
+      "barcode": "8410869000169",
+      "canonical_producer": "Bodegas Terras Gauda",
+      "canonical_wine_name": "Bodegas Terras Gauda O Rosal",
+      "cuvee": "O Rosal",
+      "vintage": 2022,
+      "country": "Spain",
+      "region": "Galicia",
+      "appellation": "Rioja",
+      "wine_type": "white",
+      "grapes": [
+        "Albariño",
+        "Loureiro",
+        "Caíño Blanco"
+      ],
+      "abv": 12.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_pazo_de_senorans_albarino_2022",
+      "barcode": "8410869000176",
+      "canonical_producer": "Pazo de Señorans",
+      "canonical_wine_name": "Pazo de Señorans Albariño",
+      "cuvee": "Albariño",
+      "vintage": 2022,
+      "country": "Spain",
+      "region": "Galicia",
+      "appellation": "Rioja",
+      "wine_type": "white",
+      "grapes": [
+        "Albariño"
+      ],
+      "abv": 13.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_bodegas_martin_codax_albarino_2022",
+      "barcode": "8410869000183",
+      "canonical_producer": "Bodegas Martín Códax",
+      "canonical_wine_name": "Bodegas Martín Códax Albariño",
+      "cuvee": "Albariño",
+      "vintage": 2022,
+      "country": "Spain",
+      "region": "Galicia",
+      "appellation": "Rioja",
+      "wine_type": "white",
+      "grapes": [
+        "Albariño"
+      ],
+      "abv": 12.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_freixenet_cordon_negro_brut_cava",
+      "barcode": "8410036000013",
+      "canonical_producer": "Freixenet",
+      "canonical_wine_name": "Freixenet Cordon Negro Brut Cava",
+      "cuvee": "Cordon Negro Brut Cava",
+      "vintage": null,
+      "country": "Spain",
+      "region": "Catalonia",
+      "appellation": "Rioja",
+      "wine_type": "sparkling",
+      "grapes": [
+        "Macabeo",
+        "Xarel-lo",
+        "Parellada"
+      ],
+      "abv": 11.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_codorniu_anna_de_codorniu_brut",
+      "barcode": "8410036000020",
+      "canonical_producer": "Codorníu",
+      "canonical_wine_name": "Codorníu Anna de Codorníu Brut",
+      "cuvee": "Anna de Codorníu Brut",
+      "vintage": null,
+      "country": "Spain",
+      "region": "Catalonia",
+      "appellation": "Rioja",
+      "wine_type": "sparkling",
+      "grapes": [
+        "Chardonnay",
+        "Parellada",
+        "Xarel-lo",
+        "Macabeo"
+      ],
+      "abv": 11.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_cloudy_bay_sauvignon_blanc_2023",
+      "barcode": "9414600000012",
+      "canonical_producer": "Cloudy Bay",
+      "canonical_wine_name": "Cloudy Bay Sauvignon Blanc",
+      "cuvee": "Sauvignon Blanc",
+      "vintage": 2023,
+      "country": "New Zealand",
+      "region": "Marlborough",
+      "appellation": "Sancerre",
+      "wine_type": "white",
+      "grapes": [
+        "Sauvignon Blanc"
+      ],
+      "abv": 13.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_villa_maria_private_bin_sauvignon_blanc_2",
+      "barcode": "9414600000029",
+      "canonical_producer": "Villa Maria",
+      "canonical_wine_name": "Villa Maria Private Bin Sauvignon Blanc",
+      "cuvee": "Private Bin Sauvignon Blanc",
+      "vintage": 2023,
+      "country": "New Zealand",
+      "region": "Marlborough",
+      "appellation": "Sancerre",
+      "wine_type": "white",
+      "grapes": [
+        "Sauvignon Blanc"
+      ],
+      "abv": 12.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_bodega_catena_zapata_catena_malbec_2021",
+      "barcode": "7794450000014",
+      "canonical_producer": "Bodega Catena Zapata",
+      "canonical_wine_name": "Bodega Catena Zapata Catena Malbec",
+      "cuvee": "Catena Malbec",
+      "vintage": 2021,
+      "country": "Argentina",
+      "region": "Mendoza",
+      "appellation": "Pauillac",
+      "wine_type": "red",
+      "grapes": [
+        "Malbec"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_terrazas_de_los_andes_reserva_malbec_2020",
+      "barcode": "7794450000021",
+      "canonical_producer": "Terrazas de los Andes",
+      "canonical_wine_name": "Terrazas de los Andes Reserva Malbec",
+      "cuvee": "Reserva Malbec",
+      "vintage": 2020,
+      "country": "Argentina",
+      "region": "Mendoza",
+      "appellation": "Pauillac",
+      "wine_type": "red",
+      "grapes": [
+        "Malbec"
+      ],
+      "abv": 14.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_concha_y_toro_casillero_del_diablo_cabern",
+      "barcode": "7804320000016",
+      "canonical_producer": "Concha y Toro",
+      "canonical_wine_name": "Concha y Toro Casillero del Diablo Cabernet Sauvignon",
+      "cuvee": "Casillero del Diablo Cabernet Sauvignon",
+      "vintage": 2021,
+      "country": "Chile",
+      "region": "Central Valley",
+      "appellation": "Pauillac",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Sauvignon"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_montes_montes_alpha_cabernet_sauvignon_20",
+      "barcode": "7804320000023",
+      "canonical_producer": "Montes",
+      "canonical_wine_name": "Montes Montes Alpha Cabernet Sauvignon",
+      "cuvee": "Montes Alpha Cabernet Sauvignon",
+      "vintage": 2020,
+      "country": "Chile",
+      "region": "Colchagua Valley",
+      "appellation": "Pauillac",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Sauvignon",
+        "Merlot"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_penfolds_bin_389_cabernet_shiraz_2019",
+      "barcode": "9310469000017",
+      "canonical_producer": "Penfolds",
+      "canonical_wine_name": "Penfolds Bin 389 Cabernet Shiraz",
+      "cuvee": "Bin 389 Cabernet Shiraz",
+      "vintage": 2019,
+      "country": "Australia",
+      "region": "South Australia",
+      "appellation": "Pauillac",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Sauvignon",
+        "Shiraz"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_penfolds_bin_28_kalimna_shiraz_2020",
+      "barcode": "9310469000024",
+      "canonical_producer": "Penfolds",
+      "canonical_wine_name": "Penfolds Bin 28 Kalimna Shiraz",
+      "cuvee": "Bin 28 Kalimna Shiraz",
+      "vintage": 2020,
+      "country": "Australia",
+      "region": "South Australia",
+      "appellation": "Côtes du Rhône",
+      "wine_type": "red",
+      "grapes": [
+        "Shiraz"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_robert_mondavi_winery_napa_valley_caberne",
+      "barcode": "0860030000014",
+      "canonical_producer": "Robert Mondavi Winery",
+      "canonical_wine_name": "Robert Mondavi Winery Napa Valley Cabernet Sauvignon",
+      "cuvee": "Napa Valley Cabernet Sauvignon",
+      "vintage": 2019,
+      "country": "United States",
+      "region": "Napa Valley",
+      "appellation": "Pauillac",
+      "wine_type": "red",
+      "grapes": [
+        "Cabernet Sauvignon",
+        "Merlot",
+        "Cabernet Franc"
+      ],
+      "abv": 14.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_kendall_jackson_vintner_s_reserve_chardon",
+      "barcode": "0860030000021",
+      "canonical_producer": "Kendall-Jackson",
+      "canonical_wine_name": "Kendall-Jackson Vintner's Reserve Chardonnay",
+      "cuvee": "Vintner's Reserve Chardonnay",
+      "vintage": 2022,
+      "country": "United States",
+      "region": "California",
+      "appellation": "Chablis",
+      "wine_type": "white",
+      "grapes": [
+        "Chardonnay"
+      ],
+      "abv": 13.5,
+      "source": "curated"
+    },
+    {
+      "id": "ref_chateau_ste__michelle_columbia_valley_rie",
+      "barcode": "0860030000038",
+      "canonical_producer": "Chateau Ste. Michelle",
+      "canonical_wine_name": "Chateau Ste. Michelle Columbia Valley Riesling",
+      "cuvee": "Columbia Valley Riesling",
+      "vintage": 2022,
+      "country": "United States",
+      "region": "Washington",
+      "appellation": "Chablis",
+      "wine_type": "white",
+      "grapes": [
+        "Riesling"
+      ],
+      "abv": 12.0,
+      "source": "curated"
+    },
+    {
+      "id": "ref_duckhorn_vineyards_napa_valley_merlot_202",
+      "barcode": "0860030000045",
+      "canonical_producer": "Duckhorn Vineyards",
+      "canonical_wine_name": "Duckhorn Vineyards Napa Valley Merlot",
+      "cuvee": "Napa Valley Merlot",
+      "vintage": 2020,
+      "country": "United States",
+      "region": "Napa Valley",
+      "appellation": "Pauillac",
+      "wine_type": "red",
+      "grapes": [
+        "Merlot",
+        "Cabernet Sauvignon",
+        "Cabernet Franc"
+      ],
+      "abv": 14.5,
+      "source": "curated"
     }
   ]
 }

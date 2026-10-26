@@ -195,6 +195,25 @@ def convert_row_to_case(row: dict[str, str], base_dir: Path) -> BenchmarkCase:
         barcode=barcode,
     )
 
+    expected_id = row.get("expected_canonical_id", "").strip() or None
+    if not expected_id and (gt.producer or gt.wine_name):
+        from app.data.db import SqliteWineDatabase
+        from rapidfuzz import fuzz
+        db = SqliteWineDatabase()
+        if barcode:
+            m = db.get_by_barcode(barcode)
+            if m:
+                expected_id = m["id"]
+        if not expected_id:
+            query = f"{gt.producer or ''} {gt.wine_name or ''}".strip()
+            cands = db.search_candidates(query, limit=5)
+            for c in cands:
+                cand_str = f"{c['canonical_producer']} {c['canonical_wine_name']}"
+                score = fuzz.token_set_ratio(query.lower(), cand_str.lower())
+                if score >= 75:
+                    expected_id = c["id"]
+                    break
+
     return BenchmarkCase(
         case_id=case_id,
         image_paths=image_paths,
@@ -202,7 +221,7 @@ def convert_row_to_case(row: dict[str, str], base_dir: Path) -> BenchmarkCase:
         split=split,
         ground_truth_extraction=gt,
         expected_tier=row.get("expected_tier", "").strip(),
-        expected_canonical_id=None,
+        expected_canonical_id=expected_id,
         verified_claims=[],
     )
 

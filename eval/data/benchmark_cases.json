@@ -132,6 +132,62 @@
       "verified_claims": []
     },
     {
+      "case_id": "bottle_01",
+      "image_path": "wineryPhotos/1winefront.webp",
+      "image_paths": [
+        "wineryPhotos/1winefront.webp",
+        "wineryPhotos/1wineback.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved",
+        "back_label"
+      ],
+      "split": "dev",
+      "ground_truth_extraction": {
+        "producer": "L'Octavin",
+        "wine_name": "Potion Magique",
+        "appellation": "Vin de France",
+        "region": "Jura",
+        "country": "France",
+        "vintage": null,
+        "abv": 12.5,
+        "wine_type": "red",
+        "grape_varieties": [],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": "ref_l_octavin_potion_magique_vin_de_france",
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_02",
+      "image_path": "wineryPhotos/2winefront.webp",
+      "image_paths": [
+        "wineryPhotos/2winefront.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved"
+      ],
+      "split": "test",
+      "ground_truth_extraction": {
+        "producer": "Cantine San Marzano",
+        "wine_name": "Diverso",
+        "appellation": "Puglia IGT",
+        "region": "Puglia",
+        "country": "Italy",
+        "vintage": null,
+        "abv": null,
+        "wine_type": "red",
+        "grape_varieties": [],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": "ref_diverso_puglia_igt",
+      "verified_claims": []
+    },
+    {
       "case_id": "bottle_03",
       "image_path": "wineryPhotos/3winefront.webp",
       "image_paths": [
@@ -155,7 +211,34 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": null,
+      "expected_canonical_id": "ref_chateau_saint_hilaire_graves_graves_aoc_2",
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_04",
+      "image_path": "wineryPhotos/4winefront.webp",
+      "image_paths": [
+        "wineryPhotos/4winefront.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved"
+      ],
+      "split": "dev",
+      "ground_truth_extraction": {
+        "producer": "Domaine Amirault",
+        "wine_name": "Les Quarterons",
+        "appellation": "Bourgueil AOP",
+        "region": "Loire",
+        "country": "France",
+        "vintage": 2025,
+        "abv": null,
+        "wine_type": "red",
+        "grape_varieties": [],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": "ref_amirault_bourgueil_2023",
       "verified_claims": []
     },
     {
@@ -181,6 +264,63 @@
         "grape_varieties": [
           "Pinot Noir"
         ],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": "ref_bertrand_naturalys_pinot_2024",
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_06",
+      "image_path": "wineryPhotos/6winefront.webp",
+      "image_paths": [
+        "wineryPhotos/6winefront.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved",
+        "multiple_bottles",
+        "obscure_wine"
+      ],
+      "split": "test",
+      "ground_truth_extraction": {
+        "producer": "À gauche de la Lune",
+        "wine_name": "À gauche de la Lune",
+        "appellation": null,
+        "region": "Jura",
+        "country": "France",
+        "vintage": null,
+        "abv": null,
+        "wine_type": "red",
+        "grape_varieties": [],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": null,
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_07",
+      "image_path": "wineryPhotos/7winefront.webp",
+      "image_paths": [
+        "wineryPhotos/7winefront.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved",
+        "multiple_bottles"
+      ],
+      "split": "dev",
+      "ground_truth_extraction": {
+        "producer": "Domaine Benedetti",
+        "wine_name": "Vieilles Vignes",
+        "appellation": "Côtes du Rhône AOC",
+        "region": "Rhône",
+        "country": "France",
+        "vintage": 2022,
+        "abv": null,
+        "wine_type": "red",
+        "grape_varieties": [],
         "barcode": null
       },
       "expected_tier": "identified_wine",
@@ -214,7 +354,37 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": null,
+      "expected_canonical_id": "ref_cantina_cellaro_usulea_sicilia_doc",
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_09",
+      "image_path": "wineryPhotos/9winefront.webp",
+      "image_paths": [
+        "wineryPhotos/9winefront.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved",
+        "multiple_bottles"
+      ],
+      "split": "dev",
+      "ground_truth_extraction": {
+        "producer": "Constance Gasnier",
+        "wine_name": "Pierres Chaudes",
+        "appellation": "Chinon AOC",
+        "region": "Loire",
+        "country": "France",
+        "vintage": 2024,
+        "abv": 12.0,
+        "wine_type": "red",
+        "grape_varieties": [
+          "Cabernet Franc"
+        ],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": "ref_gasnier_chinon_2024",
       "verified_claims": []
     },
     {
@@ -242,7 +412,65 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": null,
+      "expected_canonical_id": "ref_chateau_couronneau_rouge_vin_de_france",
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_11",
+      "image_path": "wineryPhotos/11winefront.webp",
+      "image_paths": [
+        "wineryPhotos/11winefront.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved",
+        "multiple_bottles",
+        "obscure_wine"
+      ],
+      "split": "dev",
+      "ground_truth_extraction": {
+        "producer": "Isabelle et Florent Simonneau",
+        "wine_name": "Grandiflora",
+        "appellation": "Bordeaux AOC",
+        "region": "Bordeaux",
+        "country": "France",
+        "vintage": null,
+        "abv": null,
+        "wine_type": "red",
+        "grape_varieties": [],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": "ref_isabelle_et_florent_simonneau_grandiflora",
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_12",
+      "image_path": "wineryPhotos/12winefront.webp",
+      "image_paths": [
+        "wineryPhotos/12winefront.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved",
+        "multiple_bottles",
+        "obscure_wine"
+      ],
+      "split": "test",
+      "ground_truth_extraction": {
+        "producer": "Domaine La Guicharde",
+        "wine_name": "Côtes du Rhône",
+        "appellation": "Côtes du Rhône",
+        "region": "Rhône",
+        "country": "France",
+        "vintage": 2019,
+        "abv": null,
+        "wine_type": "red",
+        "grape_varieties": [],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": "ref_grands_bois_viognier_2024",
       "verified_claims": []
     },
     {
@@ -259,9 +487,9 @@
       "split": "dev",
       "ground_truth_extraction": {
         "producer": "Famille Brocard",
-        "wine_name": null,
+        "wine_name": "Sainte Claire Chablis",
         "appellation": "Chablis AOC",
-        "region": "Burgundy",
+        "region": "Bourgogne",
         "country": "France",
         "vintage": 2025,
         "abv": null,
@@ -270,7 +498,67 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
+      "expected_canonical_id": "ref_brocard_chablis_2023",
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_14",
+      "image_path": "wineryPhotos/14winefront.webp",
+      "image_paths": [
+        "wineryPhotos/14winefront.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved",
+        "multiple_bottles",
+        "obscure_wine"
+      ],
+      "split": "dev",
+      "ground_truth_extraction": {
+        "producer": "Famille Guilhem",
+        "wine_name": "Blanc de Noir",
+        "appellation": "Vin de France",
+        "region": "Languedoc",
+        "country": "France",
+        "vintage": null,
+        "abv": 12.0,
+        "wine_type": "white",
+        "grape_varieties": [
+          "Cabernet Franc"
+        ],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
       "expected_canonical_id": null,
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_15",
+      "image_path": "wineryPhotos/15winefront.webp",
+      "image_paths": [
+        "wineryPhotos/15winefront.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved",
+        "multiple_bottles",
+        "obscure_wine"
+      ],
+      "split": "test",
+      "ground_truth_extraction": {
+        "producer": "Mas Costeplane",
+        "wine_name": "Lou Canoun",
+        "appellation": "Vin de France",
+        "region": null,
+        "country": "France",
+        "vintage": null,
+        "abv": null,
+        "wine_type": "red",
+        "grape_varieties": [],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": "ref_mas_costeplane_lou_canoun_vin_de_france",
       "verified_claims": []
     },
     {
@@ -301,7 +589,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": null,
+      "expected_canonical_id": "ref_villa_noria_levin__2025",
       "verified_claims": []
     },
     {
@@ -318,20 +606,20 @@
       "split": "test",
       "ground_truth_extraction": {
         "producer": "Domaine Les Grands Bois",
-        "wine_name": null,
+        "wine_name": "Côtes du Rhône",
         "appellation": "Côtes du Rhône",
         "region": "Rhône",
         "country": "France",
         "vintage": 2024,
         "abv": null,
-        "wine_type": "white",
+        "wine_type": "red",
         "grape_varieties": [
           "Viognier"
         ],
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": null,
+      "expected_canonical_id": "ref_grands_bois_viognier_2024",
       "verified_claims": []
     },
     {
@@ -348,20 +636,20 @@
       "split": "test",
       "ground_truth_extraction": {
         "producer": "Domaine Les Grands Bois",
-        "wine_name": null,
+        "wine_name": "Côtes du Rhône",
         "appellation": "Côtes du Rhône",
         "region": "Rhône",
         "country": "France",
         "vintage": 2025,
         "abv": null,
-        "wine_type": "white",
+        "wine_type": "red",
         "grape_varieties": [
           "Viognier"
         ],
         "barcode": "3760044890087"
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": null,
+      "expected_canonical_id": "ref_grands_bois_viognier_2025",
       "verified_claims": []
     },
     {
@@ -395,6 +683,354 @@
       "verified_claims": []
     },
     {
+      "case_id": "bottle_20",
+      "image_path": "wineryPhotos/20winefront.webp",
+      "image_paths": [
+        "wineryPhotos/20winefront.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved",
+        "multiple_bottles",
+        "obscure_wine"
+      ],
+      "split": "test",
+      "ground_truth_extraction": {
+        "producer": "Château Couronneau",
+        "wine_name": "L'Écuyer de Couronneau",
+        "appellation": "Bordeaux Supérieur",
+        "region": "Bordeaux",
+        "country": "France",
+        "vintage": null,
+        "abv": null,
+        "wine_type": "red",
+        "grape_varieties": [],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": null,
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_21",
+      "image_path": "wineryPhotos/21winefront.webp",
+      "image_paths": [
+        "wineryPhotos/21winefront.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved",
+        "multiple_bottles"
+      ],
+      "split": "test",
+      "ground_truth_extraction": {
+        "producer": "Gérard Bertrand",
+        "wine_name": "Naturalys",
+        "appellation": "Pays d'Oc IGP",
+        "region": "Languedoc",
+        "country": "France",
+        "vintage": 2025,
+        "abv": null,
+        "wine_type": "white",
+        "grape_varieties": [
+          "Chardonnay"
+        ],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": "ref_bertrand_naturalys_pinot_2024",
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_22",
+      "image_path": "wineryPhotos/22winefront.webp",
+      "image_paths": [
+        "wineryPhotos/22winefront.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved",
+        "multiple_bottles",
+        "obscure_wine"
+      ],
+      "split": "dev",
+      "ground_truth_extraction": {
+        "producer": "Château Couronneau",
+        "wine_name": "Petnat de Couronneau",
+        "appellation": null,
+        "region": null,
+        "country": "France",
+        "vintage": null,
+        "abv": null,
+        "wine_type": "sparkling",
+        "grape_varieties": [],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": null,
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_23",
+      "image_path": "wineryPhotos/23winefront.webp",
+      "image_paths": [
+        "wineryPhotos/23winefront.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved",
+        "multiple_bottles",
+        "obscure_wine"
+      ],
+      "split": "dev",
+      "ground_truth_extraction": {
+        "producer": "Domaine Grange des Moines",
+        "wine_name": "Costières de Nîmes",
+        "appellation": "Costières de Nîmes AOP",
+        "region": "Rhône",
+        "country": "France",
+        "vintage": 2024,
+        "abv": null,
+        "wine_type": "red",
+        "grape_varieties": [],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": null,
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_24",
+      "image_path": "wineryPhotos/24winefront.webp",
+      "image_paths": [
+        "wineryPhotos/24winefront.webp",
+        "wineryPhotos/24wineback.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved",
+        "back_label",
+        "obscure_wine"
+      ],
+      "split": "test",
+      "ground_truth_extraction": {
+        "producer": "L'Octavin",
+        "wine_name": "Dora Bella",
+        "appellation": null,
+        "region": "Jura",
+        "country": "France",
+        "vintage": null,
+        "abv": 12.0,
+        "wine_type": "red",
+        "grape_varieties": [],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": "ref_l_octavin_dora_bella",
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_25",
+      "image_path": "wineryPhotos/25winefront.webp",
+      "image_paths": [
+        "wineryPhotos/25winefront.webp",
+        "wineryPhotos/25wineback.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved",
+        "back_label",
+        "obscure_wine",
+        "multiple_bottles",
+        "low_light"
+      ],
+      "split": "test",
+      "ground_truth_extraction": {
+        "producer": "L'Octavin",
+        "wine_name": "Dorabella",
+        "appellation": null,
+        "region": "Jura",
+        "country": "France",
+        "vintage": null,
+        "abv": 14.0,
+        "wine_type": "red",
+        "grape_varieties": [],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": "ref_l_octavin_dora_bella",
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_26",
+      "image_path": "wineryPhotos/26winefront.webp",
+      "image_paths": [
+        "wineryPhotos/26winefront.webp",
+        "wineryPhotos/26wineback.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved",
+        "back_label",
+        "obscure_wine",
+        "multiple_bottles",
+        "low_light"
+      ],
+      "split": "dev",
+      "ground_truth_extraction": {
+        "producer": "L'Octavin",
+        "wine_name": "Hip Hip J...",
+        "appellation": "Vin de France",
+        "region": "Jura",
+        "country": "France",
+        "vintage": null,
+        "abv": 11.5,
+        "wine_type": "red",
+        "grape_varieties": [],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": "ref_l_octavin_hip_hip_j____vin_de_france",
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_27",
+      "image_path": "wineryPhotos/27wineback.webp",
+      "image_paths": [
+        "wineryPhotos/27wineback.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved",
+        "back_label",
+        "obscure_wine",
+        "multiple_bottles",
+        "low_light"
+      ],
+      "split": "dev",
+      "ground_truth_extraction": {
+        "producer": "L'Octavin",
+        "wine_name": "Hip Hip J...",
+        "appellation": "Vin de France",
+        "region": "Jura",
+        "country": "France",
+        "vintage": null,
+        "abv": 11.5,
+        "wine_type": "red",
+        "grape_varieties": [],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": "ref_l_octavin_hip_hip_j____vin_de_france",
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_28",
+      "image_path": "wineryPhotos/28winefront.webp",
+      "image_paths": [
+        "wineryPhotos/28winefront.webp",
+        "wineryPhotos/28wineback.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved",
+        "back_label",
+        "obscure_wine",
+        "multiple_bottles",
+        "low_light"
+      ],
+      "split": "dev",
+      "ground_truth_extraction": {
+        "producer": "Domaine de la Borde",
+        "wine_name": "Ad Infernum et Salutem",
+        "appellation": "Arbois Pupillin AOP",
+        "region": "Jura",
+        "country": "France",
+        "vintage": 2024,
+        "abv": 11.5,
+        "wine_type": "red",
+        "grape_varieties": [
+          "Pinot Noir",
+          "Trousseau"
+        ],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": null,
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_29",
+      "image_path": "wineryPhotos/29winefront.webp",
+      "image_paths": [
+        "wineryPhotos/29winefront.webp",
+        "wineryPhotos/29wineback.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved",
+        "back_label",
+        "obscure_wine",
+        "multiple_bottles",
+        "low_light"
+      ],
+      "split": "dev",
+      "ground_truth_extraction": {
+        "producer": "L'Octavin",
+        "wine_name": "Potion Magique",
+        "appellation": null,
+        "region": "Jura",
+        "country": "France",
+        "vintage": 2023,
+        "abv": null,
+        "wine_type": "red",
+        "grape_varieties": [
+          "Chardonnay",
+          "Savagnin",
+          "Poulsard"
+        ],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": "ref_l_octavin_potion_magique_vin_de_france",
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_30",
+      "image_path": "wineryPhotos/30winefront.webp",
+      "image_paths": [
+        "wineryPhotos/30winefront.webp",
+        "wineryPhotos/30wineback.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved",
+        "back_label",
+        "obscure_wine",
+        "multiple_bottles",
+        "low_light"
+      ],
+      "split": "test",
+      "ground_truth_extraction": {
+        "producer": "Domaine de la Borde",
+        "wine_name": "Ad Infernum et Salutem",
+        "appellation": "Arbois Pupillin AOP",
+        "region": "Jura",
+        "country": "France",
+        "vintage": 2024,
+        "abv": 11.5,
+        "wine_type": "red",
+        "grape_varieties": [
+          "Pinot Noir",
+          "Trousseau"
+        ],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": null,
+      "verified_claims": []
+    },
+    {
       "case_id": "bottle_31",
       "image_path": "wineryPhotos/31wineback.webp",
       "image_paths": [
@@ -419,6 +1055,541 @@
         "grape_varieties": [
           "Pinot Noir"
         ],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": null,
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_33",
+      "image_path": "wineryPhotos/33winefront.webp",
+      "image_paths": [
+        "wineryPhotos/33winefront.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved",
+        "multiple_bottles",
+        "obscure_wine"
+      ],
+      "split": "test",
+      "ground_truth_extraction": {
+        "producer": "L'Octavin",
+        "wine_name": "L'Octavin",
+        "appellation": null,
+        "region": "Jura",
+        "country": "France",
+        "vintage": null,
+        "abv": null,
+        "wine_type": "red",
+        "grape_varieties": [],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": "ref_l_octavin_potion_magique_vin_de_france",
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_34",
+      "image_path": "wineryPhotos/34winefront.webp",
+      "image_paths": [
+        "wineryPhotos/34winefront.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved",
+        "multiple_bottles",
+        "obscure_wine"
+      ],
+      "split": "dev",
+      "ground_truth_extraction": {
+        "producer": "La Bouchaude",
+        "wine_name": "La Vague",
+        "appellation": "Vin de France",
+        "region": "Jura",
+        "country": "France",
+        "vintage": 2022,
+        "abv": 12.7,
+        "wine_type": "red",
+        "grape_varieties": [],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": null,
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_35",
+      "image_path": "wineryPhotos/35winefront.webp",
+      "image_paths": [
+        "wineryPhotos/35winefront.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved",
+        "multiple_bottles",
+        "obscure_wine"
+      ],
+      "split": "dev",
+      "ground_truth_extraction": {
+        "producer": "Domaine de l'Octavin",
+        "wine_name": "Domaine de l'Octavin",
+        "appellation": null,
+        "region": "Jura",
+        "country": "France",
+        "vintage": null,
+        "abv": null,
+        "wine_type": "red",
+        "grape_varieties": [],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": null,
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_36",
+      "image_path": "wineryPhotos/36winefront.webp",
+      "image_paths": [
+        "wineryPhotos/36winefront.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved",
+        "multiple_bottles",
+        "obscure_wine",
+        "low_light"
+      ],
+      "split": "test",
+      "ground_truth_extraction": {
+        "producer": "L'Octavin",
+        "wine_name": "Potion Magique",
+        "appellation": null,
+        "region": "Jura",
+        "country": "France",
+        "vintage": null,
+        "abv": null,
+        "wine_type": "red",
+        "grape_varieties": [],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": "ref_l_octavin_potion_magique_vin_de_france",
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_37",
+      "image_path": "wineryPhotos/37winefront.webp",
+      "image_paths": [
+        "wineryPhotos/37winefront.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved",
+        "multiple_bottles",
+        "obscure_wine"
+      ],
+      "split": "test",
+      "ground_truth_extraction": {
+        "producer": "L'Octavin",
+        "wine_name": "L'Octavin",
+        "appellation": null,
+        "region": "Jura",
+        "country": "France",
+        "vintage": null,
+        "abv": null,
+        "wine_type": "red",
+        "grape_varieties": [],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": "ref_l_octavin_potion_magique_vin_de_france",
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_39",
+      "image_path": "wineryPhotos/39winefront.webp",
+      "image_paths": [
+        "wineryPhotos/39winefront.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved",
+        "multiple_bottles",
+        "obscure_wine"
+      ],
+      "split": "dev",
+      "ground_truth_extraction": {
+        "producer": "Printemps",
+        "wine_name": "Printemps",
+        "appellation": "Vin de France",
+        "region": null,
+        "country": "France",
+        "vintage": null,
+        "abv": 12.5,
+        "wine_type": "red",
+        "grape_varieties": [],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": "ref_printemps_vin_de_france",
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_40",
+      "image_path": "wineryPhotos/40winefront.webp",
+      "image_paths": [
+        "wineryPhotos/40winefront.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved",
+        "multiple_bottles",
+        "obscure_wine"
+      ],
+      "split": "dev",
+      "ground_truth_extraction": {
+        "producer": "Mauzac In B Minor",
+        "wine_name": "Mauzac In B Minor",
+        "appellation": null,
+        "region": null,
+        "country": "France",
+        "vintage": null,
+        "abv": 12.5,
+        "wine_type": "white",
+        "grape_varieties": [
+          "Mauzac"
+        ],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": "ref_mauzac_in_b_minor",
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_41",
+      "image_path": "wineryPhotos/41winefront.webp",
+      "image_paths": [
+        "wineryPhotos/41winefront.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "multiple_bottles",
+        "obscure_wine",
+        "low_light"
+      ],
+      "split": "dev",
+      "ground_truth_extraction": {
+        "producer": null,
+        "wine_name": null,
+        "appellation": null,
+        "region": null,
+        "country": null,
+        "vintage": null,
+        "abv": null,
+        "wine_type": null,
+        "grape_varieties": [],
+        "barcode": null
+      },
+      "expected_tier": "unidentified",
+      "expected_canonical_id": null,
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_42",
+      "image_path": "wineryPhotos/42winefront.webp",
+      "image_paths": [
+        "wineryPhotos/42winefront.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved",
+        "multiple_bottles",
+        "obscure_wine",
+        "low_light"
+      ],
+      "split": "test",
+      "ground_truth_extraction": {
+        "producer": "Julie Bresselon",
+        "wine_name": "Queue de Comète",
+        "appellation": null,
+        "region": null,
+        "country": "France",
+        "vintage": null,
+        "abv": null,
+        "wine_type": "red",
+        "grape_varieties": [],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": null,
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_43",
+      "image_path": "wineryPhotos/43winefront.webp",
+      "image_paths": [
+        "wineryPhotos/43winefront.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved",
+        "multiple_bottles",
+        "obscure_wine",
+        "low_light"
+      ],
+      "split": "dev",
+      "ground_truth_extraction": {
+        "producer": "Jean-Yves Péron",
+        "wine_name": "Côtillon des Dames",
+        "appellation": "Vin de France",
+        "region": "Savoie",
+        "country": "France",
+        "vintage": 2019,
+        "abv": 11.5,
+        "wine_type": "white",
+        "grape_varieties": [],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": "ref_jean_yves_peron_cotillon_des_dames_vin_de",
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_44",
+      "image_path": "wineryPhotos/44winefront.webp",
+      "image_paths": [
+        "wineryPhotos/44winefront.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved",
+        "multiple_bottles",
+        "obscure_wine",
+        "low_light"
+      ],
+      "split": "dev",
+      "ground_truth_extraction": {
+        "producer": "L'Octavin",
+        "wine_name": "Charlot",
+        "appellation": null,
+        "region": "Jura",
+        "country": "France",
+        "vintage": null,
+        "abv": null,
+        "wine_type": "red",
+        "grape_varieties": [],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": null,
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_45",
+      "image_path": "wineryPhotos/45winefront.webp",
+      "image_paths": [
+        "wineryPhotos/45winefront.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved",
+        "multiple_bottles",
+        "obscure_wine",
+        "low_light"
+      ],
+      "split": "dev",
+      "ground_truth_extraction": {
+        "producer": "Reine Lune",
+        "wine_name": "Reine Lune",
+        "appellation": null,
+        "region": "Jura",
+        "country": "France",
+        "vintage": null,
+        "abv": 12.0,
+        "wine_type": "red",
+        "grape_varieties": [],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": "ref_reine_lune",
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_46",
+      "image_path": "wineryPhotos/46winefront.webp",
+      "image_paths": [
+        "wineryPhotos/46winefront.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved",
+        "multiple_bottles",
+        "obscure_wine",
+        "low_light"
+      ],
+      "split": "dev",
+      "ground_truth_extraction": {
+        "producer": "L'Octavin",
+        "wine_name": "Ivre de vivre",
+        "appellation": null,
+        "region": "Jura",
+        "country": "France",
+        "vintage": null,
+        "abv": null,
+        "wine_type": "red",
+        "grape_varieties": [],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": null,
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_47",
+      "image_path": "wineryPhotos/47winefront.webp",
+      "image_paths": [
+        "wineryPhotos/47winefront.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved",
+        "multiple_bottles",
+        "obscure_wine",
+        "low_light"
+      ],
+      "split": "test",
+      "ground_truth_extraction": {
+        "producer": "L'Octavin",
+        "wine_name": "L'Octavin",
+        "appellation": null,
+        "region": "Jura",
+        "country": "France",
+        "vintage": null,
+        "abv": null,
+        "wine_type": "red",
+        "grape_varieties": [],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": "ref_l_octavin_potion_magique_vin_de_france",
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_49",
+      "image_path": "wineryPhotos/49winefront.webp",
+      "image_paths": [
+        "wineryPhotos/49winefront.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved",
+        "obscure_wine"
+      ],
+      "split": "dev",
+      "ground_truth_extraction": {
+        "producer": "Les Pieds sur Terre",
+        "wine_name": "Les Trouillots",
+        "appellation": "Côtes du Jura",
+        "region": "Jura",
+        "country": "France",
+        "vintage": null,
+        "abv": null,
+        "wine_type": "red",
+        "grape_varieties": [
+          "Pinot Noir"
+        ],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": null,
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_53",
+      "image_path": "wineryPhotos/53winefront.webp",
+      "image_paths": [
+        "wineryPhotos/53winefront.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved",
+        "multiple_bottles",
+        "obscure_wine",
+        "low_light"
+      ],
+      "split": "dev",
+      "ground_truth_extraction": {
+        "producer": "L'Octavin",
+        "wine_name": "L'Octavin",
+        "appellation": null,
+        "region": "Jura",
+        "country": "France",
+        "vintage": null,
+        "abv": null,
+        "wine_type": "red",
+        "grape_varieties": [],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": "ref_l_octavin_potion_magique_vin_de_france",
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_54",
+      "image_path": "wineryPhotos/54winefront.webp",
+      "image_paths": [
+        "wineryPhotos/54winefront.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved",
+        "multiple_bottles",
+        "obscure_wine",
+        "low_light"
+      ],
+      "split": "test",
+      "ground_truth_extraction": {
+        "producer": "Isabelle et Alain Allier",
+        "wine_name": "La Buvette",
+        "appellation": "Vin de France",
+        "region": "Languedoc",
+        "country": "France",
+        "vintage": null,
+        "abv": 13.0,
+        "wine_type": "red",
+        "grape_varieties": [],
+        "barcode": null
+      },
+      "expected_tier": "identified_wine",
+      "expected_canonical_id": null,
+      "verified_claims": []
+    },
+    {
+      "case_id": "bottle_55",
+      "image_path": "wineryPhotos/55winefront.webp",
+      "image_paths": [
+        "wineryPhotos/55winefront.webp"
+      ],
+      "difficulty_tags": [
+        "glare",
+        "curved",
+        "multiple_bottles",
+        "obscure_wine",
+        "low_light"
+      ],
+      "split": "dev",
+      "ground_truth_extraction": {
+        "producer": "Isabelle et Alain Allier",
+        "wine_name": "La Buvette",
+        "appellation": "Vin de France",
+        "region": "Languedoc",
+        "country": "France",
+        "vintage": null,
+        "abv": 13.0,
+        "wine_type": "red",
+        "grape_varieties": [],
         "barcode": null
       },
       "expected_tier": "identified_wine",
