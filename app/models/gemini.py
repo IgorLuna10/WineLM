@@ -19,8 +19,8 @@ import httpx
 from app.pipeline.extraction import VLMBackend, MockVLMBackend
 
 # Primary model requested
-DEFAULT_MODEL = "gemini-2.5-flash"
-FALLBACK_MODELS = ["gemini-flash-latest", "gemini-2.5-flash-lite"]
+DEFAULT_MODEL = "gemini-3.5-flash"
+FALLBACK_MODELS = ["gemini-3.6-flash"]
 DEFAULT_PROJECT = "738731032656"
 DEFAULT_LOCATION = "us-central1"
 

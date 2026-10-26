@@ -1,5 +1,5 @@
 app = "winelm-api"
-primary_region = "cdg"
+primary_region = "fra"
 
 [env]
   USER_DB_PATH = "/data/userdata.sqlite"
