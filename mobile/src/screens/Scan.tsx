@@ -4,8 +4,39 @@ import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { explain } from '../api/client';
 import { friendlyError } from '../api/errors';
+import { PRIVACY_URL } from '../lib/config';
 
 type Shot = { url: string; blob: Blob };
+
+type SlotProps = {
+  label: string;
+  shot: Shot | null;
+  onPick: () => void;
+};
+
+function Slot({ label, shot, onPick }: SlotProps) {
+  return (
+    <button
+      type="button"
+      onClick={onPick}
+      aria-label={shot ? `Replace ${label} photo` : `Add ${label} photo`}
+      className="flex min-h-40 w-full items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-stone-300 bg-white shadow-sm transition-colors active:bg-stone-50"
+    >
+      {shot ? (
+        <img
+          src={shot.url}
+          alt={`${label} label`}
+          className="h-40 w-full object-cover"
+        />
+      ) : (
+        <div className="flex flex-col items-center gap-1.5 py-6 text-stone-500">
+          <span className="text-2xl font-light">+</span>
+          <span className="text-sm font-medium">{label} label</span>
+        </div>
+      )}
+    </button>
+  );
+}
 
 async function pick(): Promise<Shot | null> {
   try {
@@ -49,36 +80,6 @@ export default function Scan() {
       setBusy(false);
     }
   }
-
-  const Slot = ({
-    label,
-    shot,
-    onPick,
-  }: {
-    label: string;
-    shot: Shot | null;
-    onPick: () => void;
-  }) => (
-    <button
-      type="button"
-      onClick={onPick}
-      aria-label={shot ? `Replace ${label} photo` : `Add ${label} photo`}
-      className="flex min-h-40 w-full items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-stone-300 bg-white shadow-sm transition-colors active:bg-stone-50"
-    >
-      {shot ? (
-        <img
-          src={shot.url}
-          alt={`${label} label`}
-          className="h-40 w-full object-cover"
-        />
-      ) : (
-        <div className="flex flex-col items-center gap-1.5 py-6 text-stone-500">
-          <span className="text-2xl font-light">+</span>
-          <span className="text-sm font-medium">{label} label</span>
-        </div>
-      )}
-    </button>
-  );
 
   return (
     <div className="space-y-5 py-4">
@@ -134,7 +135,7 @@ export default function Scan() {
 
       <footer className="pt-2 text-center text-xs text-stone-400">
         <a
-          href="https://winelm.app/privacy"
+          href={PRIVACY_URL}
           target="_blank"
           rel="noreferrer"
           className="underline hover:text-stone-600"

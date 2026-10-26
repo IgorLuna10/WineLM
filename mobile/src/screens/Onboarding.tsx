@@ -1,4 +1,5 @@
 import { giveConsent } from '../lib/consent';
+import { PRIVACY_URL } from '../lib/config';
 
 export default function Onboarding({ onDone }: { onDone: () => void }) {
   return (
@@ -16,7 +17,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
           We never sell your photos, use them for advertising, or track your identity.{' '}
           <a
             className="underline underline-offset-2"
-            href="https://winelm.app/privacy"
+            href={PRIVACY_URL}
             target="_blank"
             rel="noreferrer"
           >

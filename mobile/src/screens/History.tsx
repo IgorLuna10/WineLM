@@ -25,7 +25,20 @@ export default function History() {
   }
 
   useEffect(() => {
-    load();
+    let alive = true;
+    getHistory()
+      .then((data) => {
+        if (alive) setItems(data);
+      })
+      .catch((e) => {
+        if (alive) setError(friendlyError(e));
+      })
+      .finally(() => {
+        if (alive) setLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
   }, []);
 
   async function openScan(item: ScanHistoryItem) {

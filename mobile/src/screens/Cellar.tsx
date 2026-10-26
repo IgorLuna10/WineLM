@@ -25,7 +25,20 @@ export default function Cellar() {
   }
 
   useEffect(() => {
-    load();
+    let alive = true;
+    getCellar()
+      .then((data) => {
+        if (alive) setBottles(data);
+      })
+      .catch((e) => {
+        if (alive) setError(friendlyError(e));
+      })
+      .finally(() => {
+        if (alive) setLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
   }, []);
 
   async function handleDelete(bottle: CellarBottleResponse) {
