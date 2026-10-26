@@ -238,7 +238,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": "ref_amirault_bourgueil_2023",
+      "expected_canonical_id": "ref_domaine_amirault__bourgueil_aop_2025",
       "verified_claims": []
     },
     {
@@ -296,7 +296,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": null,
+      "expected_canonical_id": "ref_a_gauche_de_la_lune",
       "verified_claims": []
     },
     {
@@ -324,7 +324,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": null,
+      "expected_canonical_id": "ref_benedetti_vieilles_vignes_2022",
       "verified_claims": []
     },
     {
@@ -384,7 +384,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": "ref_gasnier_chinon_2024",
+      "expected_canonical_id": "ref_constance_gasnier_pierres_chaudes_chinon_",
       "verified_claims": []
     },
     {
@@ -470,7 +470,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": "ref_grands_bois_viognier_2024",
+      "expected_canonical_id": "ref_domaine_la_guicharde__cotes_du_rhone_2019",
       "verified_claims": []
     },
     {
@@ -498,7 +498,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": "ref_brocard_chablis_2023",
+      "expected_canonical_id": "ref_famille_brocard__chablis_aoc_2025",
       "verified_claims": []
     },
     {
@@ -529,7 +529,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": null,
+      "expected_canonical_id": "ref_famille_guilhem_blanc_de_noir_vin_de_fran",
       "verified_claims": []
     },
     {
@@ -679,7 +679,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": null,
+      "expected_canonical_id": "ref_fessardiere_muscadet",
       "verified_claims": []
     },
     {
@@ -708,7 +708,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": null,
+      "expected_canonical_id": "ref_chateau_couronneau_l_ecuyer_de_couronneau",
       "verified_claims": []
     },
     {
@@ -738,7 +738,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": "ref_bertrand_naturalys_pinot_2024",
+      "expected_canonical_id": "ref_bertrand_naturalys_chardonnay_2025",
       "verified_claims": []
     },
     {
@@ -767,7 +767,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": null,
+      "expected_canonical_id": "ref_chateau_couronneau_petnat_de_couronneau",
       "verified_claims": []
     },
     {
@@ -796,7 +796,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": null,
+      "expected_canonical_id": "ref_domaine_grange_des_moines__costieres_de_n",
       "verified_claims": []
     },
     {
@@ -858,7 +858,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": "ref_l_octavin_dora_bella",
+      "expected_canonical_id": "ref_l_octavin_dorabella",
       "verified_claims": []
     },
     {
@@ -956,7 +956,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": null,
+      "expected_canonical_id": "ref_domaine_de_la_borde_ad_infernum_et_salute",
       "verified_claims": []
     },
     {
@@ -992,7 +992,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": "ref_l_octavin_potion_magique_vin_de_france",
+      "expected_canonical_id": "ref_l_octavin_potion_magique__2023",
       "verified_claims": []
     },
     {
@@ -1027,7 +1027,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": null,
+      "expected_canonical_id": "ref_domaine_de_la_borde_ad_infernum_et_salute",
       "verified_claims": []
     },
     {
@@ -1058,7 +1058,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": null,
+      "expected_canonical_id": "ref_les_pieds_sur_terre_les_trouillots_cotes_",
       "verified_claims": []
     },
     {
@@ -1116,7 +1116,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": null,
+      "expected_canonical_id": "ref_la_bouchaude_la_vague_vin_de_france_2022",
       "verified_claims": []
     },
     {
@@ -1145,7 +1145,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": null,
+      "expected_canonical_id": "ref_l_octavin",
       "verified_claims": []
     },
     {
@@ -1323,7 +1323,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": null,
+      "expected_canonical_id": "ref_julie_bresselon_queue_de_comete",
       "verified_claims": []
     },
     {
@@ -1383,7 +1383,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": null,
+      "expected_canonical_id": "ref_l_octavin",
       "verified_claims": []
     },
     {
@@ -1443,7 +1443,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": null,
+      "expected_canonical_id": "ref_l_octavin",
       "verified_claims": []
     },
     {
@@ -1503,7 +1503,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": null,
+      "expected_canonical_id": "ref_les_pieds_sur_terre_les_trouillots_cotes_",
       "verified_claims": []
     },
     {
@@ -1563,7 +1563,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": null,
+      "expected_canonical_id": "ref_isabelle_et_alain_allier_la_buvette_vin_d",
       "verified_claims": []
     },
     {
@@ -1593,7 +1593,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": null,
+      "expected_canonical_id": "ref_isabelle_et_alain_allier_la_buvette_vin_d",
       "verified_claims": []
     }
   ]

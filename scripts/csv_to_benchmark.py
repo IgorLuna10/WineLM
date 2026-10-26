@@ -206,13 +206,23 @@ def convert_row_to_case(row: dict[str, str], base_dir: Path) -> BenchmarkCase:
                 expected_id = m["id"]
         if not expected_id:
             query = f"{gt.producer or ''} {gt.wine_name or ''}".strip()
-            cands = db.search_candidates(query, limit=5)
+            cands = db.search_candidates(query, limit=50)
+            best_score = 0.0
+            best_cand = None
             for c in cands:
                 cand_str = f"{c['canonical_producer']} {c['canonical_wine_name']}"
-                score = fuzz.token_set_ratio(query.lower(), cand_str.lower())
-                if score >= 75:
-                    expected_id = c["id"]
-                    break
+                score = float(fuzz.token_set_ratio(query.lower(), cand_str.lower()))
+                # Account for vintage match in candidate selection
+                if gt.vintage and c.get("vintage"):
+                    if gt.vintage == c.get("vintage"):
+                        score += 5.0
+                    else:
+                        score -= 5.0
+                if score > best_score:
+                    best_score = score
+                    best_cand = c
+            if best_cand and best_score >= 70:
+                expected_id = best_cand["id"]
 
     return BenchmarkCase(
         case_id=case_id,

@@ -29,6 +29,7 @@ npm-debug.log*
 
 # Database & temporary outputs
 userdata.sqlite
+.docker-data/
 *.sqlite3-journal
 *.sqlite-wal
 *.sqlite-shm

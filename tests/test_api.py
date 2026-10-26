@@ -153,3 +153,124 @@ def test_canonical_wine_search_endpoints():
     assert search_res.status_code == 200
     candidates = search_res.json()
     assert isinstance(candidates, list)
+
+
+def test_website_pages_and_static_assets():
+    res_root = client.get("/")
+    assert res_root.status_code == 200
+    assert "WineLM" in res_root.text
+
+    res_privacy = client.get("/privacy")
+    assert res_privacy.status_code == 200
+    assert "Privacy Policy" in res_privacy.text
+    assert "support@winelm.app" in res_privacy.text
+
+    res_support = client.get("/support")
+    assert res_support.status_code == 200
+    assert "Support" in res_support.text
+    assert "support@winelm.app" in res_support.text
+
+    res_css = client.get("/assets/style.css")
+    assert res_css.status_code == 200
+    assert "--wine:" in res_css.text
+
+
+def test_magic_bytes_validation_rejects_fake_images():
+    fake_img = b"This is just a plain text file pretending to be JPEG."
+    res = client.post(
+        "/api/v1/explain",
+        headers={"X-Device-ID": TEST_DEVICE_A},
+        files={"file": ("fake.jpg", fake_img, "image/jpeg")},
+    )
+    assert res.status_code == 415
+    assert "not a supported image" in res.json()["detail"]
+
+
+def test_content_length_middleware_rejection():
+    # Middleware rejects when Content-Length exceeds MAX_UPLOAD_BYTES + 512KB
+    res = client.post(
+        "/api/v1/explain",
+        headers={
+            "X-Device-ID": TEST_DEVICE_A,
+            "Content-Length": str(9 * 1024 * 1024),
+        },
+    )
+    assert res.status_code == 413
+    assert res.json()["detail"] == "Image too large."
+
+
+def test_delete_my_data_compliance():
+    dev_x = str(uuid.uuid4())
+    dev_y = str(uuid.uuid4())
+
+    # Add cellar bottles for both devices
+    b_data = {
+        "canonical_producer": "Domaine Compliance",
+        "canonical_wine_name": "Test Wine",
+        "vintage": 2021,
+        "appellation": "Test AOC",
+        "wine_type": "red",
+        "bottle_count": 1,
+    }
+    client.post("/api/v1/cellar", headers={"X-Device-ID": dev_x}, json=b_data)
+    client.post("/api/v1/cellar", headers={"X-Device-ID": dev_y}, json=b_data)
+
+    assert len(client.get("/api/v1/cellar", headers={"X-Device-ID": dev_x}).json()) == 1
+    assert len(client.get("/api/v1/cellar", headers={"X-Device-ID": dev_y}).json()) == 1
+
+    # Device X requests data deletion
+    del_res = client.delete("/api/v1/me", headers={"X-Device-ID": dev_x})
+    assert del_res.status_code == 204
+
+    # Device X has no cellar items or history left
+    assert len(client.get("/api/v1/cellar", headers={"X-Device-ID": dev_x}).json()) == 0
+    assert len(client.get("/api/v1/history", headers={"X-Device-ID": dev_x}).json()) == 0
+
+    # Device Y data is untouched
+    assert len(client.get("/api/v1/cellar", headers={"X-Device-ID": dev_y}).json()) == 1
+
+
+def test_daily_scan_spend_limit():
+    from app.api.routes import get_db
+    db = get_db()
+    day = f"test-{uuid.uuid4()}"
+
+    # Reserve up to limit 3
+    assert db.reserve_daily_scan(limit=3, day_str=day) is True
+    assert db.reserve_daily_scan(limit=3, day_str=day) is True
+    assert db.reserve_daily_scan(limit=3, day_str=day) is True
+    # 4th reservation must fail
+    assert db.reserve_daily_scan(limit=3, day_str=day) is False
+
+
+def test_gemini_failure_maps_to_502(monkeypatch):
+    from app.api.routes import get_pipeline
+    pipeline = get_pipeline()
+
+    async def mock_process_images(*args, **kwargs):
+        raise RuntimeError("Internal gemini upstream crash with sensitive info")
+
+    monkeypatch.setattr(pipeline, "process_images", mock_process_images)
+
+    with open("tests/fixtures/sample_bottle.jpg", "rb") as f:
+        img_bytes = f.read()
+
+    res = client.post(
+        "/api/v1/explain",
+        headers={"X-Device-ID": TEST_DEVICE_A},
+        files={"file": ("bottle.jpg", img_bytes, "image/jpeg")},
+    )
+    assert res.status_code == 502
+    assert "Label reading is temporarily unavailable" in res.json()["detail"]
+    assert "sensitive" not in res.text
+
+
+def test_require_live_vlm_raises_without_key():
+    import subprocess
+    import sys
+    code = "import os; os.environ['REQUIRE_LIVE_VLM'] = '1'; os.environ.pop('GEMINI_API_KEY', None); import app.main"
+    proc = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+    assert proc.returncode != 0
+    assert "REQUIRE_LIVE_VLM=1 but GEMINI_API_KEY is not set" in proc.stderr
+
+

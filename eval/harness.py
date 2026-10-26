@@ -167,7 +167,11 @@ async def run_evaluation(
         else:
             status = "PASS" if eval_res["tier_correct"] and eval_res["identification_top1"] and not eval_res["confident_but_wrong_fields"] else "FAIL"
 
-        print(f"[{status:<9}] Case: {case.case_id:<32} Split: {case.split:<9} Tags: [{tags_str:<22}] Tier: {response.summary.tier.value:<16} Latency: {latency_ms:.1f}ms")
+        matched_id = response.summary.match_info.matched_id if response.summary.match_info else None
+        top1_status = "HIT " if eval_res["identification_top1"] else "MISS"
+        exp_id = case.expected_canonical_id or "(none)"
+        got_id = matched_id or "(none)"
+        print(f"[{status:<9}] {case.case_id:<28} [ID:{top1_status}] Exp: {exp_id:<28} Got: {got_id:<28} Latency: {latency_ms:.1f}ms")
 
         case_results.append({
             "case_id": case.case_id,

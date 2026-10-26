@@ -11,6 +11,7 @@ import os
 import re
 import sqlite3
 import unicodedata
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional, Dict, Any, List
 
@@ -153,6 +154,14 @@ class SqliteWineDatabase:
             """)
             cur.execute("CREATE INDEX IF NOT EXISTS idx_cellar_producer ON cellar_bottles(canonical_producer)")
             cur.execute("CREATE INDEX IF NOT EXISTS idx_cellar_device ON cellar_bottles(device_id)")
+
+            # Global daily scan usage table (rate-limit ceiling)
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS usage (
+                    day TEXT PRIMARY KEY,
+                    scans INTEGER NOT NULL DEFAULT 0
+                )
+            """)
             con.commit()
 
         self._migrate_user_db()
@@ -437,6 +446,28 @@ class SqliteWineDatabase:
             cur.execute("DELETE FROM cellar_bottles WHERE id = ? AND device_id = ?", (bottle_id, device_id))
             con.commit()
             return cur.rowcount > 0
+
+    def delete_device_data(self, device_id: str) -> None:
+        """Deletes all scan history and cellar bottles belonging to device_id."""
+        with self.get_user_connection() as con:
+            cur = con.cursor()
+            cur.execute("DELETE FROM scan_history WHERE device_id = ?", (device_id,))
+            cur.execute("DELETE FROM cellar_bottles WHERE device_id = ?", (device_id,))
+            con.commit()
+
+    def reserve_daily_scan(self, limit: Optional[int] = None, day_str: Optional[str] = None) -> bool:
+        """Atomically increments today's scan count if under DAILY_SCAN_LIMIT."""
+        daily_limit = limit if limit is not None else int(os.getenv("DAILY_SCAN_LIMIT", "300"))
+        day = day_str or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        with self.get_user_connection() as con:
+            cur = con.cursor()
+            cur.execute("""
+                INSERT INTO usage (day, scans) VALUES (?, 1)
+                ON CONFLICT(day) DO UPDATE SET scans = scans + 1
+                WHERE usage.scans < ?
+            """, (day, daily_limit))
+            con.commit()
+            return cur.rowcount == 1
 
 
 if __name__ == "__main__":

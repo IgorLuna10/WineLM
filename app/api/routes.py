@@ -13,10 +13,11 @@ Endpoints:
 - GET /health: Healthcheck and component status
 """
 
+import hashlib
 import logging
 import uuid
 from typing import Optional, List, Dict, Any
-from fastapi import APIRouter, UploadFile, File, Form, HTTPException, Depends, Query, Header, Request
+from fastapi import APIRouter, UploadFile, File, Form, HTTPException, Depends, Query, Header, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from slowapi import Limiter
 from slowapi.util import get_remote_address
@@ -28,7 +29,14 @@ from app.data.db import SqliteWineDatabase
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
-limiter = Limiter(key_func=get_remote_address)
+
+
+def client_ip(request: Request) -> str:
+    """Uses Fly-Client-IP header if present to avoid proxy rate-limit sharing."""
+    return request.headers.get("fly-client-ip") or get_remote_address(request)
+
+
+limiter = Limiter(key_func=client_ip)
 
 # Default singleton pipeline instance and database instance
 _pipeline_instance: Optional[WinePipeline] = None
@@ -36,6 +44,19 @@ _db_instance: Optional[SqliteWineDatabase] = None
 
 MAX_UPLOAD_BYTES = 8 * 1024 * 1024
 ALLOWED_TYPES = {"image/jpeg", "image/png", "image/heic", "image/webp"}
+
+
+def looks_like_image(data: bytes) -> bool:
+    """Validates binary magic bytes for supported image formats."""
+    if data.startswith(b"\xff\xd8\xff"):                      # JPEG
+        return True
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):                 # PNG
+        return True
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":         # WebP
+        return True
+    if data[4:8] == b"ftyp" and data[8:12] in (b"heic", b"heix", b"mif1", b"msf1"):  # HEIC
+        return True
+    return False
 
 
 def get_pipeline() -> WinePipeline:
@@ -61,7 +82,7 @@ def device_id(x_device_id: str = Header(..., description="Unique client device U
 
 
 async def read_limited(f: UploadFile) -> bytes:
-    """Validates MIME type and enforces MAX_UPLOAD_BYTES on uploaded files."""
+    """Validates MIME type, enforces MAX_UPLOAD_BYTES, and verifies magic bytes on uploaded files."""
     if f.content_type not in ALLOWED_TYPES:
         raise HTTPException(
             status_code=415,
@@ -72,6 +93,8 @@ async def read_limited(f: UploadFile) -> bytes:
         raise HTTPException(status_code=413, detail=f"Image file '{f.filename}' exceeds 8MB limit.")
     if len(data) == 0:
         raise HTTPException(status_code=400, detail=f"Uploaded file '{f.filename}' is empty.")
+    if not looks_like_image(data):
+        raise HTTPException(status_code=415, detail="That file is not a supported image.")
     return data
 
 
@@ -94,7 +117,7 @@ def health_check():
 
 
 @router.post("/api/v1/explain", response_model=FinalResponse, tags=["explanation"])
-@limiter.limit("10/minute")
+@limiter.limit("10/minute;100/day")
 async def explain_wine(
     request: Request,
     files: List[UploadFile] = File(default=[], description="One or more wine bottle images (e.g. front + back label)"),
@@ -122,6 +145,16 @@ async def explain_wine(
         b = await read_limited(f)
         image_bytes_list.append(b)
 
+    # Global daily cap reservation (spend control before costly Gemini calls)
+    if not db.reserve_daily_scan():
+        raise HTTPException(
+            status_code=429,
+            detail="We've reached today's scan limit. Please try again tomorrow.",
+        )
+
+    dev_hash = hashlib.sha256(dev_id.encode()).hexdigest()[:12]
+    logger.info("Processing scan for device=%s images=%d", dev_hash, len(image_bytes_list))
+
     try:
         response = await pipeline.process_images(
             images=image_bytes_list,
@@ -138,9 +171,11 @@ async def explain_wine(
 
         return response
     except TimeoutError:
-        raise HTTPException(status_code=504, detail="Gemini VLM processing timed out.")
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"Pipeline processing failed: {str(exc)}")
+        logger.exception("gemini extraction timed out")
+        raise HTTPException(status_code=504, detail="Label reading timed out. Please try again.")
+    except Exception:
+        logger.exception("gemini extraction failed")
+        raise HTTPException(status_code=502, detail="Label reading is temporarily unavailable. Please try again.")
 
 
 # -------------------------------------------------------------
@@ -205,6 +240,19 @@ def delete_bottle_from_cellar(
     if not success:
         raise HTTPException(status_code=404, detail=f"Bottle '{bottle_id}' not found in cellar.")
     return {"status": "deleted", "bottle_id": bottle_id}
+
+
+# -------------------------------------------------------------
+# Privacy / Data Deletion Endpoints (GDPR & App Store compliance)
+# -------------------------------------------------------------
+@router.delete("/api/v1/me", status_code=204, tags=["privacy"])
+def delete_my_data(
+    dev_id: str = Depends(device_id),
+    db: SqliteWineDatabase = Depends(get_db),
+):
+    """Deletes all scan history and cellar data for the calling device."""
+    db.delete_device_data(device_id=dev_id)
+    return Response(status_code=204)
 
 
 # -------------------------------------------------------------
