@@ -1,30 +1,40 @@
-import { useState } from 'react';
-import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
+import { useEffect, useState } from 'react';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { hasConsent } from './lib/consent';
+import Onboarding from './screens/Onboarding';
+import TabBar from './components/TabBar';
+import Scan from './screens/Scan';
+import Result from './screens/Result';
+import History from './screens/History';
+import Cellar from './screens/Cellar';
 
 export default function App() {
-  const [src, setSrc] = useState<string>();
+  const [ready, setReady] = useState(false);
+  const [consent, setConsent] = useState(false);
+
+  useEffect(() => {
+    hasConsent().then((c) => {
+      setConsent(c);
+      setReady(true);
+    });
+  }, []);
+
+  if (!ready) return null;
+  if (!consent) return <Onboarding onDone={() => setConsent(true)} />;
+
   return (
-    <div className="p-6">
-      <button
-        className="rounded-xl bg-wine px-4 py-3 text-white"
-        onClick={async () => {
-          const p = await Camera.getPhoto({
-            source: CameraSource.Prompt,
-            resultType: CameraResultType.Uri,
-            quality: 80,
-          });
-          setSrc(p.webPath);
-        }}
-      >
-        Take photo
-      </button>
-      {src && (
-        <img
-          src={src}
-          alt="Selected"
-          className="mt-4 h-40 w-full rounded-xl object-cover"
-        />
-      )}
-    </div>
+    <BrowserRouter>
+      <div className="flex min-h-dvh flex-col bg-stone-50 text-stone-900 pt-[env(safe-area-inset-top)]">
+        <main className="flex-1 overflow-y-auto px-4 pb-24">
+          <Routes>
+            <Route path="/" element={<Scan />} />
+            <Route path="/result" element={<Result />} />
+            <Route path="/history" element={<History />} />
+            <Route path="/cellar" element={<Cellar />} />
+          </Routes>
+        </main>
+        <TabBar />
+      </div>
+    </BrowserRouter>
   );
 }

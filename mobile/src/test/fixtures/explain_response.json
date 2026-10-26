@@ -1,0 +1,267 @@
+{
+  "summary": {
+    "headline": "2018 Ch\u00e2teau Lynch-Bages Ch\u00e2teau Lynch-Bages Grand Cru Class\u00e9",
+    "tier": "identified_wine",
+    "tier_explanation": "Verified specific bottling via sqlite_ean_barcode_index (confidence: 0.98).",
+    "wine_type": "red",
+    "vintage": 2018,
+    "country": "France",
+    "region": "Bordeaux",
+    "appellation": "Pauillac",
+    "grapes": [
+      "Cabernet Sauvignon",
+      "Merlot",
+      "Cabernet Franc"
+    ],
+    "match_info": {
+      "matched_id": "ref_lynch_bages_2018",
+      "canonical_producer": "Ch\u00e2teau Lynch-Bages",
+      "canonical_wine_name": "Ch\u00e2teau Lynch-Bages Grand Cru Class\u00e9",
+      "canonical_vintage": 2018,
+      "match_source": "sqlite_ean_barcode_index",
+      "match_confidence": 0.98
+    }
+  },
+  "capture_advice": {
+    "needs_second_photo": false,
+    "suggested_label_type": null,
+    "reason": null,
+    "user_prompt_message": "First photo was sufficient for complete identification."
+  },
+  "drinking_guide": {
+    "temperature": {
+      "min_c": 16.0,
+      "max_c": 18.0,
+      "display_c": "16\u201318\u00b0C",
+      "display_f": "61\u201364\u00b0F"
+    },
+    "glass_type": "Bordeaux glass with a tall bowl to aerate robust tannins",
+    "decanting": {
+      "recommended": true,
+      "duration_minutes": 45,
+      "rationale": "Softens youthful astringent tannins and allows concentrated fruit and cedar notes to open"
+    },
+    "drink_window": {
+      "status": "ready_to_drink",
+      "window_years": "5 to 15 years from vintage",
+      "rationale": "Based on typical ageing potential for Pauillac."
+    }
+  },
+  "tasting_notes": {
+    "structure": {
+      "acidity": 4,
+      "tannin": 4,
+      "body": 4,
+      "sweetness": 1
+    },
+    "primary_notes": [
+      {
+        "descriptor": "blackcurrant",
+        "source_factor": "grape_variety"
+      },
+      {
+        "descriptor": "cassis",
+        "source_factor": "grape_variety"
+      },
+      {
+        "descriptor": "oak aging adds vanilla, tobacco, cigar box, and clove",
+        "source_factor": "winemaking_ageing"
+      },
+      {
+        "descriptor": "black cherry",
+        "source_factor": "grape_variety"
+      },
+      {
+        "descriptor": "plum",
+        "source_factor": "grape_variety"
+      },
+      {
+        "descriptor": "rounded tannins from barrel maturation, mocha notes",
+        "source_factor": "winemaking_ageing"
+      },
+      {
+        "descriptor": "redcurrant",
+        "source_factor": "grape_variety"
+      },
+      {
+        "descriptor": "raspberry",
+        "source_factor": "grape_variety"
+      },
+      {
+        "descriptor": "moderate barrel ageing enhances graphite pencil lead and savory spice",
+        "source_factor": "winemaking_ageing"
+      },
+      {
+        "descriptor": "Mineral imprint from Deep gravel mounds (croupes de graves) over limestone and clay subsoils",
+        "source_factor": "terroir_soil_climate"
+      }
+    ],
+    "narrative": "This 2018 Ch\u00e2teau Lynch-Bages Ch\u00e2teau Lynch-Bages Grand Cru Class\u00e9 reflects classic enological attributes. Driven by Cabernet Sauvignon, Merlot, Cabernet Franc, it typically exhibits notes of blackcurrant, cassis, oak aging adds vanilla, tobacco, cigar box, and clove, black cherry. The palate presents medium-to-firm structure with balanced acidity."
+  },
+  "food_pairings": {
+    "recommended": [
+      {
+        "dish": "Grilled ribeye steak or prime rib",
+        "pairing_rule": "Protein-tannin binding",
+        "why_it_works": "High protein and marbling soften muscular tannins and release black fruit flavors."
+      },
+      {
+        "dish": "Roasted lamb shank with rosemary",
+        "pairing_rule": "Fat cleansing",
+        "why_it_works": "Rich unctuous lamb fat cuts through firm structure, while herbal notes mirror wine complexity."
+      }
+    ],
+    "avoid": [
+      {
+        "dish_category": "Oily fish (salmon, mackerel, sardines)",
+        "conflict_reason": "Tannins interact with fish oils to produce an unpleasant metallic, tinny taste on the palate."
+      },
+      {
+        "dish_category": "Spicy chili dishes (Habanero, Thai bird's eye)",
+        "conflict_reason": "Alcohol and astringent tannins amplify capsaicin heat, causing a burning sensation."
+      }
+    ]
+  },
+  "uncertainties": [
+    "Grape varieties not printed on label (typical for Pauillac AOC).",
+    "Grape varieties not printed on label; derived from legal AOC regulations for Pauillac."
+  ],
+  "traceability_log": [
+    {
+      "claim": "Grape: Cabernet Sauvignon",
+      "source_tier": "retrieved_knowledge_base",
+      "evidence": "Knowledge base varietal profile for Cabernet Sauvignon"
+    },
+    {
+      "claim": "Grape: Merlot",
+      "source_tier": "retrieved_knowledge_base",
+      "evidence": "Knowledge base varietal profile for Merlot"
+    },
+    {
+      "claim": "Grape: Cabernet Franc",
+      "source_tier": "retrieved_knowledge_base",
+      "evidence": "Knowledge base varietal profile for Cabernet Franc"
+    },
+    {
+      "claim": "Vintage: 2018",
+      "source_tier": "extracted_label_text",
+      "evidence": "Label printed vintage 2018 (confidence 0.99)"
+    },
+    {
+      "claim": "Appellation: Pauillac",
+      "source_tier": "retrieved_knowledge_base",
+      "evidence": "AOC/DOC legal profile (AOC)"
+    },
+    {
+      "claim": "Serving temp: 16\u201318\u00b0C",
+      "source_tier": "retrieved_knowledge_base",
+      "evidence": "Rule-based enological temperature matrix"
+    },
+    {
+      "claim": "Pairing: Grilled ribeye steak or prime rib",
+      "source_tier": "style_rule",
+      "evidence": "Principle: Protein-tannin binding"
+    },
+    {
+      "claim": "Pairing: Roasted lamb shank with rosemary",
+      "source_tier": "style_rule",
+      "evidence": "Principle: Fat cleansing"
+    }
+  ],
+  "metrics": {
+    "vlm_extraction_ms": 0.15,
+    "identification_ms": 0.37,
+    "knowledge_retrieval_ms": 0.23,
+    "text_generation_ms": 0.1,
+    "validation_ms": 0.1,
+    "total_pipeline_ms": 1.31,
+    "estimated_cost_usd": 0.0002
+  },
+  "extraction": {
+    "producer": {
+      "value": "Ch\u00e2teau Lynch-Bages",
+      "confidence": 0.98,
+      "source_text": "CH\u00c2TEAU LYNCH-BAGES"
+    },
+    "wine_name": {
+      "value": "Grand Cru Class\u00e9",
+      "confidence": 0.9,
+      "source_text": "GRAND CRU CLASS\u00c9"
+    },
+    "cuvee": {
+      "value": null,
+      "confidence": 0.0,
+      "source_text": null
+    },
+    "grape_varieties": [],
+    "appellation": {
+      "value": "Pauillac",
+      "confidence": 0.96,
+      "source_text": "PAUILLAC"
+    },
+    "region": {
+      "value": "Bordeaux",
+      "confidence": 0.92,
+      "source_text": "BORDEAUX"
+    },
+    "country": {
+      "value": "France",
+      "confidence": 0.99,
+      "source_text": "FRANCE"
+    },
+    "vintage": {
+      "value": 2018,
+      "confidence": 0.99,
+      "source_text": "2018"
+    },
+    "abv": {
+      "value": 14.5,
+      "confidence": 0.95,
+      "source_text": "14.5% vol"
+    },
+    "volume_ml": {
+      "value": 750,
+      "confidence": 0.95,
+      "source_text": "750ml"
+    },
+    "wine_type": {
+      "value": "red",
+      "confidence": 0.95,
+      "source_text": null
+    },
+    "classifications": [
+      {
+        "value": "Grand Cru Class\u00e9",
+        "confidence": 0.98,
+        "source_text": "GRAND CRU CLASS\u00c9"
+      },
+      {
+        "value": "AOC",
+        "confidence": 0.95,
+        "source_text": "APPELLATION PAUILLAC CONTR\u00d4L\u00c9E"
+      }
+    ],
+    "barcode": {
+      "value": "3348120018012",
+      "confidence": 0.92,
+      "source_text": "3348120018012"
+    },
+    "back_label_text": {
+      "value": "Mis en bouteille au ch\u00e2teau. Elev\u00e9 en f\u00fbts de ch\u00eane.",
+      "confidence": 0.9,
+      "source_text": "Mis en bouteille..."
+    },
+    "label_quality": "high",
+    "raw_ocr_tokens": [
+      "CH\u00c2TEAU",
+      "LYNCH-BAGES",
+      "PAUILLAC",
+      "2018",
+      "14.5%",
+      "750ml"
+    ],
+    "uncertainties": [
+      "Grape varieties not printed on label (typical for Pauillac AOC)."
+    ]
+  }
+}
