@@ -81,6 +81,43 @@ class SqliteWineDatabase:
                     VALUES('delete', old.rowid, old.id, old.canonical_producer, old.canonical_wine_name, old.appellation);
                 END;
             """)
+
+            # Persistent scan history table (backend holding scans)
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS scan_history (
+                    id TEXT PRIMARY KEY,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    barcode TEXT,
+                    canonical_producer TEXT,
+                    canonical_wine_name TEXT,
+                    vintage INTEGER,
+                    tier TEXT,
+                    headline TEXT,
+                    response_json TEXT NOT NULL
+                )
+            """)
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_scan_history_created ON scan_history(created_at DESC)")
+
+            # Cellar inventory table (bottles saved in user's cellar)
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS cellar_bottles (
+                    id TEXT PRIMARY KEY,
+                    wine_id TEXT,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    canonical_producer TEXT NOT NULL,
+                    canonical_wine_name TEXT NOT NULL,
+                    cuvee TEXT,
+                    vintage INTEGER,
+                    appellation TEXT,
+                    wine_type TEXT,
+                    bottle_count INTEGER DEFAULT 1,
+                    storage_location TEXT,
+                    user_notes TEXT,
+                    drink_window TEXT
+                )
+            """)
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_cellar_producer ON cellar_bottles(canonical_producer)")
+
             con.commit()
 
         # Seed if empty
@@ -204,3 +241,117 @@ class SqliteWineDatabase:
                 d["grapes"] = json.loads(d.get("grapes_json") or "[]")
                 wines.append(d)
             return wines
+
+    # -------------------------------------------------------------
+    # Scan History Methods (Backend holding past scans)
+    # -------------------------------------------------------------
+    def record_scan(self, response_dict: Dict[str, Any], barcode: Optional[str] = None) -> str:
+        """Stores a scan result and full payload in the backend database."""
+        import uuid
+        scan_id = f"scan_{uuid.uuid4().hex[:12]}"
+        summary = response_dict.get("summary") or {}
+        headline = summary.get("headline", "Unknown Bottle")
+        tier = summary.get("tier")
+        if hasattr(tier, "value"):
+            tier = tier.value
+        producer = (summary.get("match_info") or {}).get("canonical_producer")
+        wine_name = (summary.get("match_info") or {}).get("canonical_wine_name")
+        vintage = summary.get("vintage")
+
+        with self.get_connection() as con:
+            cur = con.cursor()
+            cur.execute("""
+                INSERT INTO scan_history (
+                    id, barcode, canonical_producer, canonical_wine_name,
+                    vintage, tier, headline, response_json
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                scan_id,
+                barcode,
+                producer,
+                wine_name,
+                vintage,
+                str(tier) if tier else None,
+                headline,
+                json.dumps(response_dict)
+            ))
+            con.commit()
+        return scan_id
+
+    def get_scan_history(self, limit: int = 50, offset: int = 0) -> List[Dict[str, Any]]:
+        """Retrieves past scan entries held by the backend."""
+        with self.get_connection() as con:
+            cur = con.cursor()
+            cur.execute("""
+                SELECT id, created_at, barcode, canonical_producer, canonical_wine_name,
+                       vintage, tier, headline
+                FROM scan_history
+                ORDER BY created_at DESC
+                LIMIT ? OFFSET ?
+            """, (limit, offset))
+            return [dict(r) for r in cur.fetchall()]
+
+    def get_scan_by_id(self, scan_id: str) -> Optional[Dict[str, Any]]:
+        """Retrieves full scan payload by ID."""
+        with self.get_connection() as con:
+            cur = con.cursor()
+            cur.execute("SELECT * FROM scan_history WHERE id = ?", (scan_id,))
+            row = cur.fetchone()
+            if row:
+                d = dict(row)
+                d["response"] = json.loads(d.get("response_json") or "{}")
+                return d
+        return None
+
+    # -------------------------------------------------------------
+    # Cellar Management Methods (Backend holding user cellar bottles)
+    # -------------------------------------------------------------
+    def add_cellar_bottle(self, bottle: Dict[str, Any]) -> Dict[str, Any]:
+        """Saves a bottle to the persistent cellar inventory."""
+        import uuid
+        bottle_id = bottle.get("id") or f"btl_{uuid.uuid4().hex[:12]}"
+        with self.get_connection() as con:
+            cur = con.cursor()
+            cur.execute("""
+                INSERT OR REPLACE INTO cellar_bottles (
+                    id, wine_id, canonical_producer, canonical_wine_name,
+                    cuvee, vintage, appellation, wine_type,
+                    bottle_count, storage_location, user_notes, drink_window
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                bottle_id,
+                bottle.get("wine_id"),
+                bottle.get("canonical_producer", "Unknown Estate"),
+                bottle.get("canonical_wine_name", "Unknown Wine"),
+                bottle.get("cuvee"),
+                bottle.get("vintage"),
+                bottle.get("appellation"),
+                bottle.get("wine_type"),
+                bottle.get("bottle_count", 1),
+                bottle.get("storage_location"),
+                bottle.get("user_notes"),
+                bottle.get("drink_window"),
+            ))
+            con.commit()
+
+        bottle["id"] = bottle_id
+        return bottle
+
+    def get_cellar_bottles(self, limit: int = 100, offset: int = 0) -> List[Dict[str, Any]]:
+        """Retrieves all bottles in the cellar inventory."""
+        with self.get_connection() as con:
+            cur = con.cursor()
+            cur.execute("""
+                SELECT * FROM cellar_bottles
+                ORDER BY created_at DESC
+                LIMIT ? OFFSET ?
+            """, (limit, offset))
+            return [dict(r) for r in cur.fetchall()]
+
+    def delete_cellar_bottle(self, bottle_id: str) -> bool:
+        """Deletes a bottle from the cellar inventory."""
+        with self.get_connection() as con:
+            cur = con.cursor()
+            cur.execute("DELETE FROM cellar_bottles WHERE id = ?", (bottle_id,))
+            con.commit()
+            return cur.rowcount > 0
