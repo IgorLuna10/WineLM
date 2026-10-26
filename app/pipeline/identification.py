@@ -3,7 +3,7 @@
 Resolves extracted label facts against local SQLite index.
 Execution order:
 1. Exact Barcode (EAN-13) lookup via indexed SQLite query (<1ms).
-2. Candidate retrieval via SQLite FTS5 + RapidFuzz token-set re-ranking.
+2. Candidate retrieval via SQLite FTS5 + RapidFuzz token-set & sort re-ranking.
 """
 
 from __future__ import annotations
@@ -16,16 +16,20 @@ from app.schemas.extraction import ExtractionOutput
 from app.schemas.response import MatchInfo
 from app.data.db import SqliteWineDatabase
 
+# Named threshold: below this is "couldn't identify", not a fact sheet
+MIN_CONFIDENCE_FOR_FACTS = 0.85
+
 
 def normalize_text(text: str) -> str:
     """Strips accents and punctuation for robust cross-lingual wine matching."""
     if not text:
         return ""
-    no_punct = re.sub(r"[^\w\s]", " ", text)
-    return "".join(
-        c for c in unicodedata.normalize("NFD", no_punct)
-        if unicodedata.category(c) != "Mn"
-    ).lower()
+    # Unicode NFKD normalization to cleanly separate accents
+    normalized = unicodedata.normalize("NFKD", text)
+    no_accents = "".join(c for c in normalized if unicodedata.category(c) != "Mn")
+    # Collapse punctuation to single space and lowercase
+    collapsed = re.sub(r"[^\w\s]", " ", no_accents)
+    return re.sub(r"\s+", " ", collapsed).strip().lower()
 
 
 class IdentificationStage:
@@ -75,9 +79,16 @@ class IdentificationStage:
                 # Fallback to catalog
                 candidates = self.db.get_all_wines(limit=100)
 
+            norm_query = normalize_text(query_str)
+
             for candidate in candidates:
                 cand_str = f"{candidate['canonical_producer']} {candidate['canonical_wine_name']} {candidate.get('appellation', '')}"
-                string_sim = fuzz.token_set_ratio(normalize_text(query_str), normalize_text(cand_str)) / 100.0
+                norm_cand = normalize_text(cand_str)
+
+                # Combine token_set_ratio (handles extra words) and token_sort_ratio (rewards exact full cuvée)
+                set_score = float(fuzz.token_set_ratio(norm_query, norm_cand))
+                sort_score = float(fuzz.token_sort_ratio(norm_query, norm_cand))
+                string_sim = ((set_score * 0.7) + (sort_score * 0.3)) / 100.0
 
                 # Vintage compatibility penalty or bonus
                 cand_vintage = candidate.get("vintage")
@@ -86,8 +97,10 @@ class IdentificationStage:
                         final_score = string_sim
                     else:
                         final_score = string_sim * 0.85  # vintage mismatch penalty
+                elif query_vintage is None and cand_vintage is None:
+                    final_score = string_sim * 0.98  # non-vintage alignment
                 else:
-                    final_score = string_sim * 0.95
+                    final_score = string_sim * 0.93  # asymmetric vintage presence
 
                 if final_score > best_score:
                     best_score = final_score
@@ -96,7 +109,7 @@ class IdentificationStage:
         elapsed_ms = (time.perf_counter() - start) * 1000.0
 
         # Exact/High confidence threshold for "identified_wine"
-        if best_match and best_score >= 0.82:
+        if best_match and best_score >= MIN_CONFIDENCE_FOR_FACTS:
             match_info = MatchInfo(
                 matched_id=best_match["id"],
                 canonical_producer=best_match["canonical_producer"],

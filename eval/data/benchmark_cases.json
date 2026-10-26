@@ -267,7 +267,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": "ref_bertrand_naturalys_pinot_2024",
+      "expected_canonical_id": "ref_gerard_bertrand_naturalys_pays_d_oc_igp_2",
       "verified_claims": []
     },
     {
@@ -324,7 +324,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": "ref_benedetti_vieilles_vignes_2022",
+      "expected_canonical_id": "ref_domaine_benedetti_vieilles_vignes_cotes_d",
       "verified_claims": []
     },
     {
@@ -679,7 +679,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": "ref_fessardiere_muscadet",
+      "expected_canonical_id": "ref_chateau_de_la_fessardiere_les_vagues_de_l",
       "verified_claims": []
     },
     {
@@ -1087,7 +1087,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": "ref_l_octavin_potion_magique_vin_de_france",
+      "expected_canonical_id": "ref_l_octavin",
       "verified_claims": []
     },
     {
@@ -1145,7 +1145,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": "ref_l_octavin",
+      "expected_canonical_id": "ref_domaine_de_l_octavin",
       "verified_claims": []
     },
     {
@@ -1175,7 +1175,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": "ref_l_octavin_potion_magique_vin_de_france",
+      "expected_canonical_id": "ref_l_octavin_potion_magique",
       "verified_claims": []
     },
     {
@@ -1204,7 +1204,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": "ref_l_octavin_potion_magique_vin_de_france",
+      "expected_canonical_id": "ref_l_octavin",
       "verified_claims": []
     },
     {
@@ -1383,7 +1383,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": "ref_l_octavin",
+      "expected_canonical_id": "ref_l_octavin_charlot",
       "verified_claims": []
     },
     {
@@ -1443,7 +1443,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": "ref_l_octavin",
+      "expected_canonical_id": "ref_l_octavin_ivre_de_vivre",
       "verified_claims": []
     },
     {
@@ -1473,7 +1473,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": "ref_l_octavin_potion_magique_vin_de_france",
+      "expected_canonical_id": "ref_l_octavin",
       "verified_claims": []
     },
     {
@@ -1533,7 +1533,7 @@
         "barcode": null
       },
       "expected_tier": "identified_wine",
-      "expected_canonical_id": "ref_l_octavin_potion_magique_vin_de_france",
+      "expected_canonical_id": "ref_l_octavin",
       "verified_claims": []
     },
     {

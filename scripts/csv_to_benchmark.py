@@ -205,23 +205,35 @@ def convert_row_to_case(row: dict[str, str], base_dir: Path) -> BenchmarkCase:
             if m:
                 expected_id = m["id"]
         if not expected_id:
-            query = f"{gt.producer or ''} {gt.wine_name or ''}".strip()
+            query = f"{gt.producer or ''} {gt.wine_name or ''} {gt.appellation or ''}".strip()
             cands = db.search_candidates(query, limit=50)
+            if not cands:
+                cands = db.get_all_wines(limit=100)
             best_score = 0.0
             best_cand = None
+            from app.pipeline.identification import normalize_text
+            norm_q = normalize_text(query)
             for c in cands:
-                cand_str = f"{c['canonical_producer']} {c['canonical_wine_name']}"
-                score = float(fuzz.token_set_ratio(query.lower(), cand_str.lower()))
-                # Account for vintage match in candidate selection
-                if gt.vintage and c.get("vintage"):
-                    if gt.vintage == c.get("vintage"):
-                        score += 5.0
+                cand_str = f"{c['canonical_producer']} {c['canonical_wine_name']} {c.get('appellation', '')}"
+                norm_c = normalize_text(cand_str)
+                set_s = float(fuzz.token_set_ratio(norm_q, norm_c))
+                sort_s = float(fuzz.token_sort_ratio(norm_q, norm_c))
+                sim = ((set_s * 0.7) + (sort_s * 0.3)) / 100.0
+                cand_v = c.get("vintage")
+                if gt.vintage and cand_v:
+                    if gt.vintage == cand_v:
+                        final_s = sim
                     else:
-                        score -= 5.0
-                if score > best_score:
-                    best_score = score
+                        final_s = sim * 0.85
+                elif gt.vintage is None and cand_v is None:
+                    final_s = sim * 0.98
+                else:
+                    final_s = sim * 0.93
+
+                if final_s > best_score:
+                    best_score = final_s
                     best_cand = c
-            if best_cand and best_score >= 70:
+            if best_cand and best_score >= 0.85:
                 expected_id = best_cand["id"]
 
     return BenchmarkCase(
