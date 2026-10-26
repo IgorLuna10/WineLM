@@ -13,6 +13,9 @@ import json
 from pathlib import Path
 from typing import List
 from app.pipeline.orchestrator import WinePipeline
+from app.pipeline.extraction import ExtractionStage, MockVLMBackend
+from app.models.gemini import GeminiFlashVLM
+from app.data.db import SqliteWineDatabase
 from eval.harness import run_evaluation
 
 
@@ -37,14 +40,17 @@ load_env_file()
 
 
 
-async def process_images_cli(image_paths: List[Path]):
+async def process_images_cli(image_paths: List[Path], backend: str = "mock"):
     valid_paths = [p for p in image_paths if p.exists()]
     if not valid_paths:
         print(f"[!] Error: None of the provided image paths exist: {image_paths}")
         return
 
-    print(f"\n[*] Processing {len(valid_paths)} wine bottle photo(s): {[p.name for p in valid_paths]}...")
-    pipeline = WinePipeline()
+    print(f"\n[*] Processing {len(valid_paths)} wine bottle photo(s) using '{backend}' backend: {[p.name for p in valid_paths]}...")
+    if backend == "gemini":
+        pipeline = WinePipeline(extraction_stage=ExtractionStage(backend=GeminiFlashVLM()))
+    else:
+        pipeline = WinePipeline(extraction_stage=ExtractionStage(backend=MockVLMBackend()))
 
     images_bytes: List[bytes] = []
     for p in valid_paths:
@@ -129,6 +135,7 @@ async def process_images_cli(image_paths: List[Path]):
 
 def main():
     parser = argparse.ArgumentParser(description="Panela.Build Wine Explanation CLI")
+    parser.add_argument("--seed-db", action="store_true", help="Seed/rebuild wines.sqlite catalog from reference_wines.json")
     parser.add_argument("--image", "-i", action="append", type=Path, help="Path to bottle image (can specify multiple times)")
     parser.add_argument("--eval", action="store_true", help="Run full evaluation harness")
     parser.add_argument("--backend", choices=["mock", "gemini"], default="mock", help="Extraction backend for eval (mock or gemini)")
@@ -136,13 +143,17 @@ def main():
 
     args = parser.parse_args()
 
-    if args.eval:
+    if args.seed_db:
+        db = SqliteWineDatabase()
+        count = db.rebuild_catalog()
+        print(f"[✓] Successfully built catalog with {count} wines in {db.catalog_db_path}")
+    elif args.eval:
         asyncio.run(run_evaluation(backend=args.backend, split=args.split))
     elif args.image:
-        asyncio.run(process_images_cli(args.image))
+        asyncio.run(process_images_cli(args.image, backend=args.backend))
     else:
         sample = Path(__file__).resolve().parent / "tests" / "fixtures" / "sample_bottle.jpg"
-        asyncio.run(process_images_cli([sample]))
+        asyncio.run(process_images_cli([sample], backend=args.backend))
 
 
 if __name__ == "__main__":

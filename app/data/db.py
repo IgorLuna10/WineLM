@@ -215,6 +215,19 @@ class SqliteWineDatabase:
                 ))
             con.commit()
 
+    def rebuild_catalog(self, json_path: Optional[Path] = None) -> int:
+        """Clears and re-seeds canonical wines from reference JSON into SQLite and FTS5 index."""
+        target_json = json_path or SEED_JSON_PATH
+        with self.get_catalog_connection() as con:
+            cur = con.cursor()
+            cur.execute("DELETE FROM wines")
+            con.commit()
+        self.seed_from_json(target_json)
+        with self.get_catalog_connection() as con:
+            cur = con.cursor()
+            cur.execute("SELECT COUNT(*) FROM wines")
+            return cur.fetchone()[0]
+
     def get_by_barcode(self, barcode: str) -> Optional[Dict[str, Any]]:
         """Exact lookup by EAN-13 / UPC barcode digits."""
         if not barcode:
@@ -424,3 +437,9 @@ class SqliteWineDatabase:
             cur.execute("DELETE FROM cellar_bottles WHERE id = ? AND device_id = ?", (bottle_id, device_id))
             con.commit()
             return cur.rowcount > 0
+
+
+if __name__ == "__main__":
+    db = SqliteWineDatabase()
+    count = db.rebuild_catalog()
+    print(f"[✓] Successfully seeded {count} wines into {db.catalog_db_path}")

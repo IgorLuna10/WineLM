@@ -230,3 +230,17 @@ def test_annotation_workflow_validation():
     )
     assert code == 0, "Validation on draft.csv must pass"
 
+
+def test_gemini_model_constants_validity():
+    """Ensure Gemini models are current and do not contain deprecated/retired IDs."""
+    from app.models.gemini import DEFAULT_MODEL, FALLBACK_MODELS
+
+    retired_models = {"gemini-1.5-flash", "gemini-1.5-pro", "gemini-1.5-flash-8b", "gemini-2.0-flash"}
+    assert DEFAULT_MODEL not in retired_models, f"DEFAULT_MODEL '{DEFAULT_MODEL}' is retired/deprecated"
+    for m in FALLBACK_MODELS:
+        assert m not in retired_models, f"FALLBACK_MODEL '{m}' is retired/deprecated"
+
+    assert DEFAULT_MODEL.startswith("gemini-")
+    assert len(FALLBACK_MODELS) >= 1
+
+

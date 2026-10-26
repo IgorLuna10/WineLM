@@ -17,6 +17,7 @@ import logging
 import uuid
 from typing import Optional, List, Dict, Any
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException, Depends, Query, Header, Request
+from fastapi.concurrency import run_in_threadpool
 from slowapi import Limiter
 from slowapi.util import get_remote_address
 
@@ -131,7 +132,7 @@ async def explain_wine(
             barcode = None
             if response.extraction and response.extraction.barcode:
                 barcode = response.extraction.barcode.value
-            db.record_scan(response.model_dump(), barcode=barcode, device_id=dev_id)
+            await run_in_threadpool(db.record_scan, response.model_dump(), barcode=barcode, device_id=dev_id)
         except Exception:
             logger.exception("scan_history persistence failed")
 

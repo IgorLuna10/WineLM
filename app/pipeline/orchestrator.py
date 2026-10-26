@@ -10,6 +10,7 @@ into a unified, hallucination-resistant backend execution graph.
 from __future__ import annotations
 import time
 from typing import Optional, List, Union
+from fastapi.concurrency import run_in_threadpool
 from app.schemas.response import FinalResponse, StageMetrics
 from app.schemas.extraction import ExtractionOutput
 from app.pipeline.extraction import ExtractionStage
@@ -58,17 +59,18 @@ class WinePipeline:
         # -------------------------------------------------------------
         # Stage 2: Identification (Offline SQLite Barcode + FTS5 Match)
         # -------------------------------------------------------------
-        match_info, ref_data, s2_ms = self.stage_2.run(extraction)
+        match_info, ref_data, s2_ms = await run_in_threadpool(self.stage_2.run, extraction)
 
         # -------------------------------------------------------------
         # Stage 3: Knowledge Layer Retrieval
         # -------------------------------------------------------------
-        knowledge, s3_ms = self.stage_3.run(extraction, match_info, ref_data)
+        knowledge, s3_ms = await run_in_threadpool(self.stage_3.run, extraction, match_info, ref_data)
 
         # -------------------------------------------------------------
         # Stage 4: Generation, Capture Advice & Fact Validation
         # -------------------------------------------------------------
-        response, s4_ms = self.stage_4.run(
+        response, s4_ms = await run_in_threadpool(
+            self.stage_4.run,
             extraction=extraction,
             match_info=match_info,
             knowledge=knowledge,
