@@ -44,7 +44,10 @@ class GeminiFlashVLM(VLMBackend):
         project_id: Optional[str] = None,
         location: str = DEFAULT_LOCATION,
     ):
-        self.api_key = api_key or os.getenv("GEMINI_API_KEY")
+        raw_key = (api_key or os.getenv("GEMINI_API_KEY") or "").strip()
+        if raw_key.startswith("GEMINI_API_KEY="):
+            raw_key = raw_key.split("=", 1)[1].strip()
+        self.api_key = raw_key.strip("\"'") or None
         self.model = model
         self.project_id = project_id or os.getenv("GOOGLE_CLOUD_PROJECT", DEFAULT_PROJECT)
         self.location = location

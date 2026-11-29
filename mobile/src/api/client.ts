@@ -7,7 +7,7 @@ export type ScanHistoryItem = components['schemas']['ScanHistoryItem'];
 export type CellarBottleResponse = components['schemas']['CellarBottleResponse'];
 export type CellarBottleCreate = components['schemas']['CellarBottleCreate'];
 
-const BASE = import.meta.env.VITE_API_BASE_URL ?? 'https://winelm-api.fly.dev';
+const BASE = import.meta.env.VITE_API_BASE_URL ?? 'https://winelm-api.onrender.com';
 
 async function request<T = unknown>(
   path: string,

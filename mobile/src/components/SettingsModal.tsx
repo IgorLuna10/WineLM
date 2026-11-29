@@ -8,7 +8,7 @@ interface SettingsModalProps {
   onDataDeleted?: () => void;
 }
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'https://winelm-api.fly.dev';
+const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'https://winelm-api.onrender.com';
 
 export default function SettingsModal({
   isOpen,

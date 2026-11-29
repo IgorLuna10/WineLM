@@ -12,18 +12,13 @@
 
 # -------------------------------------------------------------
 # API Routing
-# Option 1 (Default): Routes /api/* to the Netlify Serverless Function (FastAPI via Mangum)
-# Option 2 (HF Space): If running backend on Hugging Face Spaces, uncomment below:
-# [[redirects]]
-#   from = "/api/*"
-#   to = "https://YOUR_HF_USERNAME-winelm-api.hf.space/api/:splat"
-#   status = 200
-#   force = true
+# Proxies /api/* to the hosted FastAPI backend on Render
 # -------------------------------------------------------------
 [[redirects]]
   from = "/api/*"
-  to = "/.netlify/functions/api/:splat"
+  to = "https://winelm-api.onrender.com/api/:splat"
   status = 200
+  force = true
 
 # App Store reviewer test samples & static policy pages
 [[redirects]]
