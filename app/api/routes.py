@@ -32,7 +32,10 @@ router = APIRouter()
 
 
 def client_ip(request: Request) -> str:
-    """Uses Fly-Client-IP header if present to avoid proxy rate-limit sharing."""
+    """Uses X-Forwarded-For, Fly-Client-IP, or remote address to avoid proxy rate-limit sharing."""
+    forwarded = request.headers.get("x-forwarded-for")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
     return request.headers.get("fly-client-ip") or get_remote_address(request)
 
 

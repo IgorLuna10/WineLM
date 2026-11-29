@@ -5,6 +5,7 @@ Enforces confidence scoring, explicit nulls, and schema validation.
 """
 
 from __future__ import annotations
+import asyncio
 import json
 import time
 from typing import Optional, Protocol, Dict, Any, List
@@ -150,18 +151,21 @@ class ExtractionStage:
             ctx = contexts[0] if contexts else ""
             return await self.run(images[0], ctx)
 
-        total_ms = 0.0
-        extractions: List[ExtractionOutput] = []
-
-        for idx, img in enumerate(images):
-            ctx = contexts[idx] if contexts and idx < len(contexts) else f"Photo {idx + 1}"
-            ext, ms = await self.run(img, ctx)
-            total_ms += ms
-            extractions.append(ext)
+        wall_start = time.perf_counter()
+        tasks = [
+            self.run(
+                img,
+                contexts[idx] if contexts and idx < len(contexts) else f"Photo {idx + 1}",
+            )
+            for idx, img in enumerate(images)
+        ]
+        results = await asyncio.gather(*tasks)
+        extractions = [ext for ext, _ in results]
+        wall_ms = (time.perf_counter() - wall_start) * 1000.0
 
         # Fuse sequentially
         fused = extractions[0]
         for next_ext in extractions[1:]:
             fused = merge_extractions(fused, next_ext)
 
-        return fused, total_ms
+        return fused, wall_ms

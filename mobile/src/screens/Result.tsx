@@ -51,8 +51,17 @@ export default function Result() {
     setSaveError(null);
     try {
       await addCellarBottle({
-        canonical_producer: summary.headline || 'Unknown Producer',
-        canonical_wine_name: summary.headline || 'Unknown Wine',
+        wine_id: summary.match_info?.matched_id ?? undefined,
+        canonical_producer:
+          summary.match_info?.canonical_producer ||
+          result?.extraction?.producer?.value ||
+          summary.headline ||
+          'Unknown Producer',
+        canonical_wine_name:
+          summary.match_info?.canonical_wine_name ||
+          result?.extraction?.wine_name?.value ||
+          summary.headline ||
+          'Unknown Wine',
         vintage: summary.vintage ?? undefined,
         appellation: summary.appellation ?? undefined,
         wine_type: summary.wine_type ?? undefined,
