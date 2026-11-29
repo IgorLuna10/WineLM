@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: winelm-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /healthz
+    envVars:
+      - key: REQUIRE_LIVE_VLM
+        value: "1"
+      - key: MAX_UPLOAD_BYTES
+        value: "8388608"
+      - key: DAILY_SCAN_LIMIT
+        value: "1000"
+      - key: USER_DB_PATH
+        value: "/data/userdata.sqlite"
+      - key: GEMINI_API_KEY
+        sync: false

@@ -18,9 +18,9 @@ from typing import Optional, List
 import httpx
 from app.pipeline.extraction import VLMBackend, MockVLMBackend
 
-# Primary model requested
-DEFAULT_MODEL = "gemini-3.5-flash"
-FALLBACK_MODELS = ["gemini-3.6-flash"]
+# Primary model requested (override via GEMINI_MODEL env var)
+DEFAULT_MODEL = os.getenv("GEMINI_MODEL", "gemini-4-hydrogen")
+FALLBACK_MODELS = ["gemini-3.7-flash", "gemini-3.5-flash", "gemini-3.6-flash"]
 DEFAULT_PROJECT = "738731032656"
 DEFAULT_LOCATION = "us-central1"
 
@@ -89,7 +89,7 @@ class GeminiFlashVLM(VLMBackend):
         # Candidate models to try in order
         candidate_models = list(dict.fromkeys([self.model] + FALLBACK_MODELS))
 
-        async with httpx.AsyncClient(timeout=httpx.Timeout(30.0, connect=10.0)) as client:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(18.0, connect=8.0)) as client:
             last_error: Optional[Exception] = None
 
             for model_id in candidate_models:

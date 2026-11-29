@@ -1,3 +1,13 @@
+---
+title: WineLM API
+emoji: 🍷
+colorFrom: red
+colorTo: purple
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # WineLM 🍷 — Zero-Hallucination VLM Pipeline for Wine Bottle Recognition
 
 > **TL;DR (FR)** : Pipeline multimodal de Computer Vision & VLM (Vision-Language Model) développé avec **FastAPI**, **Gemini 1.5 Flash**, **Pydantic v2** et **SQLite FTS5 + RapidFuzz**. Il transforme les photos d'étiquettes de vin (recto/verso) en explications œnologiques factuelles (température de service, carafage, notes de dégustation sourcées et accords mets-vins chimiques/structurels). Positionné à l'opposé du marketing des notes Vivino, le système garantit **zéro hallucination** grâce à une base légale européenne (eAmbrosia) et un validateur de traçabilité des assertions.

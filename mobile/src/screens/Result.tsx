@@ -1,6 +1,33 @@
 import { useState } from 'react';
 import { useLocation, Navigate, useNavigate } from 'react-router-dom';
 import { addCellarBottle, type FinalResponse } from '../api/client';
+import {
+  WineGlassIcon,
+  ThermometerIcon,
+  ClockIcon,
+  CalendarIcon,
+  CheckCircleIcon,
+  InfoIcon,
+  AlertTriangleIcon,
+  ForkKnifeIcon,
+  ScanIcon,
+} from '../components/Icons';
+
+function formatGlassware(raw?: string) {
+  if (!raw) return { primary: 'Standard Wine Glass', detail: null };
+  const match = raw.match(/^(.*?)(?:\s+(?:with|allowing|\(|preferable)\s+(.*))$/i);
+  if (match && match[1].length <= 35) {
+    let detail = match[2].trim();
+    if (raw.includes('(') && !detail.startsWith('(') && !detail.endsWith(')')) {
+      detail = `(${detail}`;
+    }
+    return {
+      primary: match[1].trim(),
+      detail: detail.replace(/\)$/, ''),
+    };
+  }
+  return { primary: raw, detail: null };
+}
 
 export default function Result() {
   const loc = useLocation();
@@ -45,20 +72,22 @@ export default function Result() {
     switch (summary.tier) {
       case 'identified_wine':
         return (
-          <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
-            Exact Wine Matched
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 border border-emerald-200">
+            <CheckCircleIcon className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+            <span>Exact Wine Matched</span>
           </span>
         );
       case 'identified_style':
         return (
-          <span className="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
-            Appellation &amp; Style Matched
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 border border-amber-200">
+            <InfoIcon className="h-3.5 w-3.5 text-amber-600 shrink-0" />
+            <span>Appellation &amp; Style Matched</span>
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-semibold text-stone-600">
-            Unidentified Label
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-stone-100 px-3 py-1 text-xs font-semibold text-stone-700 border border-stone-200">
+            <span>Unidentified Label</span>
           </span>
         );
     }
@@ -66,68 +95,89 @@ export default function Result() {
 
   if (isUnidentified) {
     return (
-      <div className="space-y-6 py-8">
-        <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
-          <div className="text-3xl">🔍</div>
-          <h1 className="mt-3 text-xl font-bold text-stone-900">Bottle not recognized</h1>
+      <div className="space-y-6 py-6 max-w-lg mx-auto">
+        <div className="rounded-3xl border border-stone-200/90 bg-white p-6 shadow-sm">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-2xl text-amber-700 border border-amber-100" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </div>
+          <h1 className="mt-4 text-xl font-serif font-semibold tracking-tight text-stone-900">Bottle not recognized</h1>
           <p className="mt-2 text-sm leading-relaxed text-stone-600">
             We couldn't clearly identify this bottle from the image. Try taking a photo of the front label straight on, in good light with no glare.
           </p>
           {capture_advice?.user_prompt_message && (
-            <p className="mt-3 rounded-xl bg-blue-50 p-3 text-xs text-blue-900">
-              💡 {capture_advice.user_prompt_message}
-            </p>
+            <div className="mt-4 flex items-start gap-2.5 rounded-2xl bg-sky-50/90 p-4 border border-sky-100 text-xs text-sky-950">
+              <span className="shrink-0 text-base" aria-hidden="true">💡</span>
+              <p className="leading-relaxed">{capture_advice.user_prompt_message}</p>
+            </div>
           )}
           <button
             type="button"
             onClick={() => nav('/')}
-            className="mt-6 min-h-12 w-full rounded-xl bg-wine px-4 py-3 font-semibold text-white shadow-sm"
+            className="mt-6 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-wine px-4 py-3 font-semibold text-white shadow-sm transition-all hover:bg-wine-dark active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-wine focus-visible:ring-offset-2"
           >
-            Take another photo
+            <ScanIcon className="h-4 w-4" />
+            <span>Take another photo</span>
           </button>
         </div>
       </div>
     );
   }
 
+  const glasswareInfo = formatGlassware(drinking_guide?.glass_type);
+
   return (
-    <div className="space-y-5 py-4">
-      {/* Header card */}
-      <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+    <div className="space-y-4 py-4 max-w-lg mx-auto">
+      {/* Header card (Sommelier Hero Style) */}
+      <div className="rounded-3xl border border-stone-200/80 bg-white p-5 shadow-xs">
         <div className="flex items-center justify-between gap-3">
-          {tierBadge()}
+          <div data-tour="confidenceBadge">{tierBadge()}</div>
           <button
             type="button"
             onClick={handleSaveToCellar}
             disabled={saving || saved}
+            aria-pressed={saved}
             aria-label={saved ? 'Saved to cellar' : 'Save bottle to cellar'}
-            className={`min-h-11 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+            className={`flex min-h-10 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all active:scale-95 focus-visible:ring-2 focus-visible:ring-wine focus-visible:ring-offset-2 ${
               saved
-                ? 'bg-emerald-50 text-emerald-800'
-                : 'bg-stone-100 text-stone-700 active:bg-stone-200'
+                ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                : 'bg-stone-100 text-stone-800 hover:bg-stone-200 active:bg-stone-200'
             }`}
           >
-            {saved ? '✓ In Cellar' : saving ? 'Saving…' : '+ Add to Cellar'}
+            {saved ? (
+              <>
+                <CheckCircleIcon className="h-3.5 w-3.5 text-emerald-600" />
+                <span>✓ In Cellar</span>
+              </>
+            ) : saving ? (
+              'Saving…'
+            ) : (
+              '+ Add to Cellar'
+            )}
           </button>
         </div>
 
-        <h1 className="mt-3 text-xl font-bold tracking-tight text-stone-900">
+        <h1 className="mt-3.5 text-xl font-serif font-semibold tracking-tight text-stone-900 leading-snug">
           {summary.headline}
         </h1>
 
-        <div className="mt-1 flex flex-wrap gap-2 text-sm text-stone-500">
-          {summary.vintage && <span>Vintage {summary.vintage}</span>}
-          {summary.vintage && summary.appellation && <span>•</span>}
+        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-sm text-stone-600">
+          {summary.vintage && (
+            <span className="font-medium text-stone-800">Vintage {summary.vintage}</span>
+          )}
+          {summary.vintage && summary.appellation && <span aria-hidden="true">•</span>}
           {summary.appellation && <span>{summary.appellation}</span>}
           {summary.country && <span>• {summary.country}</span>}
         </div>
 
         {summary.grapes && summary.grapes.length > 0 && (
-          <div className="mt-3 flex flex-wrap gap-1.5">
+          <div className="mt-3.5 flex flex-wrap gap-1.5" aria-label="Grape varieties">
             {summary.grapes.map((g, i) => (
               <span
                 key={i}
-                className="rounded-lg bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-700"
+                className="rounded-full bg-rose-50 border border-rose-100 px-2.5 py-1 text-xs font-medium text-wine"
               >
                 {g}
               </span>
@@ -136,66 +186,128 @@ export default function Result() {
         )}
 
         {saveError && (
-          <p className="mt-2 text-xs text-red-600">{saveError}</p>
+          <p className="mt-2.5 text-xs font-medium text-red-600">{saveError}</p>
         )}
       </div>
 
       {/* Capture advice banner if back label recommended */}
       {capture_advice?.needs_second_photo && (
-        <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-xs text-blue-900">
-          <p className="font-semibold">Tip to improve accuracy:</p>
-          <p className="mt-0.5">
-            {capture_advice.user_prompt_message ||
-              'Photographing the back label helps confirm vintage and producer details.'}
-          </p>
+        <div className="rounded-2xl border border-sky-200 bg-sky-50/90 p-4 text-xs text-sky-950 shadow-xs">
+          <div className="flex items-start gap-2.5">
+            <span className="shrink-0 text-base" aria-hidden="true">💡</span>
+            <div>
+              <p className="font-semibold text-sky-950">Tip to improve accuracy:</p>
+              <p className="mt-0.5 leading-relaxed text-sky-900">
+                {capture_advice.user_prompt_message ||
+                  'Photographing the back label helps confirm vintage and producer details.'}
+              </p>
+            </div>
+          </div>
         </div>
       )}
 
       {/* Serving & Drinking Guide */}
       {drinking_guide && (
-        <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-stone-500">
+        <section data-tour="fieldDetail" className="rounded-3xl border border-stone-200/80 bg-white p-5 shadow-xs" aria-labelledby="serving-heading">
+          <h2 id="serving-heading" className="text-xs font-bold uppercase tracking-wider text-stone-400">
             Serving &amp; Drinking Guide
           </h2>
           <div className="mt-3 divide-y divide-stone-100 text-sm">
-            <div className="flex items-center justify-between py-2.5">
-              <span className="text-stone-500">Serving Temperature</span>
-              <span className="font-semibold text-stone-900">
-                {drinking_guide.temperature.display_c} ({drinking_guide.temperature.display_f})
+            {/* Serving Temp */}
+            <div className="flex items-center justify-between py-3 gap-3">
+              <div className="flex items-center gap-2.5 shrink-0">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-50 text-sky-700" aria-hidden="true">
+                  <ThermometerIcon className="h-4 w-4" />
+                </div>
+                <span className="font-medium text-stone-700">Serving Temperature</span>
+              </div>
+              <span className="font-semibold text-stone-900 text-right">
+                {drinking_guide.temperature.display_c}{' '}
+                <span className="text-xs font-normal text-stone-500">
+                  ({drinking_guide.temperature.display_f})
+                </span>
               </span>
             </div>
-            <div className="flex items-center justify-between py-2.5">
-              <span className="text-stone-500">Decanting</span>
-              <span className="font-semibold text-stone-900">
-                {drinking_guide.decanting.recommended
-                  ? `Recommended (${drinking_guide.decanting.duration_minutes ?? 30} min)`
-                  : 'Not required'}
-              </span>
+
+            {/* Decanting */}
+            <div className="py-3">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 shrink-0">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-50 text-amber-700" aria-hidden="true">
+                    <ClockIcon className="h-4 w-4" />
+                  </div>
+                  <span className="font-medium text-stone-700">Decanting</span>
+                </div>
+                <span className="font-semibold text-stone-900 text-right">
+                  {drinking_guide.decanting.recommended
+                    ? `Recommended (${drinking_guide.decanting.duration_minutes ?? 30} min)`
+                    : 'Not required'}
+                </span>
+              </div>
+              {drinking_guide.decanting.rationale && (
+                <p className="mt-1 pl-9 text-xs text-stone-500 leading-relaxed">
+                  {drinking_guide.decanting.rationale}
+                </p>
+              )}
             </div>
-            <div className="flex items-center justify-between py-2.5">
-              <span className="text-stone-500">Drink Window</span>
-              <span className="font-semibold text-emerald-800">
-                {drinking_guide.drink_window.window_years || 'Ready now'}
-              </span>
+
+            {/* Drink Window */}
+            <div className="py-3">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 shrink-0">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700" aria-hidden="true">
+                    <CalendarIcon className="h-4 w-4" />
+                  </div>
+                  <span className="font-medium text-stone-700">Drink Window</span>
+                </div>
+                <span className="font-semibold text-emerald-800 text-right">
+                  {drinking_guide.drink_window.window_years || 'Ready now'}
+                </span>
+              </div>
+              {drinking_guide.drink_window.rationale && (
+                <p className="mt-1 pl-9 text-xs text-stone-500 leading-relaxed">
+                  {drinking_guide.drink_window.rationale}
+                </p>
+              )}
             </div>
-            <div className="flex items-center justify-between py-2.5">
-              <span className="text-stone-500">Glassware</span>
-              <span className="font-semibold text-stone-900">
-                {drinking_guide.glass_type || 'Standard Wine Glass'}
-              </span>
+
+            {/* Glassware - Safe layout preventing text overlap */}
+            <div className="py-3">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex items-center gap-2.5 shrink-0 pt-0.5">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-50 text-wine" aria-hidden="true">
+                    <WineGlassIcon className="h-4 w-4" />
+                  </div>
+                  <span className="font-medium text-stone-700">Glassware</span>
+                </div>
+                <div className="min-w-0 flex-1 text-right">
+                  <span className="font-semibold text-stone-900 break-words block">
+                    {glasswareInfo.primary}
+                  </span>
+                  {glasswareInfo.detail && (
+                    <span className="mt-0.5 block text-xs text-stone-500 leading-relaxed break-words">
+                      {glasswareInfo.detail}
+                    </span>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
         </section>
       )}
 
-      {/* Grounded Tasting Notes */}
+      {/* Flavor & Structure Profile */}
       {tasting_notes && (
-        <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-stone-500">
+        <section
+          data-tour={!drinking_guide ? 'fieldDetail' : undefined}
+          className="rounded-3xl border border-stone-200/80 bg-white p-5 shadow-xs"
+          aria-labelledby="structure-heading"
+        >
+          <h2 id="structure-heading" className="text-xs font-bold uppercase tracking-wider text-stone-400">
             Flavor &amp; Structure Profile
           </h2>
 
-          <div className="mt-4 space-y-3">
+          <div className="mt-4 space-y-3.5">
             {[
               { label: 'Acidity', val: tasting_notes.structure.acidity },
               ...(tasting_notes.structure.tannin != null
@@ -204,19 +316,27 @@ export default function Result() {
               { label: 'Body', val: tasting_notes.structure.body },
               { label: 'Sweetness', val: tasting_notes.structure.sweetness },
             ].map(({ label, val }) => (
-              <div key={label} className="flex items-center gap-3 text-xs">
-                <span className="w-16 text-stone-500">{label}</span>
-                <div className="flex flex-1 gap-1">
+              <div
+                key={label}
+                role="meter"
+                aria-label={`${label}: ${val} out of 5`}
+                aria-valuenow={val}
+                aria-valuemin={1}
+                aria-valuemax={5}
+                className="flex items-center gap-3 text-xs"
+              >
+                <span className="w-16 font-medium text-stone-700 shrink-0" aria-hidden="true">{label}</span>
+                <div className="flex flex-1 gap-1.5" aria-hidden="true">
                   {[1, 2, 3, 4, 5].map((level) => (
                     <div
                       key={level}
-                      className={`h-2 flex-1 rounded-full ${
-                        level <= val ? 'bg-wine' : 'bg-stone-200'
+                      className={`h-2 flex-1 rounded-full transition-all ${
+                        level <= val ? 'bg-wine' : 'bg-stone-100'
                       }`}
                     />
                   ))}
                 </div>
-                <span className="w-6 text-right font-medium text-stone-600">
+                <span className="w-8 text-right font-semibold text-stone-700" aria-hidden="true">
                   {val}/5
                 </span>
               </div>
@@ -224,17 +344,17 @@ export default function Result() {
           </div>
 
           {tasting_notes.narrative && (
-            <p className="mt-4 text-sm leading-relaxed text-stone-700">
-              {tasting_notes.narrative}
-            </p>
+            <div className="mt-4 rounded-2xl bg-stone-50 p-3.5 border border-stone-200/70 text-xs leading-relaxed text-stone-700">
+              <p className="italic">"{tasting_notes.narrative}"</p>
+            </div>
           )}
 
           {tasting_notes.primary_notes && tasting_notes.primary_notes.length > 0 && (
-            <div className="mt-3 flex flex-wrap gap-1.5 pt-1">
+            <div className="mt-3.5 flex flex-wrap gap-1.5 pt-1" aria-label="Primary tasting descriptors">
               {tasting_notes.primary_notes.map((n, i) => (
                 <span
                   key={i}
-                  className="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs text-stone-700"
+                  className="rounded-full bg-stone-100 border border-stone-200 px-3 py-1 text-xs font-medium text-stone-700"
                 >
                   {n.descriptor}
                 </span>
@@ -246,19 +366,25 @@ export default function Result() {
 
       {/* Food Pairings */}
       {food_pairings && (food_pairings.recommended?.length > 0 || food_pairings.avoid?.length > 0) && (
-        <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-stone-500">
+        <section className="rounded-3xl border border-stone-200/80 bg-white p-5 shadow-xs" aria-labelledby="pairings-heading">
+          <h2 id="pairings-heading" className="text-xs font-bold uppercase tracking-wider text-stone-400">
             Food Pairings
           </h2>
 
           {food_pairings.recommended && food_pairings.recommended.length > 0 && (
-            <div className="mt-3 space-y-2">
-              <h3 className="text-xs font-semibold text-emerald-800">Recommended Dishes</h3>
+            <div className="mt-4 space-y-2.5">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-800">
+                <ForkKnifeIcon className="h-3.5 w-3.5 text-emerald-600" />
+                <h3>Recommended Dishes</h3>
+              </div>
               <ul className="space-y-2 text-sm">
                 {food_pairings.recommended.map((dp, i) => (
-                  <li key={i} className="rounded-xl bg-stone-50 p-3">
+                  <li
+                    key={i}
+                    className="rounded-2xl bg-emerald-50/60 border border-emerald-100 p-3.5"
+                  >
                     <p className="font-semibold text-stone-900">{dp.dish}</p>
-                    <p className="mt-0.5 text-xs text-stone-600">{dp.why_it_works}</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-stone-600">{dp.why_it_works}</p>
                   </li>
                 ))}
               </ul>
@@ -266,13 +392,19 @@ export default function Result() {
           )}
 
           {food_pairings.avoid && food_pairings.avoid.length > 0 && (
-            <div className="mt-4 space-y-2">
-              <h3 className="text-xs font-semibold text-red-800">Dishes to Avoid</h3>
+            <div className="mt-5 space-y-2.5">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-900">
+                <AlertTriangleIcon className="h-3.5 w-3.5 text-amber-600" />
+                <h3>Dishes to Avoid</h3>
+              </div>
               <ul className="space-y-2 text-sm">
                 {food_pairings.avoid.map((clash, i) => (
-                  <li key={i} className="rounded-xl bg-red-50/60 p-3">
+                  <li
+                    key={i}
+                    className="rounded-2xl bg-rose-50/60 border border-rose-100 p-3.5"
+                  >
                     <p className="font-semibold text-stone-900">{clash.dish_category}</p>
-                    <p className="mt-0.5 text-xs text-stone-600">{clash.conflict_reason}</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-stone-600">{clash.conflict_reason}</p>
                   </li>
                 ))}
               </ul>
@@ -283,9 +415,12 @@ export default function Result() {
 
       {/* Explicit Uncertainties */}
       {uncertainties && uncertainties.length > 0 && (
-        <section className="rounded-xl bg-stone-100 p-4 text-xs text-stone-600">
-          <p className="font-semibold text-stone-700">Unconfirmed details:</p>
-          <ul className="mt-1 list-inside list-disc space-y-0.5">
+        <section className="rounded-2xl bg-stone-100/90 border border-stone-200 p-4 text-xs text-stone-700" aria-label="Uncertainties">
+          <div className="flex items-center gap-1.5 font-semibold text-stone-800">
+            <InfoIcon className="h-3.5 w-3.5 text-stone-500" />
+            <p>Unconfirmed details:</p>
+          </div>
+          <ul className="mt-1.5 list-inside list-disc space-y-1 pl-1 text-stone-600">
             {uncertainties.map((u, i) => (
               <li key={i}>{u}</li>
             ))}
@@ -296,9 +431,10 @@ export default function Result() {
       <button
         type="button"
         onClick={() => nav('/')}
-        className="min-h-12 w-full rounded-xl border border-stone-300 bg-white px-4 py-3 font-semibold text-stone-800 shadow-sm active:bg-stone-50"
+        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-stone-200 bg-white px-4 py-3 font-semibold text-stone-800 shadow-xs transition-all hover:bg-stone-50 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-wine focus-visible:ring-offset-2"
       >
-        Scan another bottle
+        <ScanIcon className="h-4 w-4 text-stone-600" />
+        <span>Scan another bottle</span>
       </button>
     </div>
   );

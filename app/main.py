@@ -34,7 +34,10 @@ if sentry_dsn:
 
 
 def client_ip(request: Request) -> str:
-    """Uses Fly-Client-IP header if present to avoid proxy rate-limit sharing."""
+    """Uses X-Forwarded-For, Fly-Client-IP, or remote address to avoid proxy rate-limit sharing."""
+    forwarded = request.headers.get("x-forwarded-for")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
     return request.headers.get("fly-client-ip") or get_remote_address(request)
 
 
@@ -67,6 +70,16 @@ MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_BYTES", str(8 * 1024 * 1024)))
 
 
 @app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "camera=(self), microphone=(), geolocation=()"
+    return response
+
+
+@app.middleware("http")
 async def reject_large_bodies(request: Request, call_next):
     length = request.headers.get("content-length")
     if length and length.isdigit() and int(length) > MAX_UPLOAD_BYTES + 512 * 1024:
@@ -74,12 +87,21 @@ async def reject_large_bodies(request: Request, call_next):
     return await call_next(request)
 
 
-# CORS configuration restricted to mobile app and dev servers
+# CORS configuration allowing mobile app, Netlify deployments, and Hugging Face Spaces
+allowed_origins_env = os.getenv("ALLOWED_ORIGINS", "")
+custom_origins = [o.strip() for o in allowed_origins_env.split(",") if o.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["capacitor://localhost", "http://localhost:5173", "http://localhost:3000"],
+    allow_origins=[
+        "capacitor://localhost",
+        "http://localhost:5173",
+        "http://localhost:3000",
+        *custom_origins,
+    ],
+    allow_origin_regex=r"https://winelm[a-z0-9-]*\.(netlify\.app|hf\.space|onrender\.com)",
     allow_credentials=False,
-    allow_methods=["GET", "POST", "DELETE"],
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
 
@@ -111,6 +133,11 @@ def privacy():
 @app.get("/support", include_in_schema=False)
 def support():
     return FileResponse(WEB / "support.html")
+
+
+@app.get("/samples", include_in_schema=False)
+def samples():
+    return FileResponse(WEB / "samples.html")
 
 
 if (WEB / "assets").exists():

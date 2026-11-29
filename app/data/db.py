@@ -31,10 +31,19 @@ class SqliteWineDatabase:
         cat_env = os.getenv("CATALOG_DB_PATH")
         usr_env = os.getenv("USER_DB_PATH")
         self.catalog_db_path = catalog_db_path or (Path(cat_env) if cat_env else DEFAULT_CATALOG_DB_PATH)
-        self.user_db_path = user_db_path or (Path(usr_env) if usr_env else DEFAULT_USER_DB_PATH)
+        
+        target_user_path = user_db_path or (Path(usr_env) if usr_env else DEFAULT_USER_DB_PATH)
+        try:
+            target_user_path.parent.mkdir(parents=True, exist_ok=True)
+            test_file = target_user_path.parent / ".perm_check"
+            test_file.touch()
+            test_file.unlink()
+            self.user_db_path = target_user_path
+        except (OSError, PermissionError):
+            self.user_db_path = DEFAULT_USER_DB_PATH
+            self.user_db_path.parent.mkdir(parents=True, exist_ok=True)
 
         self.catalog_db_path.parent.mkdir(parents=True, exist_ok=True)
-        self.user_db_path.parent.mkdir(parents=True, exist_ok=True)
 
         self._init_catalog_db()
         self._init_user_db()

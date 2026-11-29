@@ -1,0 +1,56 @@
+# Netlify Configuration for WineLM
+# Deploys both frontend (Vite React PWA) and backend (FastAPI / Proxy).
+
+[build]
+  publish = "mobile/dist"
+  command = "cd mobile && npm install --legacy-peer-deps && npm run build"
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "20"
+  PYTHON_VERSION = "3.12"
+
+# -------------------------------------------------------------
+# API Routing
+# Option 1 (Default): Routes /api/* to the Netlify Serverless Function (FastAPI via Mangum)
+# Option 2 (HF Space): If running backend on Hugging Face Spaces, uncomment below:
+# [[redirects]]
+#   from = "/api/*"
+#   to = "https://YOUR_HF_USERNAME-winelm-api.hf.space/api/:splat"
+#   status = 200
+#   force = true
+# -------------------------------------------------------------
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+
+# App Store reviewer test samples & static policy pages
+[[redirects]]
+  from = "/samples"
+  to = "/samples.html"
+  status = 200
+
+[[redirects]]
+  from = "/privacy"
+  to = "/privacy.html"
+  status = 200
+
+[[redirects]]
+  from = "/support"
+  to = "/support.html"
+  status = 200
+
+# SPA fallback for React Router (/result, /history, /cellar)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    X-XSS-Protection = "1; mode=block"
+    Referrer-Policy = "strict-origin-when-cross-origin"

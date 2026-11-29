@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { hasConsent } from './lib/consent';
 import Onboarding from './screens/Onboarding';
 import TabBar from './components/TabBar';
@@ -7,6 +7,33 @@ import Scan from './screens/Scan';
 import Result from './screens/Result';
 import History from './screens/History';
 import Cellar from './screens/Cellar';
+import WelcomeModal from './tutorial/WelcomeModal';
+import TutorialDebugBadge from './tutorial/TutorialDebugBadge';
+import { useTour } from './tutorial/useTour';
+import { registerReplayNavigateHome, useTutorialStore } from './store/useTutorialStore';
+
+function TutorialCoordinator() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const hydrate = useTutorialStore((s) => s.hydrate);
+
+  useEffect(() => {
+    void hydrate();
+    registerReplayNavigateHome(() => {
+      navigate('/');
+    });
+  }, [hydrate, navigate]);
+
+  useTour('scan', { enabled: location.pathname === '/' });
+  useTour('result', { enabled: location.pathname === '/result' });
+
+  return (
+    <>
+      <WelcomeModal />
+      <TutorialDebugBadge />
+    </>
+  );
+}
 
 export default function App() {
   const [ready, setReady] = useState(false);
@@ -24,8 +51,14 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <div className="flex min-h-dvh flex-col bg-stone-50 text-stone-900 pt-[env(safe-area-inset-top)]">
-        <main className="flex-1 overflow-y-auto px-4 pb-24">
+      <div className="flex min-h-dvh flex-col bg-cream text-stone-900 pt-[max(env(safe-area-inset-top),0.75rem)] antialiased">
+        <a
+          href="#main-mobile-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-wine focus:px-4 focus:py-2 focus:text-white focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-white"
+        >
+          Skip to content
+        </a>
+        <main id="main-mobile-content" className="flex-1 overflow-y-auto px-4 pb-28">
           <Routes>
             <Route path="/" element={<Scan />} />
             <Route path="/result" element={<Result />} />
@@ -34,6 +67,7 @@ export default function App() {
           </Routes>
         </main>
         <TabBar />
+        <TutorialCoordinator />
       </div>
     </BrowserRouter>
   );

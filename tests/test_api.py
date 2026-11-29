@@ -265,6 +265,17 @@ def test_gemini_failure_maps_to_502(monkeypatch):
     assert "sensitive" not in res.text
 
 
+def test_web_pages_and_samples():
+    res = client.get("/samples")
+    assert res.status_code == 200
+    assert "Test Label Samples for App Review" in res.text
+    assert "chateau_lynch_bages_2018.jpg" in res.text
+
+    res_img = client.get("/assets/samples/chateau_lynch_bages_2018.jpg")
+    assert res_img.status_code == 200
+    assert res_img.headers["content-type"].startswith("image/")
+
+
 def test_require_live_vlm_raises_without_key():
     import subprocess
     import sys
@@ -272,5 +283,14 @@ def test_require_live_vlm_raises_without_key():
     proc = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
     assert proc.returncode != 0
     assert "REQUIRE_LIVE_VLM=1 but GEMINI_API_KEY is not set" in proc.stderr
+
+
+def test_security_headers_present():
+    res = client.get("/healthz")
+    assert res.status_code == 200
+    assert res.headers["x-content-type-options"] == "nosniff"
+    assert res.headers["x-frame-options"] == "DENY"
+    assert res.headers["referrer-policy"] == "strict-origin-when-cross-origin"
+    assert "camera=(self)" in res.headers["permissions-policy"]
 
 

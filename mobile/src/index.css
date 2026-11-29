@@ -1,8 +1,129 @@
 @import "tailwindcss";
 
 @theme {
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-serif: 'Playfair Display Variable', Georgia, serif;
+
   --color-wine: #881337;
+  --color-wine-dark: #670d27;
+  --color-wine-light: #9f1239;
+  --color-wine-soft: #fff1f2;
+  --color-cream: #FAF7F2;
+  --color-gold: #B08D57;
 }
 
-html { font: -apple-system-body; }   /* follows iOS Dynamic Type; verify in Phase 3 */
-body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+html {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-sans);
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  background-color: var(--color-cream, #FAF7F2);
+  color: #1c1917;
+}
+
+/* Smooth mobile tap and scroll styling */
+* {
+  touch-action: manipulation;
+}
+
+/* Accessible focus visible outlines (WCAG 2.2 AA) */
+:focus-visible {
+  outline: 2px solid var(--color-wine, #881337);
+  outline-offset: 2px;
+}
+
+/* Screen reader utility */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Driver.js coach-mark theme matching WineLM, respecting safe areas & TabBar */
+.driver-overlay {
+  z-index: 10000 !important;
+}
+
+.driver-active-element {
+  z-index: 10001 !important;
+}
+
+.driver-popover.winelm-tour-popover {
+  z-index: 10002 !important;
+  max-width: min(340px, calc(100vw - 32px));
+  margin-top: env(safe-area-inset-top, 0px);
+  margin-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+  border-radius: 1.25rem;
+  border: 1px solid #e7e5e4;
+  background-color: #ffffff;
+  color: #1c1917;
+  padding: 1rem 1.1rem;
+  box-shadow: 0 20px 40px -12px rgba(28, 25, 23, 0.25);
+  font-family: var(--font-sans);
+}
+
+.driver-popover.winelm-tour-popover .driver-popover-description {
+  color: #292524;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.driver-popover.winelm-tour-popover .driver-popover-footer {
+  margin-top: 0.875rem;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.driver-popover.winelm-tour-popover .driver-popover-progress-text {
+  color: #78716c;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.driver-popover.winelm-tour-popover button.driver-popover-next-btn {
+  background-color: #881337;
+  color: #ffffff;
+  border: none;
+  border-radius: 0.625rem;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-shadow: none;
+}
+
+.driver-popover.winelm-tour-popover button.driver-popover-next-btn:hover {
+  background-color: #6b0f2b;
+}
+
+.driver-popover.winelm-tour-popover button.driver-popover-prev-btn {
+  background-color: #f5f5f4;
+  color: #57534e;
+  border: 1px solid #e7e5e4;
+  border-radius: 0.625rem;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-shadow: none;
+}

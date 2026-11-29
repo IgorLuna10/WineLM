@@ -14,6 +14,13 @@
 	<string>WineLM lets you choose an existing photo of a wine label from your library.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>WineLM does not save photos to your library unless you ask it to.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>WineLM connects to your local Mac backend server for label scanning.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>UIUserInterfaceStyle</key>

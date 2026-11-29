@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { getHistory, getHistoryDetail, type ScanHistoryItem } from '../api/client';
 import { friendlyError } from '../api/errors';
 import ErrorBanner from '../components/ErrorBanner';
+import SettingsModal from '../components/SettingsModal';
+import { RefreshCwIcon, ChevronRightIcon, ScanIcon } from '../components/Icons';
 
 export default function History() {
   const nav = useNavigate();
@@ -10,6 +12,7 @@ export default function History() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [openingId, setOpeningId] = useState<string | null>(null);
+  const [showSettings, setShowSettings] = useState(false);
 
   async function load() {
     setLoading(true);
@@ -68,42 +71,56 @@ export default function History() {
   };
 
   return (
-    <div className="space-y-4 py-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold tracking-tight text-stone-900">Scan History</h1>
+    <div className="space-y-4 py-4 max-w-lg mx-auto">
+      <header className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-serif font-semibold tracking-tight text-stone-900">Scan History</h1>
+          <p className="text-xs text-stone-500 font-medium">Your previously identified wines</p>
+        </div>
         <button
           type="button"
           onClick={load}
           aria-label="Refresh history"
-          className="min-h-11 rounded-lg px-2 text-xs font-semibold text-stone-500 hover:text-stone-800"
+          className="flex min-h-10 items-center gap-1.5 rounded-full bg-stone-100 hover:bg-stone-200 px-3.5 py-1.5 text-xs font-semibold text-stone-700 transition-colors focus-visible:ring-2 focus-visible:ring-wine focus-visible:ring-offset-2"
         >
-          Refresh
+          <RefreshCwIcon className="h-3.5 w-3.5" />
+          <span>Refresh</span>
         </button>
-      </div>
+      </header>
 
       {error && <ErrorBanner message={error} onRetry={load} />}
 
       {loading ? (
-        <div className="flex min-h-40 items-center justify-center text-sm text-stone-400">
-          Loading history…
+        <div className="flex min-h-48 flex-col items-center justify-center gap-2 rounded-3xl bg-white border border-stone-200/80 p-6 text-sm text-stone-500 shadow-xs" role="status" aria-live="polite">
+          <div className="h-6 w-6 animate-spin rounded-full border-2 border-stone-300 border-t-wine" aria-hidden="true" />
+          <p className="font-medium">Loading history…</p>
         </div>
       ) : items.length === 0 ? (
-        <div className="flex min-h-60 flex-col items-center justify-center rounded-2xl border border-dashed border-stone-200 bg-white p-8 text-center shadow-sm">
-          <span className="text-3xl text-stone-400">🕒</span>
-          <p className="mt-3 font-semibold text-stone-800">No scans yet</p>
-          <p className="mt-1 text-xs text-stone-500">
-            Photograph your first bottle of wine to start building your scan history.
+        <div className="flex min-h-64 flex-col items-center justify-center rounded-3xl border border-dashed border-stone-200 bg-white p-8 text-center shadow-xs">
+          {/* Lightweight Vector SVG Journal/History Illustration (0 raster image bloat!) */}
+          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-50 text-wine mb-2 border border-rose-100/70" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 8v4l3 3"/>
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M3 12h1"/>
+              <path d="M20 12h1"/>
+            </svg>
+          </div>
+          <p className="mt-2 text-base font-bold text-stone-900">No scans yet</p>
+          <p className="mt-1 max-w-xs text-xs text-stone-500 leading-relaxed">
+            Photograph your first bottle of wine to start building your personal scan history and fact sheets.
           </p>
           <button
             type="button"
             onClick={() => nav('/')}
-            className="mt-4 min-h-11 rounded-xl bg-wine px-4 py-2 text-xs font-semibold text-white shadow-sm"
+            className="mt-5 flex min-h-12 items-center gap-2 rounded-2xl bg-wine px-5 py-2.5 text-xs font-semibold text-white shadow-xs transition-transform active:scale-95 hover:bg-wine-dark focus-visible:ring-2 focus-visible:ring-wine focus-visible:ring-offset-2"
           >
-            Scan a bottle
+            <ScanIcon className="h-4 w-4" />
+            <span>Scan a bottle</span>
           </button>
         </div>
       ) : (
-        <div className="space-y-2">
+        <div className="space-y-2.5" role="list" aria-label="Scan history list">
           {items.map((item) => (
             <button
               key={item.id}
@@ -111,25 +128,52 @@ export default function History() {
               disabled={openingId === item.id}
               onClick={() => openScan(item)}
               aria-label={`Open scan for ${item.headline || 'bottle'}`}
-              className="flex min-h-14 w-full items-center justify-between rounded-xl border border-stone-200 bg-white p-4 text-left shadow-sm transition-colors active:bg-stone-50 disabled:opacity-50"
+              className="group flex min-h-16 w-full items-center justify-between rounded-2xl border border-stone-200/80 bg-white p-4 text-left shadow-xs transition-all hover:bg-stone-50/70 active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-wine focus-visible:ring-offset-2 disabled:opacity-50"
             >
-              <div className="pr-3">
-                <p className="font-semibold text-stone-900">
+              <div className="pr-3 min-w-0 flex-1">
+                <p className="font-serif font-semibold tracking-tight text-stone-900 truncate">
                   {item.headline || 'Unknown Bottle'}
                 </p>
-                <div className="mt-0.5 flex gap-2 text-xs text-stone-500">
-                  {item.vintage && <span>Vintage {item.vintage}</span>}
-                  {item.vintage && item.created_at && <span>•</span>}
+                <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-stone-500">
+                  {item.vintage && (
+                    <span className="font-medium text-stone-700">Vintage {item.vintage}</span>
+                  )}
+                  {item.vintage && item.created_at && <span aria-hidden="true">•</span>}
                   <span>{formatDate(item.created_at)}</span>
+                  {item.tier === 'identified_wine' && (
+                    <span className="rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 text-[10px] font-semibold">
+                      Exact
+                    </span>
+                  )}
                 </div>
               </div>
-              <span className="text-xl text-stone-400" aria-hidden="true">
-                {openingId === item.id ? '…' : '›'}
-              </span>
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-stone-100 text-stone-500 group-hover:bg-rose-50 group-hover:text-wine transition-colors" aria-hidden="true">
+                {openingId === item.id ? (
+                  <span className="text-xs">…</span>
+                ) : (
+                  <ChevronRightIcon className="h-4 w-4" />
+                )}
+              </div>
             </button>
           ))}
         </div>
       )}
+
+      <footer className="pt-6 pb-2 text-center">
+        <button
+          type="button"
+          onClick={() => setShowSettings(true)}
+          className="text-xs text-stone-500 hover:text-stone-700 underline underline-offset-2 transition-colors focus-visible:ring-2 focus-visible:ring-wine rounded-xs p-1"
+        >
+          Device ID &amp; Privacy Settings
+        </button>
+      </footer>
+
+      <SettingsModal
+        isOpen={showSettings}
+        onClose={() => setShowSettings(false)}
+        onDataDeleted={load}
+      />
     </div>
   );
 }
