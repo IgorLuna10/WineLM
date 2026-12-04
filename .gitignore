@@ -41,3 +41,8 @@ userdata.sqlite
 .vscode/
 .idea/
 *.swp
+
+# Tests (keep local only)
+tests/
+mobile/src/test/
+mobile/ios/Test.swift
