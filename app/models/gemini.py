@@ -13,6 +13,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import io
+import logging
 import os
 import weakref
 from pathlib import Path
@@ -20,6 +21,8 @@ from typing import Optional, List
 import httpx
 from PIL import Image, ImageOps
 from app.pipeline.extraction import VLMBackend, MockVLMBackend
+
+logger = logging.getLogger(__name__)
 
 # Primary model requested (override via GEMINI_MODEL env var)
 DEFAULT_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash")
@@ -39,7 +42,7 @@ def _get_shared_client() -> httpx.AsyncClient:
     client = _LOOP_CLIENTS.get(loop)
     if client is None or client.is_closed:
         client = httpx.AsyncClient(
-            timeout=httpx.Timeout(15.0, connect=6.0),
+            timeout=httpx.Timeout(25.0, connect=6.0),
             limits=httpx.Limits(max_connections=20, max_keepalive_connections=10),
         )
         _LOOP_CLIENTS[loop] = client
@@ -100,12 +103,26 @@ class GeminiFlashVLM(VLMBackend):
         self.fallback = MockVLMBackend()
 
     async def extract_label(self, image_bytes: bytes, prompt: str, system_prompt: str) -> str:
+        return await self.extract_labels([image_bytes], prompt, system_prompt)
+
+    async def extract_labels(self, images: List[bytes], prompt: str, system_prompt: str) -> str:
         if not self.api_key:
             # Fallback for local offline tests and development without API key
-            return await self.fallback.extract_label(image_bytes, prompt, system_prompt)
+            return await self.fallback.extract_label(images[0], prompt, system_prompt)
 
-        opt_bytes, mime_type = _optimize_image_for_vlm(image_bytes)
-        b64_data = base64.b64encode(opt_bytes).decode("utf-8")
+        parts: List[dict] = []
+        for image_bytes in images:
+            opt_bytes, mime_type = _optimize_image_for_vlm(image_bytes)
+            b64_data = base64.b64encode(opt_bytes).decode("utf-8")
+            parts.append(
+                {
+                    "inline_data": {
+                        "mime_type": mime_type,
+                        "data": b64_data,
+                    }
+                }
+            )
+        parts.append({"text": prompt})
 
         payload = {
             "system_instruction": {
@@ -113,23 +130,13 @@ class GeminiFlashVLM(VLMBackend):
             },
             "contents": [
                 {
-                    "parts": [
-                        {
-                            "inline_data": {
-                                "mime_type": mime_type,
-                                "data": b64_data,
-                            }
-                        },
-                        {
-                            "text": prompt
-                        }
-                    ]
+                    "parts": parts
                 }
             ],
             "generationConfig": {
                 "responseMimeType": "application/json",
                 "temperature": 0.0,
-                "maxOutputTokens": 900,
+                "maxOutputTokens": 2048,
                 "thinkingConfig": {
                     "thinkingBudget": 0
                 }
@@ -157,9 +164,12 @@ class GeminiFlashVLM(VLMBackend):
                         data = resp.json()
                         candidates = data.get("candidates", [])
                         if candidates and "content" in candidates[0]:
-                            parts = candidates[0]["content"].get("parts", [])
-                            if parts and "text" in parts[0]:
-                                return parts[0]["text"]
+                            finish_reason = candidates[0].get("finishReason")
+                            if finish_reason == "MAX_TOKENS":
+                                logger.warning("Gemini (%s) output truncated at maxOutputTokens", model_id)
+                            resp_parts = candidates[0]["content"].get("parts", [])
+                            if resp_parts and "text" in resp_parts[0]:
+                                return resp_parts[0]["text"]
                         return resp.text
                     elif resp.status_code == 404:
                         # Model not found on this endpoint, try next model

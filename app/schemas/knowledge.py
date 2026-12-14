@@ -68,6 +68,7 @@ class RetrievedKnowledge(BaseModel):
     """Aggregated verified factual payload passed into Stage 4 (Text Generation)."""
     matched_appellation: Optional[AppellationProfile] = None
     matched_grapes: List[GrapeProfile] = Field(default_factory=list)
+    resolved_wine_type: Optional[WineType] = None
     serving: ServingGuideline
     pairings: List[PairingRecommendation] = Field(default_factory=list)
     conflicts: List[PairingConflict] = Field(default_factory=list)

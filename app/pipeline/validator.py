@@ -24,7 +24,11 @@ class HallucinationValidator:
             "chardonnay", "sauvignon blanc", "riesling", "nebbiolo", "sangiovese",
             "tempranillo", "gamay", "chenin blanc", "viognier", "grenache",
             "cabernet franc", "melon de bourgogne", "nero d'avola", "savagnin", "poulsard",
-            "malbec", "carménère", "zinfandel", "gewürztraminer", "albariño"
+            "malbec", "carménère", "zinfandel", "primitivo", "gewürztraminer", "albariño",
+            "vermentino", "vermentinu", "rolle", "pinot grigio", "pinot gris",
+            "grüner veltliner", "glera", "mourvèdre", "cinsault", "carignan",
+            "niellucciu", "sciaccarellu", "sémillon", "marsanne", "roussanne",
+            "grenache blanc", "colombard"
         }
 
     def validate(

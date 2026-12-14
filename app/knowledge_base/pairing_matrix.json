@@ -82,6 +82,54 @@
           "chemical_conflict": "Intense smoke and charred sweetness dominate delicate red fruit and light body."
         }
       ]
+    },
+    {
+      "trigger": "rose_dry",
+      "rationale": "Bright acidity, gentle red-berry aromatics, and zero heavy tannins make dry rosé exceptionally versatile with Mediterranean fare.",
+      "recommended_dishes": [
+        {
+          "dish_name": "Niçoise salad or grilled Mediterranean vegetables",
+          "category": "Mediterranean",
+          "pairing_rule": "Herbal and acid harmony",
+          "rationale": "Crisp acidity lifts olive oil, tomatoes, and herbs without clashing with delicate tuna or greens."
+        },
+        {
+          "dish_name": "Grilled shrimp or herb-roasted chicken",
+          "category": "Seafood / Poultry",
+          "pairing_rule": "Weight matching",
+          "rationale": "Light body and berry freshness mirror lightly charred shellfish and savory poultry."
+        }
+      ],
+      "conflicts": [
+        {
+          "dish_category": "Heavy cream-drenched meats or rich braised stews",
+          "chemical_conflict": "Dense fat and dark sauces overwhelm delicate rosé fruit and refreshing finish."
+        }
+      ]
+    },
+    {
+      "trigger": "sparkling_traditional",
+      "rationale": "Effervescence and brisk acidity scrub the palate clean of fats and salt.",
+      "recommended_dishes": [
+        {
+          "dish_name": "Crisp fried calamari, tempura, or aged Comté",
+          "category": "Appetizers / Cheese",
+          "pairing_rule": "Bubble & acid palate cleansing",
+          "rationale": "Carbonation and bright acidity cut cleanly through fried batters and salty nutty cheese."
+        },
+        {
+          "dish_name": "Fresh oysters or smoked salmon blinis",
+          "category": "Seafood",
+          "pairing_rule": "Saline lift",
+          "rationale": "Zesty acidity and fine bubbles brighten briny shellfish and oily smoked fish."
+        }
+      ],
+      "conflicts": [
+        {
+          "dish_category": "Very sweet cakes or sugary desserts",
+          "chemical_conflict": "High sugar makes dry brut sparkling wines taste austere, bitter, and tart."
+        }
+      ]
     }
   ]
 }

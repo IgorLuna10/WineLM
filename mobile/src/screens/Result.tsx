@@ -15,10 +15,11 @@ import {
 
 function formatGlassware(raw?: string) {
   if (!raw) return { primary: 'Standard Wine Glass', detail: null };
-  const match = raw.match(/^(.*?)(?:\s+(?:with|allowing|\(|preferable)\s+(.*))$/i);
+  const match = raw.match(/^(.*?)\s+(?:(?:with|allowing|preferable)\s+(.*)|\((.*)|(?:(to\s+preserve\s+.*)))$/i);
   if (match && match[1].length <= 35) {
-    let detail = match[2].trim();
-    if (raw.includes('(') && !detail.startsWith('(') && !detail.endsWith(')')) {
+    const rawDetail = match[2] ?? match[3] ?? match[4] ?? '';
+    let detail = rawDetail.trim();
+    if (match[3] !== undefined && !detail.startsWith('(') && !detail.endsWith(')')) {
       detail = `(${detail}`;
     }
     return {
@@ -86,13 +87,20 @@ export default function Result() {
             <span>Exact Wine Matched</span>
           </span>
         );
-      case 'identified_style':
+      case 'identified_style': {
+        const hasStyleContext = Boolean(summary.appellation || (summary.grapes && summary.grapes.length > 0));
+        const label = summary.appellation
+          ? 'Appellation & Style Matched'
+          : hasStyleContext
+            ? 'Style & Label Matched'
+            : 'Label Read';
         return (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 border border-amber-200">
             <InfoIcon className="h-3.5 w-3.5 text-amber-600 shrink-0" />
-            <span>Appellation &amp; Style Matched</span>
+            <span>{label}</span>
           </span>
         );
+      }
       default:
         return (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-stone-100 px-3 py-1 text-xs font-semibold text-stone-700 border border-stone-200">
@@ -173,11 +181,23 @@ export default function Result() {
         </h1>
 
         <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-sm text-stone-600">
+          {summary.wine_type && (
+            <span className="rounded-md bg-stone-100 px-2 py-0.5 text-xs font-semibold capitalize text-stone-700">
+              {summary.wine_type === 'rose' ? 'Rosé' : summary.wine_type}
+            </span>
+          )}
           {summary.vintage && (
             <span className="font-medium text-stone-800">Vintage {summary.vintage}</span>
           )}
-          {summary.vintage && summary.appellation && <span aria-hidden="true">•</span>}
-          {summary.appellation && <span>{summary.appellation}</span>}
+          {summary.appellation && (
+            <>
+              {(summary.vintage || summary.wine_type) && <span aria-hidden="true">•</span>}
+              <span>{summary.appellation}</span>
+            </>
+          )}
+          {summary.region && summary.region !== summary.appellation && (
+            <span>• {summary.region}</span>
+          )}
           {summary.country && <span>• {summary.country}</span>}
         </div>
 

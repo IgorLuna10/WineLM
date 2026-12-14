@@ -198,6 +198,215 @@
       "sweetness": 1,
       "primary_aromas": ["redcurrant", "cranberry", "wild rose", "underbrush"],
       "winemaking_markers": ["gentle natural maceration produces pale translucent robe and delicate aromatics"]
+    },
+    {
+      "name": "Vermentino",
+      "synonyms": ["Vermentinu", "Rolle", "Pigato", "Favorita"],
+      "default_wine_type": "white",
+      "acidity": 4,
+      "tannin": null,
+      "body": 3,
+      "sweetness": 1,
+      "primary_aromas": ["lemon zest", "white peach", "almond blossom", "saline minerality", "fennel"],
+      "winemaking_markers": ["temperature-controlled fermentation and brief lees contact preserve Mediterranean citrus freshness and a delicate almond finish"]
+    },
+    {
+      "name": "Chenin Blanc",
+      "synonyms": ["Pineau de la Loire", "Steen"],
+      "default_wine_type": "white",
+      "acidity": 5,
+      "tannin": null,
+      "body": 3,
+      "sweetness": 1,
+      "primary_aromas": ["quince", "yellow apple", "chamomile", "chalky minerality", "pear"],
+      "winemaking_markers": ["lees aging builds textural weight while preserving vivid natural acidity"]
+    },
+    {
+      "name": "Pinot Grigio",
+      "synonyms": ["Pinot Gris", "Grauburgunder"],
+      "default_wine_type": "white",
+      "acidity": 3,
+      "tannin": null,
+      "body": 3,
+      "sweetness": 1,
+      "primary_aromas": ["white pear", "lemon peel", "white nectarine", "wet river stone"],
+      "winemaking_markers": ["stainless steel fermentation highlights crisp orchard fruit and clean mineral finish"]
+    },
+    {
+      "name": "Albariño",
+      "synonyms": ["Alvarinho"],
+      "default_wine_type": "white",
+      "acidity": 5,
+      "tannin": null,
+      "body": 2,
+      "sweetness": 1,
+      "primary_aromas": ["white peach", "apricot", "grapefruit zest", "sea spray", "orange blossom"],
+      "winemaking_markers": ["unoaked fermentation on fine lees accentuates coastal salinity and bright aromatics"]
+    },
+    {
+      "name": "Gewürztraminer",
+      "synonyms": ["Traminer"],
+      "default_wine_type": "white",
+      "acidity": 2,
+      "tannin": null,
+      "body": 4,
+      "sweetness": 2,
+      "primary_aromas": ["lychee", "rose petal", "ginger", "grapefruit", "clove"],
+      "winemaking_markers": ["aromatic terpene retention yields plush texture and exotic floral perfume"]
+    },
+    {
+      "name": "Grüner Veltliner",
+      "synonyms": ["Veltliner"],
+      "default_wine_type": "white",
+      "acidity": 4,
+      "tannin": null,
+      "body": 3,
+      "sweetness": 1,
+      "primary_aromas": ["white pepper", "green apple", "lime", "snap pea", "crushed stone"],
+      "winemaking_markers": ["crisp stainless or large neutral cask fermentation accentuates savory white-pepper spice"]
+    },
+    {
+      "name": "Glera",
+      "synonyms": ["Prosecco"],
+      "default_wine_type": "sparkling",
+      "acidity": 4,
+      "tannin": null,
+      "body": 2,
+      "sweetness": 2,
+      "primary_aromas": ["green pear", "white peach", "honeysuckle", "lemon", "melon"],
+      "winemaking_markers": ["Charmat tank method preserves vibrant primary fruit and light frothy mousse"]
+    },
+    {
+      "name": "Malbec",
+      "synonyms": ["Côt", "Auxerrois"],
+      "default_wine_type": "red",
+      "acidity": 3,
+      "tannin": 4,
+      "body": 5,
+      "sweetness": 1,
+      "primary_aromas": ["blackberry", "black plum", "violet", "dark cocoa"],
+      "winemaking_markers": ["oak aging rounds plush dark fruit tannins and layers subtle vanilla and smoke"]
+    },
+    {
+      "name": "Primitivo",
+      "synonyms": ["Zinfandel"],
+      "default_wine_type": "red",
+      "acidity": 3,
+      "tannin": 3,
+      "body": 5,
+      "sweetness": 1,
+      "primary_aromas": ["ripe blackberry", "dried fig", "black pepper", "licorice"],
+      "winemaking_markers": ["warm-climate ripening builds generous alcohol and jammy dark fruit depth"]
+    },
+    {
+      "name": "Mourvèdre",
+      "synonyms": ["Monastrell", "Mataro"],
+      "default_wine_type": "red",
+      "acidity": 3,
+      "tannin": 5,
+      "body": 5,
+      "sweetness": 1,
+      "primary_aromas": ["black cherry", "wild thyme", "black pepper", "roasted game"],
+      "winemaking_markers": ["thick skins deliver deep color, savory garrigue notes, and structured tannins"]
+    },
+    {
+      "name": "Cinsault",
+      "synonyms": ["Cinsaut"],
+      "default_wine_type": "red",
+      "acidity": 3,
+      "tannin": 2,
+      "body": 2,
+      "sweetness": 1,
+      "primary_aromas": ["red cherry", "strawberry", "wild raspberry", "soft floral herbs"],
+      "winemaking_markers": ["gentle extraction produces supple, aromatic reds and pale dry Mediterranean rosés"]
+    },
+    {
+      "name": "Carignan",
+      "synonyms": ["Mazuelo", "Cariñena"],
+      "default_wine_type": "red",
+      "acidity": 4,
+      "tannin": 4,
+      "body": 4,
+      "sweetness": 1,
+      "primary_aromas": ["cranberry", "dried raspberry", "baking spice", "savory herbs"],
+      "winemaking_markers": ["old-vine concentration balances brisk acidity with rustic dark-berry depth"]
+    },
+    {
+      "name": "Niellucciu",
+      "synonyms": ["Nielluccio"],
+      "default_wine_type": "red",
+      "acidity": 4,
+      "tannin": 4,
+      "body": 4,
+      "sweetness": 1,
+      "primary_aromas": ["sour cherry", "wild blackberry", "maquis herbs", "violet", "leather"],
+      "winemaking_markers": ["Corsican island maturation yields structured tannins and sun-warmed herbal complexity"]
+    },
+    {
+      "name": "Sciaccarellu",
+      "synonyms": ["Sciacarello", "Mammolo"],
+      "default_wine_type": "red",
+      "acidity": 4,
+      "tannin": 2,
+      "body": 3,
+      "sweetness": 1,
+      "primary_aromas": ["red currant", "wild strawberry", "cracked pepper", "maquis scrub"],
+      "winemaking_markers": ["light extraction showcases delicate pale color, spice, and perfumed island aromatics"]
+    },
+    {
+      "name": "Sémillon",
+      "synonyms": ["Semillon"],
+      "default_wine_type": "white",
+      "acidity": 3,
+      "tannin": null,
+      "body": 4,
+      "sweetness": 1,
+      "primary_aromas": ["lemon curd", "beeswax", "white fig", "chamomile"],
+      "winemaking_markers": ["lees and barrel contact create lanolin richness and nutty complexity with age"]
+    },
+    {
+      "name": "Marsanne",
+      "synonyms": [],
+      "default_wine_type": "white",
+      "acidity": 2,
+      "tannin": null,
+      "body": 4,
+      "sweetness": 1,
+      "primary_aromas": ["white pear", "quince", "toasted almond", "honeysuckle"],
+      "winemaking_markers": ["neutral wood fermentation enhances waxy, full-bodied Mediterranean texture"]
+    },
+    {
+      "name": "Roussanne",
+      "synonyms": [],
+      "default_wine_type": "white",
+      "acidity": 3,
+      "tannin": null,
+      "body": 4,
+      "sweetness": 1,
+      "primary_aromas": ["herbal tea", "apricot", "pear", "beeswax"],
+      "winemaking_markers": ["barrel fermentation builds aromatic elegance and structured age-worthy richness"]
+    },
+    {
+      "name": "Grenache Blanc",
+      "synonyms": ["Garnacha Blanca"],
+      "default_wine_type": "white",
+      "acidity": 3,
+      "tannin": null,
+      "body": 4,
+      "sweetness": 1,
+      "primary_aromas": ["green pear", "white peach", "fennel", "brioche"],
+      "winemaking_markers": ["cool fermentation retains crisp citrus lift alongside generous Mediterranean body"]
+    },
+    {
+      "name": "Colombard",
+      "synonyms": [],
+      "default_wine_type": "white",
+      "acidity": 5,
+      "tannin": null,
+      "body": 2,
+      "sweetness": 1,
+      "primary_aromas": ["lime zest", "grapefruit", "green apple", "white blossom"],
+      "winemaking_markers": ["reductive stainless steel fermentation preserves zesty citrus freshness"]
     }
   ]
 }

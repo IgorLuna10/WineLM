@@ -160,6 +160,166 @@
       "climate": "Hot Mediterranean with cooling Adriatic winds",
       "soil_type": "Red clay (terra rossa) over limestone bedrock",
       "typical_styles": ["Sun-ripened dark cherry, dried fig, sweet earthy spices, supple tannins"]
+    },
+    {
+      "name": "Île de Beauté",
+      "country": "France",
+      "region": "Corsica",
+      "classification_system": "IGP",
+      "authorized_grapes": ["Vermentino", "Niellucciu", "Sciaccarellu", "Grenache", "Syrah", "Merlot", "Pinot Noir", "Chardonnay"],
+      "climate": "Mediterranean island climate with abundant sunshine, cooling coastal sea breezes, and mountain air",
+      "soil_type": "Granite, schist hillsides, and coastal alluvial plains",
+      "typical_styles": ["Aromatic, crisp Mediterranean whites with citrus and saline minerality, fresh dry rosés, and vibrant island reds"]
+    },
+    {
+      "name": "Vin de Corse",
+      "country": "France",
+      "region": "Corsica",
+      "classification_system": "AOC",
+      "authorized_grapes": ["Vermentino", "Niellucciu", "Sciaccarellu", "Grenache", "Cinsault"],
+      "climate": "Mediterranean maritime with mountain elevation moderation",
+      "soil_type": "Granite, schist, and calcareous coastal benches",
+      "typical_styles": ["Mineral-laced Vermentino whites, bright pale rosés, and herbal maquis-scented reds"]
+    },
+    {
+      "name": "Patrimonio",
+      "country": "France",
+      "region": "Corsica",
+      "classification_system": "AOC",
+      "authorized_grapes": ["Niellucciu", "Vermentino"],
+      "climate": "Warm Mediterranean cooled by Gulf of Saint-Florent breezes",
+      "soil_type": "Chalky clay-limestone amphitheater over schist",
+      "typical_styles": ["Structured, age-worthy Niellucciu reds and deeply mineral, floral Vermentino whites"]
+    },
+    {
+      "name": "Côtes de Provence",
+      "country": "France",
+      "region": "Provence",
+      "classification_system": "AOC",
+      "authorized_grapes": ["Grenache", "Cinsault", "Syrah", "Mourvèdre", "Vermentino"],
+      "climate": "Sunny Mediterranean swept by the dry Mistral wind",
+      "soil_type": "Crystalline schist, limestone, and sandstone",
+      "typical_styles": ["Pale, bone-dry aromatic rosés with wild strawberry and citrus, plus crisp Vermentino whites"]
+    },
+    {
+      "name": "Côtes de Gascogne",
+      "country": "France",
+      "region": "Sud-Ouest",
+      "classification_system": "IGP",
+      "authorized_grapes": ["Colombard", "Sauvignon Blanc", "Ugni Blanc", "Chardonnay", "Merlot"],
+      "climate": "Oceanic temperate with warm summers and Pyrenean cooling influence",
+      "soil_type": "Tawny sands (sables fauves) and clay-limestone slopes",
+      "typical_styles": ["Zesty, aromatic, light-bodied dry whites bursting with grapefruit and lime"]
+    },
+    {
+      "name": "Champagne",
+      "country": "France",
+      "region": "Champagne",
+      "classification_system": "AOC",
+      "authorized_grapes": ["Chardonnay", "Pinot Noir", "Pinot Meunier"],
+      "climate": "Cool northern continental with maritime influence",
+      "soil_type": "Deep Belemnite chalk over limestone",
+      "typical_styles": ["High-acid traditional-method sparkling wines with fine bubbles, brioche, and chalky tension"]
+    },
+    {
+      "name": "Alsace",
+      "country": "France",
+      "region": "Alsace",
+      "classification_system": "AOC",
+      "authorized_grapes": ["Riesling", "Gewürztraminer", "Pinot Grigio", "Pinot Noir"],
+      "climate": "Dry semi-continental in the rain shadow of the Vosges mountains",
+      "soil_type": "Complex mosaic of granite, limestone, volcanic schist, and marl",
+      "typical_styles": ["Intensely aromatic varietal whites ranging from bone-dry mineral Riesling to spicy Gewürztraminer"]
+    },
+    {
+      "name": "Bourgogne",
+      "country": "France",
+      "region": "Bourgogne",
+      "classification_system": "AOC",
+      "authorized_grapes": ["Pinot Noir", "Chardonnay"],
+      "climate": "Cool continental",
+      "soil_type": "Jurassic limestone and clay marl",
+      "typical_styles": ["Silky red-fruited Pinot Noir and mineral, balanced Chardonnay"]
+    },
+    {
+      "name": "Beaujolais",
+      "country": "France",
+      "region": "Beaujolais",
+      "classification_system": "AOC",
+      "authorized_grapes": ["Gamay"],
+      "climate": "Semi-continental with warm Mediterranean southerly influence",
+      "soil_type": "Pink granite, schist, and clay-limestone",
+      "typical_styles": ["Vibrant, juicy, low-tannin reds brimming with red berry fruit and floral lift"]
+    },
+    {
+      "name": "Châteauneuf-du-Pape",
+      "country": "France",
+      "region": "Rhône Valley",
+      "classification_system": "AOC",
+      "authorized_grapes": ["Grenache", "Syrah", "Mourvèdre", "Cinsault", "Grenache Blanc", "Roussanne"],
+      "climate": "Warm Mediterranean tempered by the strong Mistral wind",
+      "soil_type": "Sun-baked rounded quartzite pebbles (galets roulés) over red clay and sand",
+      "typical_styles": ["Rich, spicy, full-bodied reds with ripe dark fruit and garrigue, plus plush aromatic whites"]
+    },
+    {
+      "name": "Saint-Émilion",
+      "country": "France",
+      "region": "Bordeaux",
+      "classification_system": "AOC",
+      "authorized_grapes": ["Merlot", "Cabernet Franc", "Cabernet Sauvignon"],
+      "climate": "Maritime temperate",
+      "soil_type": "Limestone plateau, clay hillsides, and sandy-gravel plains",
+      "typical_styles": ["Velvety, generous Merlot-led reds with dark plum, cocoa, and polished tannins"]
+    },
+    {
+      "name": "Margaux",
+      "country": "France",
+      "region": "Bordeaux",
+      "classification_system": "AOC",
+      "authorized_grapes": ["Cabernet Sauvignon", "Merlot", "Cabernet Franc"],
+      "climate": "Maritime temperate along the Gironde estuary",
+      "soil_type": "Fine pale gravel ridges over limestone and clay",
+      "typical_styles": ["Perfumed, floral, finely structured Cabernet-dominant reds with violet and cassis"]
+    },
+    {
+      "name": "Prosecco",
+      "country": "Italy",
+      "region": "Veneto",
+      "classification_system": "DOC",
+      "authorized_grapes": ["Glera"],
+      "climate": "Temperate continental moderated by Alpine foothills and Adriatic breezes",
+      "soil_type": "Alluvial clay, limestone marl, and morainic hills",
+      "typical_styles": ["Light, refreshing sparkling wines with green pear, white peach, and floral lift"]
+    },
+    {
+      "name": "Barolo",
+      "country": "Italy",
+      "region": "Piemonte",
+      "classification_system": "DOCG",
+      "authorized_grapes": ["Nebbiolo"],
+      "climate": "Continental foothill climate with autumn fog (nebbia)",
+      "soil_type": "Calcareous marl and sandstone hillsides",
+      "typical_styles": ["Powerfully structured, age-worthy reds with sour cherry, dried rose, tar, and firm tannins"]
+    },
+    {
+      "name": "Rías Baixas",
+      "country": "Spain",
+      "region": "Galicia",
+      "classification_system": "DO",
+      "authorized_grapes": ["Albariño"],
+      "climate": "Cool, rainy Atlantic maritime",
+      "soil_type": "Decomposed granite over bedrock",
+      "typical_styles": ["Electric, saline, peach-and-citrus driven coastal whites"]
+    },
+    {
+      "name": "Ribera del Duero",
+      "country": "Spain",
+      "region": "Castilla y León",
+      "classification_system": "DO",
+      "authorized_grapes": ["Tempranillo"],
+      "climate": "High-altitude continental with hot days and crisp nights",
+      "soil_type": "Limestone marl, chalk, and alluvial clay along the Duero river",
+      "typical_styles": ["Deeply concentrated, structured Tempranillo reds with dark blackberry and toasted oak"]
     }
   ]
 }

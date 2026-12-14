@@ -6,6 +6,8 @@ Missing fields MUST be null with 0.0 confidence, never inferred.
 """
 
 from __future__ import annotations
+import re
+import unicodedata
 from enum import Enum
 from typing import Generic, TypeVar, Optional, List, Any
 from pydantic import BaseModel, Field, model_validator
@@ -71,16 +73,127 @@ class ExtractionOutput(BaseModel):
             if val is None:
                 return {"value": None, "confidence": 0.0, "source_text": None}
             if isinstance(val, dict):
-                return val
+                return dict(val)
             return {"value": val, "confidence": 0.9, "source_text": str(val)}
+
+        def _clamp_confidence(field_dict: dict) -> None:
+            raw_conf = field_dict.get("confidence", 0.0)
+            try:
+                conf = float(raw_conf) if raw_conf is not None else 0.0
+            except (TypeError, ValueError):
+                conf = 0.0
+            field_dict["confidence"] = max(0.0, min(1.0, conf))
+
+        def _normalize_wine_type_val(val: Any) -> Optional[str]:
+            if val is None:
+                return None
+            if isinstance(val, WineType):
+                return val.value
+            s = unicodedata.normalize("NFKD", str(val))
+            s = "".join(c for c in s if unicodedata.category(c) != "Mn").strip().lower()
+            aliases = {
+                "red": "red",
+                "rouge": "red",
+                "rosso": "red",
+                "tinto": "red",
+                "white": "white",
+                "blanc": "white",
+                "bianco": "white",
+                "blanco": "white",
+                "weiss": "white",
+                "rose": "rose",
+                "rosado": "rose",
+                "rosato": "rose",
+                "sparkling": "sparkling",
+                "champagne": "sparkling",
+                "cremant": "sparkling",
+                "prosecco": "sparkling",
+                "cava": "sparkling",
+                "brut": "sparkling",
+                "sweet": "sweet",
+                "dessert": "sweet",
+                "moelleux": "sweet",
+                "liquoreux": "sweet",
+                "fortified": "fortified",
+                "port": "fortified",
+                "porto": "fortified",
+                "sherry": "fortified",
+            }
+            for k, mapped in aliases.items():
+                if s == k or k in s.split():
+                    return mapped
+            return None
+
+        def _normalize_int_val(val: Any, min_v: int, max_v: int) -> Optional[int]:
+            if val is None or isinstance(val, bool):
+                return None
+            if isinstance(val, int):
+                return val if min_v <= val <= max_v else None
+            m = re.search(r"\d+", str(val))
+            if not m:
+                return None
+            num = int(m.group(0))
+            return num if min_v <= num <= max_v else None
+
+        def _normalize_float_val(val: Any, min_v: float, max_v: float) -> Optional[float]:
+            if val is None or isinstance(val, bool):
+                return None
+            if isinstance(val, (int, float)):
+                fval = float(val)
+                return fval if min_v <= fval <= max_v else None
+            m = re.search(r"\d+(?:[.,]\d+)?", str(val))
+            if not m:
+                return None
+            fval = float(m.group(0).replace(",", "."))
+            return fval if min_v <= fval <= max_v else None
 
         for f in confidence_scalar_fields:
             if f in data:
-                data[f] = _to_confidence_dict(data[f])
+                entry = _to_confidence_dict(data[f])
+                if isinstance(entry, dict):
+                    _clamp_confidence(entry)
+                    v = entry.get("value")
+                    if f == "wine_type":
+                        norm_wt = _normalize_wine_type_val(v)
+                        entry["value"] = norm_wt
+                        if norm_wt is None:
+                            entry["confidence"] = 0.0
+                    elif f == "vintage":
+                        norm_int = _normalize_int_val(v, 1900, 2100)
+                        entry["value"] = norm_int
+                        if norm_int is None:
+                            entry["confidence"] = 0.0
+                    elif f == "volume_ml":
+                        norm_vol = _normalize_int_val(v, 50, 15000)
+                        entry["value"] = norm_vol
+                        if norm_vol is None:
+                            entry["confidence"] = 0.0
+                    elif f == "abv":
+                        norm_abv = _normalize_float_val(v, 0.0, 40.0)
+                        entry["value"] = norm_abv
+                        if norm_abv is None:
+                            entry["confidence"] = 0.0
+                data[f] = entry
 
         for list_f in ["classifications", "grape_varieties"]:
             if list_f in data and isinstance(data[list_f], list):
-                data[list_f] = [_to_confidence_dict(item) for item in data[list_f]]
+                cleaned_items = []
+                for item in data[list_f]:
+                    entry = _to_confidence_dict(item)
+                    if isinstance(entry, dict):
+                        _clamp_confidence(entry)
+                        if entry.get("value") is not None:
+                            cleaned_items.append(entry)
+                    else:
+                        cleaned_items.append(entry)
+                data[list_f] = cleaned_items
+
+        if "label_quality" in data and isinstance(data["label_quality"], str):
+            lq = data["label_quality"].strip().lower()
+            if lq in ("high", "medium", "low", "unreadable"):
+                data["label_quality"] = lq
+            else:
+                data["label_quality"] = "medium"
 
         return data
 

@@ -158,7 +158,7 @@ class RuleBasedGenerator:
                 f"Grape varieties not printed on label; derived from legal {knowledge.matched_appellation.classification_system} regulations for {knowledge.matched_appellation.name}."
             )
 
-        # Resolve Appellation / Region / Country
+        # Resolve Appellation / Region / Country / Wine Type
         app_name = (
             knowledge.matched_appellation.name if knowledge.matched_appellation
             else (extraction.appellation.value or None)
@@ -171,6 +171,7 @@ class RuleBasedGenerator:
             knowledge.matched_appellation.country if knowledge.matched_appellation
             else (extraction.country.value or None)
         )
+        resolved_wine_type = knowledge.resolved_wine_type or extraction.wine_type.value
 
         # -------------------------------------------------------------
         # TIER 1 vs TIER 2 HEADLINE & TIER EXPLANATION
@@ -182,11 +183,33 @@ class RuleBasedGenerator:
             headline = f"{v_prefix}{prod} {wine_title}".strip()
             tier_exp = f"Verified specific bottling via {match_info.match_source if match_info else 'optical reading'} (confidence: {match_info.match_confidence if match_info else 0.95})."
         else:
-            # Identified Style
+            # Identified Style / Label Read
             v_prefix = f"{vintage} " if vintage else ""
-            grapes_summary = f" ({', '.join(display_grapes[:2])})" if display_grapes else ""
-            headline = f"{v_prefix}{app_name or region_name or 'European'} Style Wine{grapes_summary}".strip()
-            tier_exp = "Appellation and grape style verified, but specific estate bottling could not be matched with high certainty."
+            label_parts: List[str] = []
+            for field in (extraction.producer, extraction.wine_name, extraction.cuvee):
+                if field.is_reliable(threshold=0.5) and field.value:
+                    val = field.value.strip()
+                    if val and not any(val.lower() in existing.lower() for existing in label_parts):
+                        label_parts.append(val)
+
+            if label_parts:
+                headline = f"{v_prefix}{' '.join(label_parts)}".strip()
+            elif app_name or region_name:
+                grapes_summary = f" ({', '.join(display_grapes[:2])})" if display_grapes else ""
+                type_label = f" {resolved_wine_type.value.title()}" if resolved_wine_type else ""
+                headline = f"{v_prefix}{app_name or region_name}{type_label} Wine{grapes_summary}".strip()
+            elif display_grapes:
+                headline = f"{v_prefix}{', '.join(display_grapes[:2])}".strip()
+            else:
+                type_label = f"{resolved_wine_type.value.title()} " if resolved_wine_type else ""
+                headline = f"{v_prefix}{type_label}Wine".strip()
+
+            if app_name or display_grapes:
+                tier_exp = "Appellation and grape style verified from label, though this specific bottling is not yet in the curated catalog."
+            else:
+                tier_exp = "Label text was read, but appellation and grape style could not be confirmed from this photo."
+                if photo_count == 1:
+                    uncertainties.append("Back label details (appellation, grape variety, wine color) were not visible.")
             if not extraction.producer.value:
                 uncertainties.append("Producer name could not be cleanly extracted from label.")
 
@@ -222,6 +245,7 @@ class RuleBasedGenerator:
         avg_body = 3
         avg_sweetness = 1
         primary_notes: List[FlavorDescriptor] = []
+        winemaking_sentences: List[str] = []
 
         if knowledge.matched_grapes:
             acids = [g.acidity for g in knowledge.matched_grapes]
@@ -234,10 +258,10 @@ class RuleBasedGenerator:
             avg_body = round(sum(bodies) / len(bodies))
 
             for g in knowledge.matched_grapes:
-                for aroma in g.primary_aromas[:2]:
+                for aroma in g.primary_aromas[:3]:
                     primary_notes.append(FlavorDescriptor(descriptor=aroma, source_factor="grape_variety"))
                 for wm in g.winemaking_markers[:1]:
-                    primary_notes.append(FlavorDescriptor(descriptor=wm, source_factor="winemaking_ageing"))
+                    winemaking_sentences.append(wm)
 
         if knowledge.matched_appellation:
             primary_notes.append(
@@ -248,25 +272,52 @@ class RuleBasedGenerator:
             )
 
         # Build narrative with strict tier phrasing
-        aromas_str = ", ".join([p.descriptor for p in primary_notes[:4]])
+        grape_aromas = [p.descriptor for p in primary_notes if p.source_factor == "grape_variety"][:4]
+        aromas_str = ", ".join(grape_aromas)
+        wm_clause = ""
+        if winemaking_sentences:
+            first_wm = winemaking_sentences[0].strip().rstrip(".")
+            wm_clause = f" {first_wm[0].upper()}{first_wm[1:]}."
+        type_phrase = f" {resolved_wine_type.value}" if resolved_wine_type else ""
         if tier == ConfidenceTier.IDENTIFIED_WINE:
+            notes_clause = (
+                f"it typically exhibits notes of {aromas_str}. "
+                if aromas_str else ""
+            )
             narrative = (
                 f"This {headline} reflects classic enological attributes. "
                 f"Driven by {', '.join(display_grapes) if display_grapes else 'its terroir'}, "
-                f"it typically exhibits notes of {aromas_str}. "
-                f"The palate presents medium-to-firm structure with balanced acidity."
-            )
+                f"{notes_clause}"
+                f"The palate presents balanced acidity and characteristic regional structure."
+            ).strip()
         else:
-            narrative = (
-                f"Typical for {app_name or 'wines of this region'}: driven by {', '.join(display_grapes) if display_grapes else 'regional grape varieties'}, "
-                f"this style typically displays notes of {aromas_str}. "
-                f"The structure offers balanced acidity characteristic of the {region_name or 'regional'} climate."
-            )
+            origin_label = app_name or (f"wines of {region_name}" if region_name else "this bottle")
+            if display_grapes and aromas_str:
+                narrative = (
+                    f"Typical for {origin_label}: this{type_phrase} wine is driven by {', '.join(display_grapes)} "
+                    f"and typically displays notes of {aromas_str}.{wm_clause} "
+                    f"The structure offers balanced acidity characteristic of the {region_name or 'regional'} climate."
+                )
+            elif display_grapes:
+                narrative = (
+                    f"Typical for {origin_label}: a{type_phrase} wine made from {', '.join(display_grapes)} "
+                    f"offering balanced acidity characteristic of the {region_name or 'regional'} climate."
+                )
+            elif aromas_str:
+                narrative = (
+                    f"Typical for {origin_label}: this{type_phrase} style often displays notes of {aromas_str} "
+                    f"with balanced acidity."
+                )
+            else:
+                narrative = (
+                    f"Read from label as {headline}. Specific tasting notes require a confirmed grape variety or appellation."
+                )
 
+        show_tannin = resolved_wine_type in (WineType.RED, WineType.FORTIFIED)
         tasting_notes = TastingNotes(
             structure=StructuralProfile(
                 acidity=avg_acidity,
-                tannin=avg_tannin if extraction.wine_type.value != WineType.WHITE else None,
+                tannin=avg_tannin if show_tannin else None,
                 body=avg_body,
                 sweetness=avg_sweetness,
             ),
@@ -302,7 +353,7 @@ class RuleBasedGenerator:
                 headline=headline,
                 tier=tier,
                 tier_explanation=tier_exp,
-                wine_type=extraction.wine_type.value,
+                wine_type=resolved_wine_type,
                 vintage=vintage,
                 country=country_name,
                 region=region_name,

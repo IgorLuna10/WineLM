@@ -23,27 +23,35 @@ CRITICAL RULES:
    - 0.0 = Absent, illegible, or completely unverified. In this case, "value" MUST be null.
 
 3. FIELD TAXONOMY:
-   - "producer": The winery, estate, château, bodega, or domaine (e.g., "Château Lynch-Bages", "Domaine Dujac", "Marqués de Riscal").
-   - "wine_name": The commercial brand name if distinct from the producer (e.g., "Tignanello", "Le Volte"). If same as producer, leave null or duplicate.
-   - "cuvee": Parcel, vineyard, or cuvée moniker (e.g., "Vieilles Vignes", "Clos des Mouches", "Cuvée Réservée").
-   - "appellation": The legal geographic indication (e.g., "Pauillac", "Barolo", "Rías Baixas", "Côtes du Rhône").
-   - "region": Macro region (e.g., "Bordeaux", "Piemonte", "Galicia", "Rhône Valley").
-   - "vintage": The harvest year integer (e.g., 2018).
-   - "abv": The alcohol percentage float (e.g., 13.5).
-   - "volume_ml": Integer volume (e.g., 750, 375, 1500).
-   - "wine_type": "red", "white", "rose", "sparkling", "sweet", "fortified", or null.
+   - "producer": The winery, estate, château, bodega, cooperative, or domaine (e.g., "Château Lynch-Bages", "Domaine Dujac", "San Ghjuvà").
+   - "wine_name": The commercial brand or cuvée name if distinct from the producer (e.g., "Tignanello", "Le Volte", "Armunia"). If same as producer, leave null.
+   - "cuvee": Parcel, vineyard, or cuvée moniker (e.g., "Vieilles Vignes", "Clos des Mouches", "Armunia").
+   - "appellation": The legal geographic indication (e.g., "Pauillac", "Barolo", "Rías Baixas", "Côtes du Rhône", "Île de Beauté"). Strip suffixes like "AOC", "AOP", "IGP", "Indication Géographique Protégée" into "classifications".
+   - "region": Macro region (e.g., "Bordeaux", "Piemonte", "Galicia", "Rhône Valley", "Corsica").
+   - "country": Country of origin (e.g., "France", "Italy", "Spain").
+   - "vintage": The harvest year integer (e.g., 2018, 2025).
+   - "abv": The alcohol percentage float (e.g., 13.5, 12.0).
+   - "volume_ml": Integer volume (e.g., 750, 375, 187, 1500).
+   - "wine_type": One of "red", "white", "rose", "sparkling", "sweet", "fortified", or null.
+     * Prefer explicit text on the label ("Vin Blanc", "White Wine", "Rouge", "Rosé", "Brut").
+     * If not stated in text, you MAY infer "white", "rose", or "red" from clearly visible wine color through clear/translucent glass (confidence 0.7-0.85, source_text: "visual bottle liquid color"). Leave null if the glass is opaque dark green/brown and no color text is printed.
    - "classifications": List of legal terms visible (e.g., "Grand Cru Classé", "AOC", "DOCG", "Reserva", "Crianza", "IGP").
    - "barcode": Visible 12-13 digit EAN/UPC barcode numbers if in photo.
-   - "back_label_text": Transcribed text from back label describing aging, soils, or winemaking.
+   - "back_label_text": Concise summary (max 220 characters) of winemaking, aging, tasting, or producer/bottler notes on the back label. Omit boilerplate recycling icons, nutrition tables, multi-language sulfite warnings, and long legal disclaimers.
+   - "raw_ocr_tokens": At most 20 key printed text fragments (producer, wine name, appellation, grapes, vintage, ABV, volume, country, classification). Keep concise.
 
-4. LABEL QUALITY RATING:
+4. ORIENTATION & COMPACTNESS:
+   - Read text accurately even if the photo is rotated or held sideways.
+   - Return compact, valid JSON with all schema keys.
+
+5. LABEL QUALITY RATING:
    - "high": Pristine lighting, flat angle, text clearly readable.
    - "medium": Mild bottle curvature, minor glare, but readable.
    - "low": Harsh reflections, poor lighting, heavy angle distortion, damaged paper.
    - "unreadable": Blurry or obscured beyond reliable optical detection.
 
-5. UNCERTAINTIES LIST:
-   - Explicitly list any ambiguous or unreadable elements in the "uncertainties" array.
+6. UNCERTAINTIES LIST:
+   - Explicitly list only genuinely missing or ambiguous elements across the provided photo(s) in "uncertainties" (concise, user-friendly sentences).
 """
 
 EXTRACTION_FEW_SHOT_EXAMPLES = [
@@ -111,11 +119,30 @@ EXTRACTION_FEW_SHOT_EXAMPLES = [
 def build_extraction_user_prompt(additional_instructions: str = "") -> str:
     """Build the exact instruction prompt sent alongside the bottle image."""
     prompt = (
-        "Carefully examine the bottle image provided. "
+        "Carefully examine the bottle image provided (even if rotated or sideways). "
         "Extract only what you can clearly read from the label following the strict schema. "
         "Remember: DO NOT invent or assume grape varieties if they are not printed on the label. "
+        "Keep back_label_text under 220 characters and raw_ocr_tokens to at most 20 key items. "
         "Return strictly a single valid JSON object matching the ExtractionOutput schema."
     )
     if additional_instructions:
         prompt += f"\nAdditional Context: {additional_instructions}"
+    return prompt
+
+
+def build_multi_photo_extraction_prompt(photo_count: int, contexts: list[str] | None = None) -> str:
+    """Build instruction prompt when sending multiple photos of the same bottle together."""
+    prompt = (
+        f"You are provided with {photo_count} photographs of the SAME wine bottle (for example, front and back labels). "
+        "Carefully examine ALL photos (even if one is rotated or held sideways) and fuse every visible printed fact "
+        "into ONE unified ExtractionOutput JSON object. "
+        "Do NOT invent grape varieties that are not printed on any photo. "
+        "Do NOT list a field in 'uncertainties' if it is clearly visible on any of the provided photos. "
+        "Keep back_label_text under 220 characters and raw_ocr_tokens to at most 20 key items. "
+        "Return strictly a single valid JSON object matching the ExtractionOutput schema."
+    )
+    if contexts:
+        clean_ctx = [c.strip() for c in contexts if c and c.strip()]
+        if clean_ctx:
+            prompt += f"\nPhoto Contexts: {', '.join(clean_ctx)}"
     return prompt

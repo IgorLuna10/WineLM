@@ -7,7 +7,9 @@ All facts supplied to Stage 4 generation originate here.
 
 from __future__ import annotations
 import json
+import re
 import time
+import unicodedata
 from pathlib import Path
 from typing import Optional, Dict, Any, List
 from rapidfuzz import fuzz
@@ -21,6 +23,56 @@ from app.schemas.knowledge import (
     PairingConflict,
     RetrievedKnowledge,
 )
+
+
+def _normalize_kb_key(name: str) -> str:
+    """Accent-insensitive, punctuation-trimmed key normalization for KB lookup."""
+    if not name:
+        return ""
+    norm = unicodedata.normalize("NFKD", name)
+    no_accents = "".join(c for c in norm if unicodedata.category(c) != "Mn")
+    cleaned = re.sub(r"[^\w\s']", " ", no_accents).lower()
+    return re.sub(r"\s+", " ", cleaned).strip()
+
+
+def _strip_appellation_affixes(name: str) -> str:
+    cleaned = _normalize_kb_key(name)
+    cleaned = re.sub(
+        r"\b(indication geographique protegee|appellation d origine controlee|appellation d origine protegee|appellation|controlee|protegee|igp|aoc|aop|docg|doc|igt|doca|do)\b",
+        " ",
+        cleaned,
+    )
+    return re.sub(r"\s+", " ", cleaned).strip()
+
+
+def _strip_grape_affixes(name: str) -> str:
+    cleaned = _normalize_kb_key(name)
+    cleaned = re.sub(r"\b\d+\s*%?\b", " ", cleaned)
+    return re.sub(r"\s+", " ", cleaned).strip()
+
+
+def _infer_wine_type_from_text(extraction: ExtractionOutput) -> Optional[str]:
+    """Extracts explicit color words from back_label_text or raw_ocr_tokens if wine_type was missed."""
+    corpus_parts = []
+    if extraction.back_label_text.value:
+        corpus_parts.append(extraction.back_label_text.value)
+    if extraction.raw_ocr_tokens:
+        corpus_parts.extend(extraction.raw_ocr_tokens)
+    if extraction.wine_name.value:
+        corpus_parts.append(extraction.wine_name.value)
+    if not corpus_parts:
+        return None
+
+    corpus = _normalize_kb_key(" ".join(corpus_parts))
+    if any(tok in corpus for tok in ("vin blanc", "white wine", "vino blanco", "vino bianco", "weisswein")):
+        return "white"
+    if any(tok in corpus for tok in ("vin rouge", "red wine", "vino tinto", "vino rosso", "rotwein")):
+        return "red"
+    if any(tok in corpus for tok in ("vin rose", "rose wine", "vino rosado", "vino rosato")):
+        return "rose"
+    if any(tok in corpus for tok in ("champagne", "cremant", "prosecco", "cava", "sparkling wine", "vin mousseux", "methode traditionnelle")):
+        return "sparkling"
+    return None
 
 
 class KnowledgeBaseRepository:
@@ -45,9 +97,9 @@ class KnowledgeBaseRepository:
                 data = json.load(f)
                 for item in data.get("grapes", []):
                     profile = GrapeProfile.model_validate(item)
-                    self.grapes[profile.name.lower()] = profile
+                    self.grapes[_normalize_kb_key(profile.name)] = profile
                     for syn in profile.synonyms:
-                        self.grapes[syn.lower()] = profile
+                        self.grapes[_normalize_kb_key(syn)] = profile
 
         # Appellations
         app_file = kb_dir / "appellations.json"
@@ -56,7 +108,7 @@ class KnowledgeBaseRepository:
                 data = json.load(f)
                 for item in data.get("appellations", []):
                     profile = AppellationProfile.model_validate(item)
-                    self.appellations[profile.name.lower()] = profile
+                    self.appellations[_normalize_kb_key(profile.name)] = profile
 
         # Serving rules
         srv_file = kb_dir / "serving_rules.json"
@@ -76,27 +128,39 @@ class KnowledgeBaseRepository:
     def find_appellation(self, name: str) -> Optional[AppellationProfile]:
         if not name:
             return None
-        clean = name.lower().strip()
+        clean = _strip_appellation_affixes(name)
+        if not clean:
+            return None
         if clean in self.appellations:
             return self.appellations[clean]
-        
-        # Fuzzy match appellations
+
+        # Fuzzy match appellations (best score >= 82)
+        best_profile: Optional[AppellationProfile] = None
+        best_score = 0.0
         for app_name, profile in self.appellations.items():
-            if fuzz.ratio(clean, app_name) >= 80:
-                return profile
-        return None
+            score = float(fuzz.ratio(clean, app_name))
+            if score >= 82 and score > best_score:
+                best_score = score
+                best_profile = profile
+        return best_profile
 
     def find_grape(self, name: str) -> Optional[GrapeProfile]:
         if not name:
             return None
-        clean = name.lower().strip()
+        clean = _strip_grape_affixes(name)
+        if not clean:
+            return None
         if clean in self.grapes:
             return self.grapes[clean]
-        
+
+        best_profile: Optional[GrapeProfile] = None
+        best_score = 0.0
         for grape_name, profile in self.grapes.items():
-            if fuzz.ratio(clean, grape_name) >= 80:
-                return profile
-        return None
+            score = float(fuzz.ratio(clean, grape_name))
+            if score >= 82 and score > best_score:
+                best_score = score
+                best_profile = profile
+        return best_profile
 
 
 class KnowledgeStage:
@@ -126,12 +190,14 @@ class KnowledgeStage:
         if appellation_candidate:
             matched_appellation = self.repo.find_appellation(appellation_candidate)
 
-        # 2. Determine Wine Type
-        wine_type = None
+        # 2. Determine Wine Type (from ref data -> explicit extraction -> label keywords)
+        wine_type: Optional[str] = None
         if reference_data and reference_data.get("wine_type"):
             wine_type = reference_data["wine_type"]
         elif extraction.wine_type.value:
             wine_type = extraction.wine_type.value.value if hasattr(extraction.wine_type.value, "value") else str(extraction.wine_type.value)
+        else:
+            wine_type = _infer_wine_type_from_text(extraction)
 
         # 3. Determine Grape Varieties
         grape_names: List[str] = []
@@ -166,10 +232,17 @@ class KnowledgeStage:
             if profile and profile not in matched_grapes:
                 matched_grapes.append(profile)
 
-        # Classify serving profile key
-        profile_key = "red_full_bodied"
+        # If wine_type is still unknown, infer it when matched grapes unanimously agree on one color
+        if not wine_type and matched_grapes:
+            grape_types = {
+                gp.default_wine_type.value if hasattr(gp.default_wine_type, "value") else str(gp.default_wine_type)
+                for gp in matched_grapes
+            }
+            if len(grape_types) == 1:
+                wine_type = next(iter(grape_types))
+
+        # Classify serving profile key without ever guessing red when color is unknown
         if wine_type == "white":
-            # Check if oaked chardonnay or crisp white
             is_oaked_chardonnay = any(g.name == "Chardonnay" for g in matched_grapes) and (
                 "fûts" in (extraction.back_label_text.value or "").lower() or
                 "oak" in (extraction.back_label_text.value or "").lower()
@@ -179,24 +252,25 @@ class KnowledgeStage:
             profile_key = "sparkling_traditional"
         elif wine_type == "rose":
             profile_key = "rose_dry"
-        else:
-            # Red wine: check body / tannin
-            avg_tannin = 3
+        elif wine_type == "red":
+            avg_tannin = 3.0
             if matched_grapes:
                 tannins = [g.tannin for g in matched_grapes if g.tannin is not None]
                 if tannins:
                     avg_tannin = sum(tannins) / len(tannins)
             profile_key = "red_full_bodied" if avg_tannin >= 3.5 else "red_light_medium"
+        else:
+            profile_key = "unknown_neutral"
 
         serving = self.repo.serving_profiles.get(
             profile_key,
             ServingGuideline(
-                temperature_min_c=14.0,
-                temperature_max_c=16.0,
+                temperature_min_c=12.0,
+                temperature_max_c=14.0,
                 recommended_glass="Universal wine glass",
                 decanting_needed=False,
-                decanting_rationale="Serve at cellar temperature in a standard glass.",
-                typical_drink_window_years="2 to 5 years from vintage"
+                decanting_rationale="Wine color was not confirmed on the label; serve lightly chilled in a universal glass.",
+                typical_drink_window_years="1 to 5 years from vintage"
             )
         )
 
@@ -211,6 +285,10 @@ class KnowledgeStage:
             active_triggers.append("high_acidity_white")
         elif profile_key == "red_light_medium":
             active_triggers.append("light_medium_red")
+        elif profile_key == "rose_dry":
+            active_triggers.append("rose_dry")
+        elif profile_key == "sparkling_traditional":
+            active_triggers.append("sparkling_traditional")
 
         for rule in self.repo.pairing_rules:
             if rule.get("trigger") in active_triggers:
@@ -219,11 +297,19 @@ class KnowledgeStage:
                 for c in rule.get("conflicts", []):
                     conflicts.append(PairingConflict.model_validate(c))
 
+        resolved_wt_enum: Optional[WineType] = None
+        if wine_type:
+            try:
+                resolved_wt_enum = WineType(wine_type)
+            except ValueError:
+                resolved_wt_enum = None
+
         elapsed_ms = (time.perf_counter() - start) * 1000.0
 
         retrieved = RetrievedKnowledge(
             matched_appellation=matched_appellation,
             matched_grapes=matched_grapes,
+            resolved_wine_type=resolved_wt_enum,
             serving=serving,
             pairings=pairings[:3],
             conflicts=conflicts[:2],
