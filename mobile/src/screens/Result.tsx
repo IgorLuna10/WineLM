@@ -68,6 +68,9 @@ export default function Result() {
         wine_type: summary.wine_type ?? undefined,
         bottle_count: 1,
         drink_window: drinking_guide?.drink_window?.window_years ?? undefined,
+        drink_from_year: drinking_guide?.drink_window?.drink_from_year ?? undefined,
+        drink_to_year: drinking_guide?.drink_window?.drink_to_year ?? undefined,
+        peak_year: drinking_guide?.drink_window?.peak_year ?? undefined,
         user_notes: 'Scanned with WineLM',
       });
       setSaved(true);
@@ -201,9 +204,14 @@ export default function Result() {
           {summary.country && <span>• {summary.country}</span>}
         </div>
 
-        {summary.grapes && summary.grapes.length > 0 && (
-          <div className="mt-3.5 flex flex-wrap gap-1.5" aria-label="Grape varieties">
-            {summary.grapes.map((g, i) => (
+        {(summary.vibe_tag || (summary.grapes && summary.grapes.length > 0)) && (
+          <div className="mt-3.5 flex flex-wrap gap-1.5" aria-label="Style and grape varieties">
+            {summary.vibe_tag && (
+              <span className="rounded-full bg-amber-50 border border-amber-200 px-2.5 py-1 text-xs font-semibold text-amber-900">
+                {summary.vibe_tag}
+              </span>
+            )}
+            {summary.grapes?.map((g, i) => (
               <span
                 key={i}
                 className="rounded-full bg-rose-50 border border-rose-100 px-2.5 py-1 text-xs font-medium text-wine"
@@ -289,9 +297,30 @@ export default function Result() {
                   </div>
                   <span className="font-medium text-stone-700">Drink Window</span>
                 </div>
-                <span className="font-semibold text-emerald-800 text-right">
-                  {drinking_guide.drink_window.window_years || 'Ready now'}
-                </span>
+                <div className="flex items-center justify-end gap-1.5">
+                  {drinking_guide.drink_window.status &&
+                    drinking_guide.drink_window.status !== 'unknown' &&
+                    drinking_guide.drink_window.status !== 'ready_to_drink' && (
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize ${
+                          drinking_guide.drink_window.status === 'peak'
+                            ? 'bg-emerald-100 text-emerald-900'
+                            : drinking_guide.drink_window.status === 'ready'
+                              ? 'bg-emerald-50 text-emerald-800'
+                              : drinking_guide.drink_window.status === 'young'
+                                ? 'bg-sky-50 text-sky-800'
+                                : 'bg-amber-50 text-amber-800'
+                        }`}
+                      >
+                        {drinking_guide.drink_window.status === 'past'
+                          ? 'Past peak'
+                          : drinking_guide.drink_window.status}
+                      </span>
+                    )}
+                  <span className="font-semibold text-emerald-800 text-right">
+                    {drinking_guide.drink_window.window_years || 'Ready now'}
+                  </span>
+                </div>
               </div>
               {drinking_guide.drink_window.rationale && (
                 <p className="mt-1 pl-9 text-xs text-stone-500 leading-relaxed">

@@ -44,6 +44,7 @@ class WineSummary(BaseModel):
     region: Optional[str] = None
     appellation: Optional[str] = None
     grapes: List[str] = Field(default_factory=list)
+    vibe_tag: Optional[str] = None
     match_info: Optional[MatchInfo] = None
 
 
@@ -61,8 +62,11 @@ class DecantingAdvice(BaseModel):
 
 
 class DrinkWindow(BaseModel):
-    status: str = Field(description="'ready_to_drink', 'can_age', 'past_peak', or 'unspecified'")
+    status: str = Field(description="'young', 'ready', 'peak', 'past', or 'unknown'")
     window_years: Optional[str] = None
+    drink_from_year: Optional[int] = None
+    drink_to_year: Optional[int] = None
+    peak_year: Optional[int] = None
     rationale: str
 
 

@@ -1,0 +1,69 @@
+{
+  "version": "1.0.0",
+  "description": "Deterministic, auditable taste vibe tags mapped purely from wine_type and 1-5 structure bands (zero LLM).",
+  "rules": [
+    {
+      "tag": "Crisp & sparkling",
+      "wine_types": ["sparkling"],
+      "acidity_min": 4,
+      "body_max": 3
+    },
+    {
+      "tag": "Lively & festive",
+      "wine_types": ["sparkling"]
+    },
+    {
+      "tag": "Lush & sweet",
+      "wine_types": ["sweet"]
+    },
+    {
+      "tag": "Rich & fortified",
+      "wine_types": ["fortified"]
+    },
+    {
+      "tag": "Fresh & dry rosé",
+      "wine_types": ["rose"]
+    },
+    {
+      "tag": "Crisp & zesty",
+      "wine_types": ["white"],
+      "acidity_min": 4,
+      "body_max": 2
+    },
+    {
+      "tag": "Mineral & refreshing",
+      "wine_types": ["white"],
+      "acidity_min": 4,
+      "body_min": 3
+    },
+    {
+      "tag": "Plush & aromatic",
+      "wine_types": ["white"],
+      "body_min": 4
+    },
+    {
+      "tag": "Balanced & bright",
+      "wine_types": ["white"]
+    },
+    {
+      "tag": "Bold & grippy",
+      "wine_types": ["red"],
+      "tannin_min": 4,
+      "body_min": 4
+    },
+    {
+      "tag": "Structured & savory",
+      "wine_types": ["red"],
+      "tannin_min": 4
+    },
+    {
+      "tag": "Silky & fruit-forward",
+      "wine_types": ["red"],
+      "body_max": 2
+    },
+    {
+      "tag": "Smooth & medium-bodied",
+      "wine_types": ["red"]
+    }
+  ]
+}

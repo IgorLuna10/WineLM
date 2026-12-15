@@ -25,7 +25,16 @@ from PIL import Image
 
 from app.core.rate_limit import limiter
 from app.schemas.response import FinalResponse
-from app.schemas.cellar import CellarBottleCreate, CellarBottleResponse, ScanHistoryItem
+from app.schemas.cellar import (
+    CellarBottleCreate,
+    CellarBottleUpdate,
+    CellarBottleResponse,
+    CellarStatsResponse,
+    ConsumeBottleRequest,
+    ConsumeBottleResponse,
+    JournalEntryResponse,
+    ScanHistoryItem,
+)
 from app.pipeline.orchestrator import WinePipeline
 from app.data.db import SqliteWineDatabase
 
@@ -243,19 +252,40 @@ def get_history_detail(
 
 
 # -------------------------------------------------------------
-# Backend Cellar Management Endpoints (Scoped by device_id)
+# Backend Cellar 2.0 & Private Journal Endpoints (Scoped by device_id)
 # -------------------------------------------------------------
+@router.get("/api/v1/cellar/stats", response_model=CellarStatsResponse, tags=["cellar"])
+@limiter.limit("60/minute")
+def get_cellar_stats(
+    request: Request,
+    dev_id: str = Depends(device_id),
+    db: SqliteWineDatabase = Depends(get_db),
+):
+    """Returns aggregated cellar counts by wine type and drink-window status."""
+    return db.get_cellar_stats(device_id=dev_id)
+
+
 @router.get("/api/v1/cellar", response_model=List[CellarBottleResponse], tags=["cellar"])
 @limiter.limit("60/minute")
 def get_cellar(
     request: Request,
     limit: int = Query(default=100, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
+    status: Optional[str] = Query(default=None, pattern="^(all|in_cellar|consumed|wishlist)$"),
+    drink_status: Optional[str] = Query(default=None, pattern="^(all|young|ready|peak|past|unknown)$"),
+    q: Optional[str] = Query(default=None, max_length=100),
     dev_id: str = Depends(device_id),
     db: SqliteWineDatabase = Depends(get_db),
 ):
     """Returns wine bottles held in the device cellar inventory."""
-    return db.get_cellar_bottles(device_id=dev_id, limit=limit, offset=offset)
+    return db.get_cellar_bottles(
+        device_id=dev_id,
+        limit=limit,
+        offset=offset,
+        status=status,
+        drink_status=drink_status,
+        q=q,
+    )
 
 
 @router.post("/api/v1/cellar", response_model=CellarBottleResponse, tags=["cellar"])
@@ -275,6 +305,49 @@ def add_bottle_to_cellar(
     return db.add_cellar_bottle(bottle.model_dump(), device_id=dev_id)
 
 
+@router.patch("/api/v1/cellar/{bottle_id}", response_model=CellarBottleResponse, tags=["cellar"])
+@limiter.limit("30/minute")
+def update_bottle_in_cellar(
+    request: Request,
+    bottle_id: str,
+    patch: CellarBottleUpdate,
+    dev_id: str = Depends(device_id),
+    db: SqliteWineDatabase = Depends(get_db),
+):
+    """Updates quantity, location, notes, tags, or drink window for a cellar bottle."""
+    updated = db.update_cellar_bottle(
+        bottle_id=bottle_id,
+        device_id=dev_id,
+        updates=patch.model_dump(exclude_unset=True),
+    )
+    if not updated:
+        raise HTTPException(status_code=404, detail=f"Bottle '{bottle_id}' not found in cellar.")
+    return updated
+
+
+@router.post("/api/v1/cellar/{bottle_id}/consume", response_model=ConsumeBottleResponse, tags=["cellar"])
+@limiter.limit("30/minute")
+def consume_bottle_in_cellar(
+    request: Request,
+    bottle_id: str,
+    body: ConsumeBottleRequest,
+    dev_id: str = Depends(device_id),
+    db: SqliteWineDatabase = Depends(get_db),
+):
+    """Marks bottle(s) as opened, decrementing stock and optionally saving a private tasting note."""
+    result = db.consume_cellar_bottle(
+        bottle_id=bottle_id,
+        device_id=dev_id,
+        quantity=body.quantity,
+        note=body.note,
+        occasion=body.occasion,
+        rating_private=body.rating_private,
+    )
+    if not result:
+        raise HTTPException(status_code=404, detail=f"Bottle '{bottle_id}' not found in cellar.")
+    return result
+
+
 @router.delete("/api/v1/cellar/{bottle_id}", tags=["cellar"])
 @limiter.limit("30/minute")
 def delete_bottle_from_cellar(
@@ -288,6 +361,33 @@ def delete_bottle_from_cellar(
     if not success:
         raise HTTPException(status_code=404, detail=f"Bottle '{bottle_id}' not found in cellar.")
     return {"status": "deleted", "bottle_id": bottle_id}
+
+
+@router.get("/api/v1/journal", response_model=List[JournalEntryResponse], tags=["journal"])
+@limiter.limit("60/minute")
+def get_journal(
+    request: Request,
+    limit: int = Query(default=50, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    dev_id: str = Depends(device_id),
+    db: SqliteWineDatabase = Depends(get_db),
+):
+    """Returns private tasting journal entries for the requesting device."""
+    return db.get_journal_entries(device_id=dev_id, limit=limit, offset=offset)
+
+
+@router.delete("/api/v1/journal/{entry_id}", tags=["journal"])
+@limiter.limit("30/minute")
+def delete_journal_entry(
+    request: Request,
+    entry_id: str,
+    dev_id: str = Depends(device_id),
+    db: SqliteWineDatabase = Depends(get_db),
+):
+    """Deletes a private tasting journal entry owned by this device."""
+    if not db.delete_journal_entry(entry_id, device_id=dev_id):
+        raise HTTPException(status_code=404, detail=f"Journal entry '{entry_id}' not found.")
+    return {"status": "deleted", "entry_id": entry_id}
 
 
 # -------------------------------------------------------------

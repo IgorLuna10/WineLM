@@ -9,8 +9,10 @@ from __future__ import annotations
 import json
 import re
 import time
+from pathlib import Path
 from typing import Optional, Dict, Any, List, Protocol
 from app.schemas.extraction import ExtractionOutput, LabelQuality, WineType
+from app.pipeline.drink_window import compute_drink_window
 from app.schemas.response import (
     FinalResponse,
     ConfidenceTier,
@@ -90,6 +92,47 @@ def evaluate_capture_completeness(
         needs_second_photo=False,
         user_prompt_message="Label details are sufficient for this wine style."
     )
+
+
+_VIBE_RULES_CACHE: Optional[List[Dict[str, Any]]] = None
+
+
+def resolve_vibe_tag(
+    wine_type: Optional[WineType],
+    acidity: int,
+    body: int,
+    tannin: Optional[int],
+) -> Optional[str]:
+    """Deterministically derives a taste vibe label from app/knowledge_base/vibe_tags.json."""
+    global _VIBE_RULES_CACHE
+    if wine_type is None:
+        return None
+    if _VIBE_RULES_CACHE is None:
+        vibe_path = Path(__file__).resolve().parent.parent / "knowledge_base" / "vibe_tags.json"
+        if vibe_path.exists():
+            with open(vibe_path, "r", encoding="utf-8") as f:
+                _VIBE_RULES_CACHE = json.load(f).get("rules", [])
+        else:
+            _VIBE_RULES_CACHE = []
+
+    wt = wine_type.value if hasattr(wine_type, "value") else str(wine_type)
+    for rule in _VIBE_RULES_CACHE:
+        if wt not in rule.get("wine_types", []):
+            continue
+        if "acidity_min" in rule and acidity < rule["acidity_min"]:
+            continue
+        if "acidity_max" in rule and acidity > rule["acidity_max"]:
+            continue
+        if "body_min" in rule and body < rule["body_min"]:
+            continue
+        if "body_max" in rule and body > rule["body_max"]:
+            continue
+        if "tannin_min" in rule and (tannin is None or tannin < rule["tannin_min"]):
+            continue
+        if "tannin_max" in rule and (tannin is not None and tannin > rule["tannin_max"]):
+            continue
+        return rule.get("tag")
+    return None
 
 
 class RuleBasedGenerator:
@@ -214,9 +257,15 @@ class RuleBasedGenerator:
                 uncertainties.append("Producer name could not be cleanly extracted from label.")
 
         # -------------------------------------------------------------
-        # DRINKING GUIDE
+        # DRINKING GUIDE (with structured drink window from vintage)
         # -------------------------------------------------------------
         srv = knowledge.serving
+        dw_calc = compute_drink_window(vintage, srv.drink_window_offsets)
+        if dw_calc["drink_from_year"] and dw_calc["drink_to_year"]:
+            window_label = f"{dw_calc['drink_from_year']}–{dw_calc['drink_to_year']}"
+        else:
+            window_label = srv.typical_drink_window_years
+
         drinking_guide = DrinkingGuide(
             temperature=TemperatureRange(
                 min_c=srv.temperature_min_c,
@@ -231,8 +280,11 @@ class RuleBasedGenerator:
                 rationale=srv.decanting_rationale,
             ),
             drink_window=DrinkWindow(
-                status="ready_to_drink",
-                window_years=srv.typical_drink_window_years,
+                status=dw_calc["status"],
+                window_years=window_label,
+                drink_from_year=dw_calc["drink_from_year"],
+                drink_to_year=dw_calc["drink_to_year"],
+                peak_year=dw_calc["peak_year"],
                 rationale=f"Based on typical ageing potential for {app_name or 'this wine style'}.",
             )
         )
@@ -314,10 +366,12 @@ class RuleBasedGenerator:
                 )
 
         show_tannin = resolved_wine_type in (WineType.RED, WineType.FORTIFIED)
+        resolved_tannin = avg_tannin if show_tannin else None
+        vibe_tag = resolve_vibe_tag(resolved_wine_type, avg_acidity, avg_body, resolved_tannin)
         tasting_notes = TastingNotes(
             structure=StructuralProfile(
                 acidity=avg_acidity,
-                tannin=avg_tannin if show_tannin else None,
+                tannin=resolved_tannin,
                 body=avg_body,
                 sweetness=avg_sweetness,
             ),
@@ -359,6 +413,7 @@ class RuleBasedGenerator:
                 region=region_name,
                 appellation=app_name,
                 grapes=display_grapes,
+                vibe_tag=vibe_tag,
                 match_info=match_info,
             ),
             capture_advice=capture_advice,

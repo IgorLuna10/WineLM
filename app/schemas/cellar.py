@@ -1,7 +1,7 @@
-"""Schemas for Cellar Inventory and Scan History holding in Backend."""
+"""Schemas for Cellar 2.0 Inventory, Private Tasting Journal, and Scan History."""
 
 from __future__ import annotations
-from typing import Optional, List
+from typing import Optional, List, Dict
 from pydantic import BaseModel, Field
 
 
@@ -17,11 +17,79 @@ class CellarBottleCreate(BaseModel):
     storage_location: Optional[str] = Field(default=None, max_length=200)
     user_notes: Optional[str] = Field(default=None, max_length=1000)
     drink_window: Optional[str] = Field(default=None, max_length=100)
+    drink_from_year: Optional[int] = Field(default=None, ge=1900, le=2150)
+    drink_to_year: Optional[int] = Field(default=None, ge=1900, le=2150)
+    peak_year: Optional[int] = Field(default=None, ge=1900, le=2150)
+    status: str = Field(default="in_cellar", pattern="^(in_cellar|consumed|wishlist)$")
+    tags: List[str] = Field(default_factory=list, max_length=15)
 
 
-class CellarBottleResponse(CellarBottleCreate):
+class CellarBottleUpdate(BaseModel):
+    bottle_count: Optional[int] = Field(default=None, ge=0, le=999)
+    storage_location: Optional[str] = Field(default=None, max_length=200)
+    user_notes: Optional[str] = Field(default=None, max_length=1000)
+    drink_window: Optional[str] = Field(default=None, max_length=100)
+    drink_from_year: Optional[int] = Field(default=None, ge=1900, le=2150)
+    drink_to_year: Optional[int] = Field(default=None, ge=1900, le=2150)
+    peak_year: Optional[int] = Field(default=None, ge=1900, le=2150)
+    status: Optional[str] = Field(default=None, pattern="^(in_cellar|consumed|wishlist)$")
+    tags: Optional[List[str]] = Field(default=None, max_length=15)
+
+
+class CellarBottleResponse(BaseModel):
     id: str
+    wine_id: Optional[str] = None
+    canonical_producer: str
+    canonical_wine_name: str
+    cuvee: Optional[str] = None
+    vintage: Optional[int] = None
+    appellation: Optional[str] = None
+    wine_type: Optional[str] = None
+    bottle_count: int = 1
+    storage_location: Optional[str] = None
+    user_notes: Optional[str] = None
+    drink_window: Optional[str] = None
+    drink_from_year: Optional[int] = None
+    drink_to_year: Optional[int] = None
+    peak_year: Optional[int] = None
+    status: str = "in_cellar"
+    tags: List[str] = Field(default_factory=list)
+    drink_status: str = "unknown"
     created_at: Optional[str] = None
+    updated_at: Optional[str] = None
+
+
+class ConsumeBottleRequest(BaseModel):
+    quantity: int = Field(default=1, ge=1, le=99)
+    note: Optional[str] = Field(default=None, max_length=1000)
+    occasion: Optional[str] = Field(default=None, max_length=120)
+    rating_private: Optional[int] = Field(default=None, ge=1, le=5)
+
+
+class JournalEntryResponse(BaseModel):
+    id: str
+    bottle_id: Optional[str] = None
+    wine_headline: str
+    vintage: Optional[int] = None
+    occasion: Optional[str] = None
+    rating_private: Optional[int] = None
+    note: Optional[str] = None
+    consumed_at: str
+    created_at: Optional[str] = None
+
+
+class ConsumeBottleResponse(BaseModel):
+    bottle: CellarBottleResponse
+    journal_entry: Optional[JournalEntryResponse] = None
+
+
+class CellarStatsResponse(BaseModel):
+    total_entries: int
+    total_bottles: int
+    by_type: Dict[str, int] = Field(default_factory=dict)
+    by_drink_status: Dict[str, int] = Field(default_factory=dict)
+    consumed_count: int = 0
+    wishlist_count: int = 0
 
 
 class ScanHistoryItem(BaseModel):

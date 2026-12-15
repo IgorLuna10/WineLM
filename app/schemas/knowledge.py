@@ -48,6 +48,7 @@ class ServingGuideline(BaseModel):
     decanting_minutes: Optional[int] = None
     decanting_rationale: str
     typical_drink_window_years: Optional[str] = None
+    drink_window_offsets: Optional[Dict[str, int]] = None
 
 
 class PairingRecommendation(BaseModel):

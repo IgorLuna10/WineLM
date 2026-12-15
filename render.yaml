@@ -14,5 +14,7 @@ services:
         value: "1000"
       - key: USER_DB_PATH
         value: "/data/userdata.sqlite"
+      - key: DATABASE_URL
+        sync: false
       - key: GEMINI_API_KEY
         sync: false
