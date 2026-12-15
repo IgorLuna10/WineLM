@@ -28,7 +28,13 @@ class PostgresUserStore:
         self._init_schema()
 
     def _connect(self):
-        return self._psycopg.connect(self.dsn, row_factory=self._dict_row)
+        # prepare_threshold=None disables server-side prepared statements, required for
+        # Supabase PgBouncer / Supavisor transaction-mode connection pooling (§4.1).
+        return self._psycopg.connect(
+            self.dsn,
+            row_factory=self._dict_row,
+            prepare_threshold=None,
+        )
 
     def _init_schema(self) -> None:
         schema_path = Path(__file__).resolve().parent / "postgres_schema.sql"
@@ -437,3 +443,84 @@ class PostgresUserStore:
                 ok = cur.rowcount == 1
             con.commit()
         return ok
+
+    # -------------------------------------------------------------
+    # Scan Cost & Telemetry Events (§2.6 / §4.2)
+    # -------------------------------------------------------------
+    def record_scan_event(
+        self,
+        principal_key: str,
+        *,
+        kind: str = "scan",
+        model: Optional[str] = None,
+        photos: int = 1,
+        prompt_tokens: int = 0,
+        output_tokens: int = 0,
+        latency_ms: float = 0.0,
+        cost_usd: float = 0.0,
+        tier: Optional[str] = None,
+        charged: bool = True,
+        refunded: bool = False,
+        idempotency_key: Optional[str] = None,
+        refine_of: Optional[str] = None,
+        escalated: bool = False,
+    ) -> str:
+        event_id = f"evt_{uuid.uuid4().hex[:14]}"
+        with self._connect() as con:
+            with con.cursor() as cur:
+                cur.execute(
+                    """
+                    INSERT INTO scan_events (
+                        id, principal_key, kind, model, photos,
+                        prompt_tokens, output_tokens, latency_ms, cost_usd,
+                        tier, charged, refunded, idempotency_key, refine_of, escalated
+                    ) VALUES (
+                        %s, %s, %s, %s, %s,
+                        %s, %s, %s, %s,
+                        %s, %s, %s, %s, %s, %s
+                    )
+                    """,
+                    (
+                        event_id,
+                        principal_key,
+                        kind,
+                        model,
+                        int(photos),
+                        int(prompt_tokens),
+                        int(output_tokens),
+                        float(latency_ms),
+                        float(cost_usd),
+                        tier,
+                        bool(charged),
+                        bool(refunded),
+                        idempotency_key,
+                        refine_of,
+                        bool(escalated),
+                    ),
+                )
+            con.commit()
+        return event_id
+
+    def get_scan_events_summary(self, days: int = 30) -> List[Dict[str, Any]]:
+        with self._connect() as con:
+            with con.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT
+                        TO_CHAR(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS day,
+                        COALESCE(model, 'unknown') AS model,
+                        COUNT(*) AS scans,
+                        SUM(CASE WHEN tier = 'unidentified' THEN 1 ELSE 0 END) AS unidentified_scans,
+                        SUM(CASE WHEN escalated THEN 1 ELSE 0 END) AS escalated_scans,
+                        COALESCE(SUM(prompt_tokens), 0) AS total_prompt_tokens,
+                        COALESCE(SUM(output_tokens), 0) AS total_output_tokens,
+                        ROUND(COALESCE(AVG(latency_ms), 0)::numeric, 1) AS avg_latency_ms,
+                        ROUND(COALESCE(SUM(cost_usd), 0)::numeric, 6) AS total_cost_usd
+                    FROM scan_events
+                    WHERE created_at >= NOW() - (%s || ' days')::interval
+                    GROUP BY 1, 2
+                    ORDER BY 1 DESC, 3 DESC
+                    """,
+                    (int(days),),
+                )
+                return [dict(r) for r in cur.fetchall()]

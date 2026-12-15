@@ -57,7 +57,7 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
 
 
 # Body size rejection middleware: reject oversized uploads before spooling
-MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_BYTES", str(8 * 1024 * 1024)))
+MAX_TOTAL_UPLOAD_BYTES = int(os.getenv("MAX_TOTAL_UPLOAD_BYTES", str(16 * 1024 * 1024)))
 
 
 @app.middleware("http")
@@ -85,7 +85,7 @@ async def add_security_headers(request: Request, call_next):
 @app.middleware("http")
 async def reject_large_bodies(request: Request, call_next):
     length = request.headers.get("content-length")
-    if length and length.isdigit() and int(length) > MAX_UPLOAD_BYTES + 512 * 1024:
+    if length and length.isdigit() and int(length) > MAX_TOTAL_UPLOAD_BYTES + 512 * 1024:
         return JSONResponse({"detail": "Image too large."}, status_code=413)
     return await call_next(request)
 
@@ -110,7 +110,16 @@ app.add_middleware(
     allow_origins=list(dict.fromkeys(base_origins)),
     allow_credentials=False,
     allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
-    allow_headers=["Content-Type", "X-Device-ID", "Authorization", "Idempotency-Key"],
+    allow_headers=[
+        "Content-Type",
+        "X-Device-ID",
+        "Authorization",
+        "Idempotency-Key",
+        "X-Idempotency-Key",
+        "Accept-Language",
+        "X-App-Version",
+        "If-Match",
+    ],
 )
 
 # API routes

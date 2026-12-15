@@ -202,6 +202,30 @@ class SqliteWineDatabase:
                     scans INTEGER NOT NULL DEFAULT 0
                 )
             """)
+
+            # Per-scan cost, token, model, and escalation audit log (§2.6 / §4.2)
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS scan_events (
+                    id TEXT PRIMARY KEY,
+                    principal_key TEXT NOT NULL,
+                    kind TEXT NOT NULL DEFAULT 'scan',
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    model TEXT,
+                    photos INTEGER NOT NULL DEFAULT 1,
+                    prompt_tokens INTEGER NOT NULL DEFAULT 0,
+                    output_tokens INTEGER NOT NULL DEFAULT 0,
+                    latency_ms REAL NOT NULL DEFAULT 0,
+                    cost_usd REAL NOT NULL DEFAULT 0,
+                    tier TEXT,
+                    charged INTEGER NOT NULL DEFAULT 1,
+                    refunded INTEGER NOT NULL DEFAULT 0,
+                    idempotency_key TEXT,
+                    refine_of TEXT,
+                    escalated INTEGER NOT NULL DEFAULT 0
+                )
+            """)
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_scan_events_created ON scan_events(created_at DESC)")
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_scan_events_principal ON scan_events(principal_key, created_at DESC)")
             con.commit()
 
         self._migrate_user_db()
@@ -776,6 +800,104 @@ class SqliteWineDatabase:
             """, (day, daily_limit))
             con.commit()
             return cur.rowcount == 1
+
+    def record_scan_event(
+        self,
+        principal_key: str,
+        *,
+        kind: str = "scan",
+        model: Optional[str] = None,
+        photos: int = 1,
+        prompt_tokens: int = 0,
+        output_tokens: int = 0,
+        latency_ms: float = 0.0,
+        cost_usd: float = 0.0,
+        tier: Optional[str] = None,
+        charged: bool = True,
+        refunded: bool = False,
+        idempotency_key: Optional[str] = None,
+        refine_of: Optional[str] = None,
+        escalated: bool = False,
+    ) -> str:
+        """Persists per-scan cost, token usage, model, latency, and escalation telemetry."""
+        if self._pg_store is not None:
+            return self._pg_store.record_scan_event(
+                principal_key=principal_key,
+                kind=kind,
+                model=model,
+                photos=photos,
+                prompt_tokens=prompt_tokens,
+                output_tokens=output_tokens,
+                latency_ms=latency_ms,
+                cost_usd=cost_usd,
+                tier=tier,
+                charged=charged,
+                refunded=refunded,
+                idempotency_key=idempotency_key,
+                refine_of=refine_of,
+                escalated=escalated,
+            )
+        import uuid
+        event_id = f"evt_{uuid.uuid4().hex[:14]}"
+        now_iso = datetime.now(timezone.utc).isoformat()
+        with self.get_user_connection() as con:
+            cur = con.cursor()
+            cur.execute(
+                """
+                INSERT INTO scan_events (
+                    id, principal_key, kind, created_at, model, photos,
+                    prompt_tokens, output_tokens, latency_ms, cost_usd,
+                    tier, charged, refunded, idempotency_key, refine_of, escalated
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    event_id,
+                    principal_key,
+                    kind,
+                    now_iso,
+                    model,
+                    int(photos),
+                    int(prompt_tokens),
+                    int(output_tokens),
+                    float(latency_ms),
+                    float(cost_usd),
+                    tier,
+                    1 if charged else 0,
+                    1 if refunded else 0,
+                    idempotency_key,
+                    refine_of,
+                    1 if escalated else 0,
+                ),
+            )
+            con.commit()
+        return event_id
+
+    def get_scan_events_summary(self, days: int = 30) -> List[Dict[str, Any]]:
+        """Aggregates scan counts, latency, token usage, and cost by UTC day & model."""
+        if self._pg_store is not None:
+            return self._pg_store.get_scan_events_summary(days=days)
+        with self.get_user_connection() as con:
+            cur = con.cursor()
+            cur.execute(
+                """
+                SELECT
+                    SUBSTR(created_at, 1, 10) AS day,
+                    COALESCE(model, 'unknown') AS model,
+                    COUNT(*) AS scans,
+                    SUM(CASE WHEN tier = 'unidentified' THEN 1 ELSE 0 END) AS unidentified_scans,
+                    SUM(CASE WHEN escalated = 1 THEN 1 ELSE 0 END) AS escalated_scans,
+                    COALESCE(SUM(prompt_tokens), 0) AS total_prompt_tokens,
+                    COALESCE(SUM(output_tokens), 0) AS total_output_tokens,
+                    ROUND(COALESCE(AVG(latency_ms), 0), 1) AS avg_latency_ms,
+                    ROUND(COALESCE(SUM(cost_usd), 0), 6) AS total_cost_usd
+                FROM scan_events
+                WHERE created_at >= datetime('now', ?)
+                GROUP BY 1, 2
+                ORDER BY 1 DESC, 3 DESC
+                """,
+                (f"-{int(days)} days",),
+            )
+            return [dict(r) for r in cur.fetchall()]
 
 
 if __name__ == "__main__":

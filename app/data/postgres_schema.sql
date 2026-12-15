@@ -65,9 +65,34 @@ CREATE TABLE IF NOT EXISTS usage (
     scans INTEGER NOT NULL DEFAULT 0
 );
 
+CREATE TABLE IF NOT EXISTS scan_events (
+    id TEXT PRIMARY KEY,
+    principal_key TEXT NOT NULL,
+    kind TEXT NOT NULL DEFAULT 'scan',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    model TEXT,
+    photos INTEGER NOT NULL DEFAULT 1,
+    prompt_tokens INTEGER NOT NULL DEFAULT 0,
+    output_tokens INTEGER NOT NULL DEFAULT 0,
+    latency_ms DOUBLE PRECISION NOT NULL DEFAULT 0,
+    cost_usd DOUBLE PRECISION NOT NULL DEFAULT 0,
+    tier TEXT,
+    charged BOOLEAN NOT NULL DEFAULT TRUE,
+    refunded BOOLEAN NOT NULL DEFAULT FALSE,
+    idempotency_key TEXT,
+    refine_of TEXT,
+    escalated BOOLEAN NOT NULL DEFAULT FALSE
+);
+
+CREATE INDEX IF NOT EXISTS idx_scan_events_created
+    ON scan_events (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_scan_events_principal
+    ON scan_events (principal_key, created_at DESC);
+
 -- Defense in depth: enable Row-Level Security so an exposed Supabase anon key
 -- cannot read or write any user rows. FastAPI connects via server-only DATABASE_URL.
 ALTER TABLE scan_history ENABLE ROW LEVEL SECURITY;
 ALTER TABLE cellar_bottles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE journal_entries ENABLE ROW LEVEL SECURITY;
 ALTER TABLE usage ENABLE ROW LEVEL SECURITY;
+ALTER TABLE scan_events ENABLE ROW LEVEL SECURITY;
