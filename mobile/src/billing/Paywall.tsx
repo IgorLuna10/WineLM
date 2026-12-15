@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { PRIVACY_URL, TERMS_URL } from '../lib/config';
+import { trackEvent } from '../lib/analytics';
 import {
   fetchStorePackages,
   purchaseStorePackage,
@@ -42,6 +43,7 @@ const BENEFITS = [
 
 export default function Paywall({
   isOpen,
+  source,
   isPlus,
   isSignedIn,
   onRequireSignIn,
@@ -57,6 +59,7 @@ export default function Paywall({
 
   useEffect(() => {
     if (!isOpen) return;
+    void trackEvent('paywall_view', { source: source ?? 'direct' });
     let alive = true;
     setLoading(true);
     setError(null);
@@ -97,8 +100,11 @@ export default function Paywall({
     try {
       const outcome = await purchaseStorePackage(selectedPkg);
       if (outcome === 'purchased') {
+        void trackEvent('purchase_success', { package: selectedPkg.identifier });
         await onSynced();
         onClose();
+      } else if (outcome === 'cancelled') {
+        void trackEvent('purchase_cancel', { package: selectedPkg.identifier });
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Purchase failed. Please try again.');
@@ -113,8 +119,10 @@ export default function Paywall({
     setError(null);
     setNotice(null);
     try {
+      void trackEvent('restore_tap');
       await restoreStorePurchases();
       await onSynced();
+      void trackEvent('restore_success');
       setNotice('Purchases restored.');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not restore purchases.');

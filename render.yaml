@@ -2,7 +2,7 @@ services:
   - type: web
     name: winelm-api
     runtime: docker
-    plan: free
+    plan: starter
     region: frankfurt
     healthCheckPath: /healthz
     envVars:
@@ -10,11 +10,51 @@ services:
         value: "1"
       - key: MAX_UPLOAD_BYTES
         value: "8388608"
+      - key: MAX_TOTAL_UPLOAD_BYTES
+        value: "16777216"
       - key: DAILY_SCAN_LIMIT
         value: "1000"
+      - key: DAILY_SPEND_USD_CAP
+        value: "15.0"
+      - key: PAID_PRIORITY_THRESHOLD
+        value: "0.8"
+      - key: GEMINI_MODEL_CASCADE
+        value: "0"
+      - key: GEMINI_ESCALATE_BELOW_CONF
+        value: "0.65"
+      - key: STORAGE_BUCKET
+        value: "wine-photos"
+      - key: STORAGE_SIGNED_URL_TTL
+        value: "600"
+      - key: REVIEW_MODE
+        value: "0"
       - key: USER_DB_PATH
         value: "/data/userdata.sqlite"
       - key: DATABASE_URL
         sync: false
       - key: GEMINI_API_KEY
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_JWKS_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: APPLE_TEAM_ID
+        sync: false
+      - key: APPLE_KEY_ID
+        sync: false
+      - key: APPLE_BUNDLE_ID
+        value: "app.winelm.mobile"
+      - key: APPLE_PRIVATE_KEY
+        sync: false
+      - key: APPLE_REFRESH_TOKEN_ENC_KEY
+        sync: false
+      - key: REVENUECAT_WEBHOOK_AUTH
+        sync: false
+      - key: REVENUECAT_SECRET_KEY
+        sync: false
+      - key: PLANS_OVERRIDE_JSON
+        sync: false
+      - key: SENTRY_DSN
         sync: false

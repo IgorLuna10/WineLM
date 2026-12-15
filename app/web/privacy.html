@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Privacy Policy · WineLM</title>
-  <meta name="description" content="WineLM Privacy Policy: What is collected, how photos are handled, and your data rights." />
+  <meta name="description" content="WineLM Privacy Policy v2: accounts, AI label scanning, WineLM Plus purchases, optional bottle photos, sub-processors, and GDPR rights." />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/assets/style.css" />
 </head>
@@ -24,6 +24,7 @@
       <nav aria-label="Main Navigation">
         <ul class="nav-links">
           <li><a href="/">Home</a></li>
+          <li><a href="/terms">Terms</a></li>
           <li><a href="/support">Support</a></li>
           <li><a href="/samples">Review Samples</a></li>
         </ul>
@@ -38,54 +39,66 @@
   <main id="main-content" class="container section" style="max-width: 48rem;">
     <div class="eyebrow">Trust &amp; Transparency</div>
     <h1>Privacy Policy</h1>
-    <p class="text-muted">Last updated: October 26, 2026</p>
+    <p class="text-muted">Version 2 · Last updated: December 15, 2026</p>
 
-    <p>WineLM identifies a wine bottle from a photograph of its label. This policy explains what the application collects, how data is processed, and your rights.</p>
+    <p>WineLM identifies wine bottles from label photographs and helps you manage a personal cellar. This policy explains what data we collect, how third-party AI processing works, where data is stored, and how you control or delete your information.</p>
 
-    <h2>What we collect</h2>
+    <h2>1. What we collect</h2>
     <ul>
-      <li><strong>Label photos</strong> you choose to scan. Photos are sent securely over HTTPS to our server to be read.</li>
-      <li><strong>Scan results</strong>: the structured wine details returned for each scan, stored locally in your history.</li>
-      <li><strong>Cellar entries</strong>: bottles you choose to save to your personal inventory.</li>
-      <li><strong>An anonymous device identifier</strong>: a random UUID created locally on your phone. It is not linked to your name, email, phone number, or Apple ID.</li>
+      <li><strong>Account information (optional)</strong>: if you sign in using Sign in with Apple or email one-time code, we store your Supabase user ID, your email address (or Apple private relay address), and optional display preferences (display name, language, temperature units). Guests can scan without creating an account using an anonymous device identifier stored in iOS Keychain.</li>
+      <li><strong>Label photos for scanning</strong>: photos you submit are transmitted over HTTPS solely to read label text and extract wine attributes. By default, scan photos are discarded immediately after extraction.</li>
+      <li><strong>Optional saved bottle photos</strong>: if you explicitly attach a photo to a bottle in your cellar, the app strips EXIF/GPS metadata on your device before uploading it to private cloud storage accessible only via short-lived signed URLs.</li>
+      <li><strong>Scan history, cellar &amp; journal entries</strong>: structured wine profiles, bottle quantities, tasting notes, ratings, and optional purchase details you choose to save.</li>
+      <li><strong>Subscription &amp; entitlement status</strong>: Apple In-App Purchase status synced via RevenueCat (plan tier, renewal/expiry dates, transaction identifiers). We never see or store your payment card details.</li>
+      <li><strong>Anonymous diagnostics &amp; product metrics</strong>: crash reports without personal data (Sentry) and privacy-first aggregate app events using a random install ID with zero personal identifiers (TelemetryDeck).</li>
     </ul>
 
-    <h2>How photos are used</h2>
-    <p>Photos are sent over an encrypted connection to our server, then processed with computer vision (Google's Gemini API) purely to read label text and extract wine facts. We do not retain the photo after label text has been parsed.</p>
-    <p>Google processes API requests under its developer API terms. We do not sell photos or use them for advertising or user tracking.</p>
+    <h2>2. Third-party AI processing (Google Gemini)</h2>
+    <p>Before your first scan, WineLM asks for your explicit consent to send bottle label photos to <strong>Google's Gemini API</strong> for optical label transcription and structured extraction. You can review or revoke this consent at any time in the app under <strong>Me &rarr; AI label reading</strong> (revoking disables scanning until re-enabled).</p>
+    <p>WineLM runs on a <strong>paid Google Cloud / Gemini API billing account</strong> so submitted label photos are not used by Google to train or improve its models. Processing by Google may occur outside the European Economic Area (EEA) under Google's applicable data transfer safeguards.</p>
 
-    <h2>What we don't do</h2>
+    <h2>3. Sub-processors &amp; data regions</h2>
     <ul>
-      <li>We do not track you across other applications or websites.</li>
-      <li>We do not show third-party advertising.</li>
-      <li>We do not require an account, email address, or password.</li>
+      <li><strong>Supabase (EU region)</strong>: authentication, Postgres database, and private signed photo storage.</li>
+      <li><strong>Render (Frankfurt, EU)</strong>: API application hosting.</li>
+      <li><strong>Google Gemini API (Paid Services)</strong>: transient computer-vision label transcription (processing may occur outside the EU).</li>
+      <li><strong>RevenueCat</strong>: Apple App Store subscription verification and entitlement sync.</li>
+      <li><strong>Sentry</strong>: error monitoring configured with <code>send_default_pii=false</code>.</li>
+      <li><strong>TelemetryDeck</strong>: anonymous, cookie-free product analytics (no email, no IP storage, no cross-app tracking).</li>
     </ul>
 
-    <h2>How long we keep data</h2>
-    <p>Scan results and cellar entries are kept until you delete them, or until you choose to reset your data.</p>
+    <h2>4. What we never do</h2>
+    <ul>
+      <li>We do not track you across other apps or websites (<code>NSPrivacyTracking = false</code>).</li>
+      <li>We do not show third-party ads or sell alcohol.</li>
+      <li>We do not sell your photos, cellar inventory, or account data.</li>
+    </ul>
 
-    <h2>Your choices &amp; data deletion</h2>
-    <p>You can delete an individual scan or cellar bottle directly in the app. To delete all data linked to your device, tap <strong>Device ID &amp; Privacy Settings</strong> inside the Cellar or History tabs, or email us at <a href="mailto:support@winelm.app">support@winelm.app</a> with your device identifier shown in the app. All associated records will be purged within 30 days.</p>
+    <h2>5. Retention &amp; your rights (GDPR)</h2>
+    <p>We keep your account, scans, cellar entries, and saved photos until you delete them. You have the right to access, rectify, export, or erase your data:</p>
+    <ul>
+      <li><strong>Export your data</strong>: available on all plans (including Free) inside the app under <strong>Me &rarr; Export my data (JSON)</strong>.</li>
+      <li><strong>Delete your account</strong>: available directly in the app under <strong>Me &rarr; Delete account</strong>. Deletion immediately purges your profile, scans, cellar, journal, and saved photos, and revokes Sign in with Apple tokens per Apple Guideline 5.1.1(v). Note: deleting your account does not cancel an active Apple subscription—cancel subscriptions in <strong>iOS Settings &rarr; Apple Account &rarr; Subscriptions</strong>.</li>
+      <li><strong>Guest data</strong>: guests can erase device-linked history at any time in the app or by emailing <a href="mailto:support@winelm.app">support@winelm.app</a>.</li>
+    </ul>
 
-    <h2>Children's privacy</h2>
-    <p>WineLM is not directed at children under the legal drinking age and should not be used by minors to scan alcoholic beverages.</p>
+    <h2>6. Legal drinking age</h2>
+    <p>WineLM is intended solely for adults who are of legal drinking age in their country of residence (18+ in the EU/UK, 21+ in the US). We do not knowingly collect data from minors. Enjoy responsibly.</p>
 
-    <h2>Changes to this policy</h2>
-    <p>If this policy changes, the date above will be updated. Continued use of the service constitutes acceptance of the updated policy.</p>
-
-    <h2>Contact us</h2>
-    <p>If you have any questions or data requests, please email: <a href="mailto:support@winelm.app">support@winelm.app</a>.</p>
+    <h2>7. Changes &amp; contact</h2>
+    <p>When we update this policy, we update the version and date at the top of this page. For privacy questions or GDPR requests, contact <a href="mailto:support@winelm.app">support@winelm.app</a>.</p>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
       <div style="display: flex; align-items: center; gap: 0.5rem;">
         <span style="font-family: var(--font-serif); font-weight: 700; color: var(--ink);">WineLM</span>
-        <span>&copy; 2026 · Built for speed, lightness &amp; accessibility</span>
+        <span>&copy; 2026 · Enjoy responsibly.</span>
       </div>
 
       <nav class="footer-nav" aria-label="Footer Navigation">
         <a href="/">Home</a>
+        <a href="/terms">Terms of Use</a>
         <a href="/support">Support</a>
         <a href="/samples">App Review Samples</a>
       </nav>

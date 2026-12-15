@@ -5,6 +5,7 @@ import { ApiError } from '../api/errors';
 import { useSession } from '../auth/useSession';
 import { getWineTheme } from '../design/theme';
 import { hapticPrimary, hapticSuccess, hapticTap } from '../lib/haptics';
+import { trackEvent } from '../lib/analytics';
 import Ring, { describeStructureScore } from '../design/components/Ring';
 import DrinkWindowArc from '../design/components/DrinkWindowArc';
 import TraceabilitySheet from '../design/components/TraceabilitySheet';
@@ -101,6 +102,7 @@ export default function Result() {
       });
       setSaved(true);
       void hapticSuccess();
+      void trackEvent('cellar_add', { wine_type: summary.wine_type ?? 'unknown' });
     } catch (e) {
       if (e instanceof ApiError && e.status === 401 && e.code === 'auth_required') {
         const authed = await requireAuth(
@@ -113,6 +115,7 @@ export default function Result() {
         }
       } else if (e instanceof ApiError && e.status === 402 && e.code === 'cellar_limit') {
         const lim = Number(e.extras?.limit ?? 25);
+        void trackEvent('cellar_limit_block', { limit: lim });
         openUpgradeSheet({
           source: 'cellar_limit',
           title: `Your cellar is full (${lim} of ${lim})`,
@@ -644,6 +647,7 @@ export default function Result() {
             type="button"
             onClick={() => {
               void hapticTap();
+              void trackEvent('serve_plan_created', { wine_type: summary.wine_type ?? 'unknown' });
               setServeOpen(true);
             }}
             className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-wine px-4 py-3 text-xs font-bold text-white shadow-[0_8px_24px_rgba(179,37,82,0.4)] hover:bg-wine-dark active:scale-[0.98]"
@@ -659,6 +663,7 @@ export default function Result() {
             void hapticTap();
             try {
               await shareWineCard(result);
+              void trackEvent('share_card', { wine_type: summary.wine_type ?? 'unknown' });
             } catch {
               // Ignore cancelled share
             } finally {

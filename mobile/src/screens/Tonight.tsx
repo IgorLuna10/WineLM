@@ -4,6 +4,7 @@ import { ApiError, friendlyError } from '../api/errors';
 import { useSession } from '../auth/useSession';
 import { getWineTheme } from '../design/theme';
 import { hapticPrimary, hapticTap } from '../lib/haptics';
+import { trackEvent } from '../lib/analytics';
 import ServeSheet from '../design/components/ServeSheet';
 
 const DISH_OPTIONS = [
@@ -48,6 +49,7 @@ export default function Tonight() {
     setError(null);
     try {
       const res = await postTonight({ dish_tags: selectedTags, source });
+      void trackEvent('tonight_query', { source, dish_count: selectedTags.length });
       setResult(res);
     } catch (e) {
       if (e instanceof ApiError && e.status === 401 && e.code === 'auth_required') {

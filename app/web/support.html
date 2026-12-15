@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Support · WineLM</title>
-  <meta name="description" content="WineLM Help and Support: Common questions, troubleshooting, and direct sommelier assistance." />
+  <meta name="description" content="WineLM Help and Support: WineLM Plus subscriptions, restoring purchases, account deletion, AI consent, and troubleshooting." />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/assets/style.css" />
 </head>
@@ -25,6 +25,7 @@
         <ul class="nav-links">
           <li><a href="/">Home</a></li>
           <li><a href="/privacy">Privacy</a></li>
+          <li><a href="/terms">Terms</a></li>
           <li><a href="/samples">Review Samples</a></li>
         </ul>
       </nav>
@@ -39,29 +40,39 @@
     <div class="eyebrow">Assistance &amp; Troubleshooting</div>
     <h1>Support &amp; Help Desk</h1>
     <p>
-      Need help with WineLM or have questions about a scan? Email our team at <a href="mailto:support@winelm.app">support@winelm.app</a>. We typically respond within two working days.
+      Need help with WineLM, your WineLM Plus subscription, or a bottle scan? Email us at <a href="mailto:support@winelm.app">support@winelm.app</a>. We typically respond within two business days.
     </p>
 
     <h2>Common questions</h2>
 
+    <h3>How do I restore or cancel WineLM Plus?</h3>
+    <p>
+      To restore an active subscription on a new iPhone or after reinstalling, open the app and go to <strong>Me &rarr; Restore purchases</strong>. To manage or cancel an auto-renewing subscription, open <strong>iOS Settings &rarr; Apple Account &rarr; Subscriptions &rarr; WineLM</strong>. Refunds are handled directly by Apple at <a href="https://reportaproblem.apple.com" rel="noopener noreferrer">reportaproblem.apple.com</a>.
+    </p>
+
+    <h3>What happens if my Plus subscription ends?</h3>
+    <p>
+      Your cellar and history stay safe. You can always view, edit, drink, and export every bottle you saved. Free limits only apply when adding new bottles past 25 or running new scans beyond 10 per month.
+    </p>
+
     <h3>WineLM says it couldn't identify my bottle</h3>
     <p>
-      Ensure the bottle label is photographed straight on in good light without harsh flash glare. Capturing both the front label and back label gives our computer vision pipeline additional confirmation of vintage and appellation. If a bottle is not yet in our catalog, WineLM alerts you rather than inventing fictional details.
+      Photograph the front label straight-on in good light without harsh flash glare, and add the back label for vintage, appellation, or grape blend confirmation. If a bottle is unidentified, WineLM does not charge you a scan (up to 3 refunds/day) and lets you refine with a back label within 15 minutes at no extra cost.
     </p>
 
-    <h3>The app says it can't reach WineLM</h3>
+    <h3>How do I manage AI label-reading consent?</h3>
     <p>
-      Check your device's cellular or Wi-Fi internet connection and try again. If connectivity issues persist, email us at <a href="mailto:support@winelm.app">support@winelm.app</a> with the approximate time of the error.
+      WineLM uses Google's Gemini API (on a paid account) solely to transcribe wine label photos. You can review or turn off AI label reading anytime under <strong>Me &rarr; AI label reading</strong>.
     </p>
 
-    <h3>How do I delete my data or reset my history?</h3>
+    <h3>How do I export my data or delete my account?</h3>
     <p>
-      You can remove individual scans or cellar items directly in the app by tapping "Remove". To permanently purge all records tied to your device UUID, open <strong>Device ID &amp; Privacy Settings</strong> at the bottom of the Cellar or History tabs, or email us. See the <a href="/privacy">Privacy Policy</a>.
+      Go to <strong>Me &rarr; Export my data</strong> to download a full JSON copy (available on all plans). To permanently delete your account, profile, cellar, scans, and photos—and revoke Sign in with Apple—tap <strong>Me &rarr; Delete account</strong>. Remember to cancel any active Apple subscription in iOS Settings first. See our <a href="/privacy">Privacy Policy</a> and <a href="/terms">Terms of Use</a>.
     </p>
 
     <h3>How do I test WineLM from a computer?</h3>
     <p>
-      You can display our curated, high-resolution test label photographs on your computer screen from the <a href="/samples">Review Samples Page</a> and scan directly with your iPhone camera.
+      Open our <a href="/samples">Review Samples Page</a> on a computer screen and point your iPhone camera at the sample wine labels.
     </p>
   </main>
 
@@ -69,12 +80,13 @@
     <div class="container footer-inner">
       <div style="display: flex; align-items: center; gap: 0.5rem;">
         <span style="font-family: var(--font-serif); font-weight: 700; color: var(--ink);">WineLM</span>
-        <span>&copy; 2026 · Built for speed, lightness &amp; accessibility</span>
+        <span>&copy; 2026 · Enjoy responsibly.</span>
       </div>
 
       <nav class="footer-nav" aria-label="Footer Navigation">
         <a href="/">Home</a>
         <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
         <a href="/samples">App Review Samples</a>
       </nav>
     </div>

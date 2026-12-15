@@ -10,6 +10,7 @@ import QuotaPill from '../billing/QuotaPill';
 import { useEntitlements } from '../billing/useEntitlements';
 import ReadingOverlay from '../design/components/ReadingOverlay';
 import { hapticPrimary, hapticSuccess, hapticWarning } from '../lib/haptics';
+import { trackEvent } from '../lib/analytics';
 import { CameraIcon } from '../components/Icons';
 import { LogoMark, Wordmark } from '../components/Logo';
 import SettingsModal from '../components/SettingsModal';
@@ -63,14 +64,23 @@ export default function Scan() {
     void hapticPrimary();
     setBusy(true);
     setError(null);
+    const photosCount = back ? 2 : 1;
+    const startedAt = Date.now();
+    void trackEvent('scan_start', { photos: photosCount });
     try {
       const result = await explain(front.blob, back?.blob);
       void hapticSuccess();
+      void trackEvent('scan_success', {
+        tier: result.summary.tier,
+        photos: photosCount,
+        latency_ms: Date.now() - startedAt,
+      });
       void refreshMe();
       nav('/result', { state: { result } });
     } catch (e) {
       void hapticWarning();
       if (e instanceof ApiError && e.status === 402 && e.code === 'quota_exceeded') {
+        void trackEvent('quota_block_shown', { plan, kind: 'scan' });
         const limitNum = Number(e.extras?.limit ?? (plan === 'guest' ? 3 : 10));
         const resetsAt = (e.extras?.resets_at as string | null | undefined) ?? null;
         if (plan === 'guest') {
@@ -85,6 +95,7 @@ export default function Scan() {
         }
         void refreshMe();
       } else {
+        void trackEvent('scan_fail', { code: e instanceof ApiError ? e.code : 'unknown' });
         setError(friendlyError(e));
       }
     } finally {

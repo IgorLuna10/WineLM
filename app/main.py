@@ -2,6 +2,7 @@
 
 import logging
 import os
+import time
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -12,9 +13,10 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
 from app.core.errors import AppError, app_error_handler
+from app.core.logging import configure_json_logging, hash_principal, make_request_id
 from app.core.rate_limit import limiter
 
-logger = logging.getLogger("winelm")
+logger = configure_json_logging("winelm")
 logging.getLogger("httpx").setLevel(logging.WARNING)
 
 # Enforce live Gemini backend in production
@@ -60,6 +62,33 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
 
 # Body size rejection middleware: reject oversized uploads before spooling
 MAX_TOTAL_UPLOAD_BYTES = int(os.getenv("MAX_TOTAL_UPLOAD_BYTES", str(16 * 1024 * 1024)))
+
+
+@app.middleware("http")
+async def request_logging_middleware(request: Request, call_next):
+    request_id = make_request_id(request.headers.get("x-request-id"))
+    request.state.request_id = request_id
+    started = time.perf_counter()
+    response = await call_next(request)
+    latency_ms = round((time.perf_counter() - started) * 1000, 1)
+    response.headers["X-Request-ID"] = request_id
+    principal_hint = request.headers.get("x-device-id")
+    logger.info(
+        "http_request",
+        extra={
+            "structured": {
+                "event": "http_request",
+                "request_id": request_id,
+                "method": request.method,
+                "path": request.url.path,
+                "status": response.status_code,
+                "latency_ms": latency_ms,
+                "device_hash": hash_principal(principal_hint),
+                "has_auth": bool(request.headers.get("authorization")),
+            }
+        },
+    )
+    return response
 
 
 @app.middleware("http")
@@ -153,6 +182,11 @@ def landing():
 @app.get("/privacy", include_in_schema=False)
 def privacy():
     return FileResponse(WEB / "privacy.html")
+
+
+@app.get("/terms", include_in_schema=False)
+def terms():
+    return FileResponse(WEB / "terms.html")
 
 
 @app.get("/support", include_in_schema=False)

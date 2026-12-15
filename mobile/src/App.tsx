@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { hasConsent } from './lib/consent';
+import { trackEvent } from './lib/analytics';
 import { AuthProvider } from './auth/AuthProvider';
 import Onboarding from './screens/Onboarding';
 import TabBar from './components/TabBar';
@@ -44,6 +45,7 @@ export default function App() {
   const [consent, setConsent] = useState(false);
 
   useEffect(() => {
+    void trackEvent('app_open');
     hasConsent().then((c) => {
       setConsent(c);
       setReady(true);
@@ -51,7 +53,16 @@ export default function App() {
   }, []);
 
   if (!ready) return null;
-  if (!consent) return <Onboarding onDone={() => setConsent(true)} />;
+  if (!consent) {
+    return (
+      <Onboarding
+        onDone={() => {
+          void trackEvent('onboarding_complete');
+          setConsent(true);
+        }}
+      />
+    );
+  }
 
   return (
     <AuthProvider>
