@@ -130,6 +130,59 @@ CREATE INDEX IF NOT EXISTS idx_scan_events_created
 CREATE INDEX IF NOT EXISTS idx_scan_events_principal
     ON scan_events (principal_key, created_at DESC);
 
+CREATE TABLE IF NOT EXISTS entitlements (
+    user_id TEXT PRIMARY KEY,
+    plan TEXT NOT NULL DEFAULT 'free',
+    status TEXT NOT NULL DEFAULT 'expired',
+    product_id TEXT,
+    period_type TEXT,
+    store TEXT,
+    environment TEXT,
+    original_txn_id TEXT,
+    purchased_at TIMESTAMPTZ,
+    expires_at TIMESTAMPTZ,
+    grace_until TIMESTAMPTZ,
+    will_renew BOOLEAN NOT NULL DEFAULT FALSE,
+    last_event_id TEXT,
+    last_event_at TIMESTAMPTZ,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS billing_events (
+    event_id TEXT PRIMARY KEY,
+    user_id TEXT,
+    type TEXT NOT NULL,
+    environment TEXT,
+    payload JSONB NOT NULL,
+    received_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    processed_at TIMESTAMPTZ,
+    error TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_billing_events_user
+    ON billing_events (user_id, received_at DESC);
+
+CREATE TABLE IF NOT EXISTS usage_counters (
+    principal_key TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    period_key TEXT NOT NULL,
+    used INTEGER NOT NULL DEFAULT 0,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (principal_key, kind, period_key)
+);
+
+CREATE TABLE IF NOT EXISTS idempotency_keys (
+    principal_key TEXT NOT NULL,
+    idem_key TEXT NOT NULL,
+    scan_id TEXT,
+    response_json JSONB NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (principal_key, idem_key)
+);
+
+CREATE INDEX IF NOT EXISTS idx_idempotency_created
+    ON idempotency_keys (created_at DESC);
+
 -- Defense in depth: enable Row-Level Security so an exposed Supabase anon key
 -- cannot read or write any user rows. FastAPI connects via server-only DATABASE_URL.
 ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
@@ -139,3 +192,7 @@ ALTER TABLE cellar_bottles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE journal_entries ENABLE ROW LEVEL SECURITY;
 ALTER TABLE usage ENABLE ROW LEVEL SECURITY;
 ALTER TABLE scan_events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE entitlements ENABLE ROW LEVEL SECURITY;
+ALTER TABLE billing_events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE usage_counters ENABLE ROW LEVEL SECURITY;
+ALTER TABLE idempotency_keys ENABLE ROW LEVEL SECURITY;

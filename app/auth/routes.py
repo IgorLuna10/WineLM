@@ -25,6 +25,8 @@ from app.auth.apple import (
     revoke_apple_refresh_token,
 )
 from app.auth.deps import Principal, get_principal, require_user
+from app.billing.plans import get_feature_flags, get_plan_config
+from app.billing.usage import get_usage_snapshot
 from app.core.errors import AppError
 from app.core.rate_limit import limiter
 from app.data.db import SqliteWineDatabase
@@ -87,14 +89,8 @@ class AppleLinkResponse(BaseModel):
     linked: bool
 
 
-@auth_router.get("/api/v1/me", response_model=MeResponse, tags=["account"])
-@limiter.limit("60/minute")
-def get_me(
-    request: Request,
-    principal: Principal = Depends(get_principal),
-    db: SqliteWineDatabase = Depends(_get_db),
-):
-    """Returns current principal profile, plan summary, usage, limits, and client flags."""
+def build_me_response(principal: Principal, db: SqliteWineDatabase) -> MeResponse:
+    """Builds the unified GET /api/v1/me & POST /api/v1/billing/sync contract (§5.5)."""
     user_payload: Optional[MeUserPayload] = None
     if principal.is_user and principal.user_id:
         profile = db.get_profile(principal.user_id) or db.ensure_profile(principal.user_id, email=principal.email)
@@ -107,14 +103,30 @@ def get_me(
             units=units_val,
         )
 
+    plan_cfg = get_plan_config(principal.plan)
+    usage_snap = get_usage_snapshot(db, principal.principal_key, principal.plan)
     return MeResponse(
         user=user_payload,
         plan=principal.plan,
-        entitlement=None,
-        usage={},
-        limits={},
-        flags={"paywall_enabled": False, "scans_enabled": True},
+        entitlement=principal.entitlement,
+        usage=usage_snap,
+        limits={
+            "caps": plan_cfg.get("caps") or {},
+            "features": plan_cfg.get("features") or {},
+        },
+        flags=get_feature_flags(),
     )
+
+
+@auth_router.get("/api/v1/me", response_model=MeResponse, tags=["account"])
+@limiter.limit("60/minute")
+def get_me(
+    request: Request,
+    principal: Principal = Depends(get_principal),
+    db: SqliteWineDatabase = Depends(_get_db),
+):
+    """Returns current principal profile, plan summary, usage, limits, and client flags."""
+    return build_me_response(principal, db)
 
 
 @auth_router.patch("/api/v1/me", response_model=MeUserPayload, tags=["account"])

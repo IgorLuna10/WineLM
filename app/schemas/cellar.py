@@ -101,3 +101,4 @@ class ScanHistoryItem(BaseModel):
     vintage: Optional[int] = None
     tier: Optional[str] = None
     headline: Optional[str] = None
+    locked: bool = False

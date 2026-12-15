@@ -158,8 +158,22 @@ class CaptureAdvice(BaseModel):
     )
 
 
+class QuotaMeta(BaseModel):
+    plan: str
+    used: int
+    limit: int
+    remaining: int
+    resets_at: Optional[str] = None
+    soft_fallback: bool = False
+
+
+class ResponseMeta(BaseModel):
+    scan_id: Optional[str] = None
+    quota: Optional[QuotaMeta] = None
+
+
 class FinalResponse(BaseModel):
-    """Complete user-facing response payload for Phase 1 backend."""
+    """Complete user-facing response payload for Phase 1/2 backend."""
     summary: WineSummary
     capture_advice: CaptureAdvice = Field(default_factory=CaptureAdvice)
     drinking_guide: Optional[DrinkingGuide] = None
@@ -175,3 +189,4 @@ class FinalResponse(BaseModel):
         default=None,
         description="Raw structured extraction facts from Stage 1."
     )
+    meta: Optional[ResponseMeta] = None

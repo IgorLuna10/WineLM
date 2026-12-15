@@ -16,6 +16,7 @@ from typing import Literal, Optional
 from fastapi import Depends, Header, HTTPException
 
 from app.auth.jwt import TokenVerificationError, verify_supabase_jwt
+from app.billing.entitlements import resolve_user_entitlement
 from app.core.errors import AppError
 
 
@@ -27,6 +28,7 @@ class Principal:
     user_id: Optional[str] = None
     email: Optional[str] = None
     plan: Literal["guest", "free", "plus"] = "guest"
+    entitlement: Optional[dict] = None
 
     @property
     def principal_key(self) -> str:
@@ -74,13 +76,15 @@ def get_principal(
         if dev_uuid:
             db.touch_device(dev_uuid, user_id=claims.user_id, app_version=x_app_version)
 
+        eff_plan, ent_summary = resolve_user_entitlement(db, claims.user_id)
         return Principal(
             kind="user",
             id=claims.user_id,
             device_id=dev_uuid,
             user_id=claims.user_id,
             email=claims.email,
-            plan="free",
+            plan=eff_plan,
+            entitlement=ent_summary,
         )
 
     if x_device_id is not None:

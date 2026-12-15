@@ -299,6 +299,7 @@ class PostgresUserStore:
                 cur.execute("DELETE FROM scan_history WHERE user_id = %s", (user_id,))
                 cur.execute("DELETE FROM cellar_bottles WHERE user_id = %s", (user_id,))
                 cur.execute("DELETE FROM journal_entries WHERE user_id = %s", (user_id,))
+                cur.execute("DELETE FROM entitlements WHERE user_id = %s", (user_id,))
                 cur.execute(
                     "UPDATE devices SET user_id = NULL, claimed_by_user_id = NULL WHERE user_id = %s OR claimed_by_user_id = %s",
                     (user_id, user_id),
@@ -820,3 +821,278 @@ class PostgresUserStore:
                     (int(days),),
                 )
                 return [dict(r) for r in cur.fetchall()]
+
+    # -------------------------------------------------------------
+    # Phase 2: Entitlements, Billing Events, Atomic Quotas & Idempotency
+    # -------------------------------------------------------------
+    def _hydrate_entitlement(self, row: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+        if not row:
+            return None
+        d = dict(row)
+        for col in ("purchased_at", "expires_at", "grace_until", "last_event_at", "updated_at"):
+            d[col] = self._iso(d.get(col))
+        return d
+
+    def get_entitlement(self, user_id: str) -> Optional[Dict[str, Any]]:
+        with self._connect() as con:
+            with con.cursor() as cur:
+                cur.execute("SELECT * FROM entitlements WHERE user_id = %s", (user_id,))
+                row = cur.fetchone()
+        return self._hydrate_entitlement(row)
+
+    def upsert_entitlement(self, user_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
+        with self._connect() as con:
+            with con.cursor() as cur:
+                cur.execute(
+                    """
+                    INSERT INTO entitlements (
+                        user_id, plan, status, product_id, period_type, store, environment,
+                        original_txn_id, purchased_at, expires_at, grace_until, will_renew,
+                        last_event_id, last_event_at, updated_at
+                    ) VALUES (
+                        %s, %s, %s, %s, %s, %s, %s,
+                        %s, %s, %s, %s, %s,
+                        %s, %s, NOW()
+                    )
+                    ON CONFLICT (user_id) DO UPDATE SET
+                        plan = EXCLUDED.plan,
+                        status = EXCLUDED.status,
+                        product_id = COALESCE(EXCLUDED.product_id, entitlements.product_id),
+                        period_type = COALESCE(EXCLUDED.period_type, entitlements.period_type),
+                        store = COALESCE(EXCLUDED.store, entitlements.store),
+                        environment = COALESCE(EXCLUDED.environment, entitlements.environment),
+                        original_txn_id = COALESCE(EXCLUDED.original_txn_id, entitlements.original_txn_id),
+                        purchased_at = COALESCE(EXCLUDED.purchased_at, entitlements.purchased_at),
+                        expires_at = EXCLUDED.expires_at,
+                        grace_until = EXCLUDED.grace_until,
+                        will_renew = EXCLUDED.will_renew,
+                        last_event_id = COALESCE(EXCLUDED.last_event_id, entitlements.last_event_id),
+                        last_event_at = COALESCE(EXCLUDED.last_event_at, entitlements.last_event_at),
+                        updated_at = NOW()
+                    RETURNING *
+                    """,
+                    (
+                        user_id,
+                        data.get("plan", "free"),
+                        data.get("status", "expired"),
+                        data.get("product_id"),
+                        data.get("period_type"),
+                        data.get("store"),
+                        data.get("environment"),
+                        data.get("original_txn_id"),
+                        data.get("purchased_at"),
+                        data.get("expires_at"),
+                        data.get("grace_until"),
+                        bool(data.get("will_renew", False)),
+                        data.get("last_event_id"),
+                        data.get("last_event_at"),
+                    ),
+                )
+                row = cur.fetchone()
+            con.commit()
+        return self._hydrate_entitlement(row) or {}
+
+    def record_billing_event(
+        self,
+        event_id: str,
+        user_id: Optional[str],
+        event_type: str,
+        environment: Optional[str],
+        payload: Dict[str, Any],
+    ) -> bool:
+        with self._connect() as con:
+            with con.cursor() as cur:
+                cur.execute(
+                    """
+                    INSERT INTO billing_events (event_id, user_id, type, environment, payload)
+                    VALUES (%s, %s, %s, %s, %s::jsonb)
+                    ON CONFLICT (event_id) DO NOTHING
+                    """,
+                    (event_id, user_id, event_type, environment, json.dumps(payload)),
+                )
+                inserted = cur.rowcount == 1
+            con.commit()
+        return inserted
+
+    def mark_billing_event_processed(self, event_id: str, error: Optional[str] = None) -> None:
+        with self._connect() as con:
+            with con.cursor() as cur:
+                cur.execute(
+                    "UPDATE billing_events SET processed_at = NOW(), error = %s WHERE event_id = %s",
+                    (error, event_id),
+                )
+            con.commit()
+
+    def atomic_increment_usage(
+        self,
+        principal_key: str,
+        kind: str,
+        period_key: str,
+        limit: int,
+    ) -> Optional[int]:
+        if limit <= 0:
+            return None
+        with self._connect() as con:
+            with con.cursor() as cur:
+                cur.execute(
+                    """
+                    INSERT INTO usage_counters (principal_key, kind, period_key, used, updated_at)
+                    VALUES (%s, %s, %s, 1, NOW())
+                    ON CONFLICT (principal_key, kind, period_key) DO UPDATE
+                        SET used = usage_counters.used + 1, updated_at = NOW()
+                    WHERE usage_counters.used < %s
+                    RETURNING used
+                    """,
+                    (principal_key, kind, period_key, int(limit)),
+                )
+                row = cur.fetchone()
+            con.commit()
+        return int(row["used"]) if row else None
+
+    def decrement_usage(self, principal_key: str, kind: str, period_key: str) -> int:
+        with self._connect() as con:
+            with con.cursor() as cur:
+                cur.execute(
+                    """
+                    UPDATE usage_counters
+                    SET used = GREATEST(0, used - 1), updated_at = NOW()
+                    WHERE principal_key = %s AND kind = %s AND period_key = %s
+                    RETURNING used
+                    """,
+                    (principal_key, kind, period_key),
+                )
+                row = cur.fetchone()
+            con.commit()
+        return int(row["used"]) if row else 0
+
+    def get_usage_count(self, principal_key: str, kind: str, period_key: str) -> int:
+        with self._connect() as con:
+            with con.cursor() as cur:
+                cur.execute(
+                    "SELECT used FROM usage_counters WHERE principal_key = %s AND kind = %s AND period_key = %s",
+                    (principal_key, kind, period_key),
+                )
+                row = cur.fetchone()
+        return int(row["used"]) if row else 0
+
+    def reset_usage_counter(
+        self,
+        principal_key: str,
+        kind: str,
+        period_key: Optional[str] = None,
+    ) -> int:
+        with self._connect() as con:
+            with con.cursor() as cur:
+                if period_key:
+                    cur.execute(
+                        "DELETE FROM usage_counters WHERE principal_key = %s AND kind = %s AND period_key = %s",
+                        (principal_key, kind, period_key),
+                    )
+                else:
+                    cur.execute(
+                        "DELETE FROM usage_counters WHERE principal_key = %s AND kind = %s",
+                        (principal_key, kind),
+                    )
+                removed = cur.rowcount
+            con.commit()
+        return removed
+
+    def count_unidentified_refunds_today(self, principal_key: str, day_str: str) -> int:
+        with self._connect() as con:
+            with con.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT COUNT(*) AS cnt FROM scan_events
+                    WHERE principal_key = %s
+                      AND refunded = TRUE
+                      AND tier = 'unidentified'
+                      AND TO_CHAR(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD') = %s
+                    """,
+                    (principal_key, day_str),
+                )
+                return int(cur.fetchone()["cnt"])
+
+    def get_today_spend_usd(self, day_str: str) -> float:
+        with self._connect() as con:
+            with con.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT COALESCE(SUM(cost_usd), 0) AS total
+                    FROM scan_events
+                    WHERE TO_CHAR(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD') = %s
+                    """,
+                    (day_str,),
+                )
+                return float(cur.fetchone()["total"] or 0.0)
+
+    def get_idempotent_response(
+        self,
+        principal_key: str,
+        idem_key: str,
+        ttl_minutes: int = 10,
+    ) -> Optional[Dict[str, Any]]:
+        with self._connect() as con:
+            with con.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT response_json FROM idempotency_keys
+                    WHERE principal_key = %s
+                      AND idem_key = %s
+                      AND created_at >= NOW() - (%s || ' minutes')::interval
+                    """,
+                    (principal_key, idem_key, int(ttl_minutes)),
+                )
+                row = cur.fetchone()
+        if not row:
+            return None
+        val = row["response_json"]
+        return val if isinstance(val, dict) else json.loads(val)
+
+    def save_idempotent_response(
+        self,
+        principal_key: str,
+        idem_key: str,
+        scan_id: Optional[str],
+        response_dict: Dict[str, Any],
+    ) -> None:
+        with self._connect() as con:
+            with con.cursor() as cur:
+                cur.execute(
+                    """
+                    INSERT INTO idempotency_keys (principal_key, idem_key, scan_id, response_json, created_at)
+                    VALUES (%s, %s, %s, %s::jsonb, NOW())
+                    ON CONFLICT (principal_key, idem_key) DO UPDATE SET
+                        scan_id = EXCLUDED.scan_id,
+                        response_json = EXCLUDED.response_json,
+                        created_at = NOW()
+                    """,
+                    (principal_key, idem_key, scan_id, json.dumps(response_dict)),
+                )
+            con.commit()
+
+    def is_scan_refinable(
+        self,
+        scan_id: str,
+        principal_key: str,
+        device_id: Optional[str],
+        user_id: Optional[str],
+        max_age_minutes: int = 15,
+    ) -> bool:
+        where_owner, owner_params = _pg_owner_clause(device_id, user_id)
+        with self._connect() as con:
+            with con.cursor() as cur:
+                cur.execute(
+                    f"""
+                    SELECT id FROM scan_history
+                    WHERE id = %s AND {where_owner}
+                      AND created_at >= NOW() - (%s || ' minutes')::interval
+                    """,
+                    (scan_id, *owner_params, int(max_age_minutes)),
+                )
+                if not cur.fetchone():
+                    return False
+                cur.execute(
+                    "SELECT 1 FROM scan_events WHERE principal_key = %s AND refine_of = %s LIMIT 1",
+                    (principal_key, scan_id),
+                )
+                return cur.fetchone() is None

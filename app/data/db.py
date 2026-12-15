@@ -267,6 +267,61 @@ class SqliteWineDatabase:
             """)
             cur.execute("CREATE INDEX IF NOT EXISTS idx_scan_events_created ON scan_events(created_at DESC)")
             cur.execute("CREATE INDEX IF NOT EXISTS idx_scan_events_principal ON scan_events(principal_key, created_at DESC)")
+
+            # Phase 2: Entitlements, Billing Events, Atomic Usage Counters & Idempotency
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS entitlements (
+                    user_id TEXT PRIMARY KEY,
+                    plan TEXT NOT NULL DEFAULT 'free',
+                    status TEXT NOT NULL DEFAULT 'expired',
+                    product_id TEXT,
+                    period_type TEXT,
+                    store TEXT,
+                    environment TEXT,
+                    original_txn_id TEXT,
+                    purchased_at TIMESTAMP,
+                    expires_at TIMESTAMP,
+                    grace_until TIMESTAMP,
+                    will_renew INTEGER NOT NULL DEFAULT 0,
+                    last_event_id TEXT,
+                    last_event_at TIMESTAMP,
+                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                )
+            """)
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS billing_events (
+                    event_id TEXT PRIMARY KEY,
+                    user_id TEXT,
+                    type TEXT NOT NULL,
+                    environment TEXT,
+                    payload TEXT NOT NULL,
+                    received_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    processed_at TIMESTAMP,
+                    error TEXT
+                )
+            """)
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_billing_events_user ON billing_events(user_id, received_at DESC)")
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS usage_counters (
+                    principal_key TEXT NOT NULL,
+                    kind TEXT NOT NULL,
+                    period_key TEXT NOT NULL,
+                    used INTEGER NOT NULL DEFAULT 0,
+                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    PRIMARY KEY (principal_key, kind, period_key)
+                )
+            """)
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS idempotency_keys (
+                    principal_key TEXT NOT NULL,
+                    idem_key TEXT NOT NULL,
+                    scan_id TEXT,
+                    response_json TEXT NOT NULL,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    PRIMARY KEY (principal_key, idem_key)
+                )
+            """)
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_idempotency_created ON idempotency_keys(created_at DESC)")
             con.commit()
 
         self._migrate_user_db()
@@ -651,6 +706,7 @@ class SqliteWineDatabase:
             cur.execute("DELETE FROM scan_history WHERE user_id = ?", (user_id,))
             cur.execute("DELETE FROM cellar_bottles WHERE user_id = ?", (user_id,))
             cur.execute("DELETE FROM journal_entries WHERE user_id = ?", (user_id,))
+            cur.execute("DELETE FROM entitlements WHERE user_id = ?", (user_id,))
             cur.execute(
                 "UPDATE devices SET user_id = NULL, claimed_by_user_id = NULL WHERE user_id = ? OR claimed_by_user_id = ?",
                 (user_id, user_id),
@@ -1220,6 +1276,317 @@ class SqliteWineDatabase:
                 (f"-{int(days)} days",),
             )
             return [dict(r) for r in cur.fetchall()]
+
+    # -------------------------------------------------------------
+    # Phase 2: Entitlements, Billing Events, Atomic Quotas & Idempotency
+    # -------------------------------------------------------------
+    def get_entitlement(self, user_id: str) -> Optional[Dict[str, Any]]:
+        if self._pg_store is not None:
+            return self._pg_store.get_entitlement(user_id)
+        with self.get_user_connection() as con:
+            cur = con.cursor()
+            cur.execute("SELECT * FROM entitlements WHERE user_id = ?", (user_id,))
+            row = cur.fetchone()
+            if not row:
+                return None
+            d = dict(row)
+            d["will_renew"] = bool(d.get("will_renew"))
+            return d
+
+    def upsert_entitlement(self, user_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
+        if self._pg_store is not None:
+            return self._pg_store.upsert_entitlement(user_id, data)
+        now_iso = datetime.now(timezone.utc).isoformat()
+        with self.get_user_connection() as con:
+            cur = con.cursor()
+            cur.execute(
+                """
+                INSERT INTO entitlements (
+                    user_id, plan, status, product_id, period_type, store, environment,
+                    original_txn_id, purchased_at, expires_at, grace_until, will_renew,
+                    last_event_id, last_event_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(user_id) DO UPDATE SET
+                    plan = excluded.plan,
+                    status = excluded.status,
+                    product_id = COALESCE(excluded.product_id, entitlements.product_id),
+                    period_type = COALESCE(excluded.period_type, entitlements.period_type),
+                    store = COALESCE(excluded.store, entitlements.store),
+                    environment = COALESCE(excluded.environment, entitlements.environment),
+                    original_txn_id = COALESCE(excluded.original_txn_id, entitlements.original_txn_id),
+                    purchased_at = COALESCE(excluded.purchased_at, entitlements.purchased_at),
+                    expires_at = excluded.expires_at,
+                    grace_until = excluded.grace_until,
+                    will_renew = excluded.will_renew,
+                    last_event_id = COALESCE(excluded.last_event_id, entitlements.last_event_id),
+                    last_event_at = COALESCE(excluded.last_event_at, entitlements.last_event_at),
+                    updated_at = excluded.updated_at
+                """,
+                (
+                    user_id,
+                    data.get("plan", "free"),
+                    data.get("status", "expired"),
+                    data.get("product_id"),
+                    data.get("period_type"),
+                    data.get("store"),
+                    data.get("environment"),
+                    data.get("original_txn_id"),
+                    data.get("purchased_at"),
+                    data.get("expires_at"),
+                    data.get("grace_until"),
+                    1 if data.get("will_renew") else 0,
+                    data.get("last_event_id"),
+                    data.get("last_event_at"),
+                    now_iso,
+                ),
+            )
+            con.commit()
+            cur.execute("SELECT * FROM entitlements WHERE user_id = ?", (user_id,))
+            d = dict(cur.fetchone())
+            d["will_renew"] = bool(d.get("will_renew"))
+            return d
+
+    def record_billing_event(
+        self,
+        event_id: str,
+        user_id: Optional[str],
+        event_type: str,
+        environment: Optional[str],
+        payload: Dict[str, Any],
+    ) -> bool:
+        if self._pg_store is not None:
+            return self._pg_store.record_billing_event(event_id, user_id, event_type, environment, payload)
+        now_iso = datetime.now(timezone.utc).isoformat()
+        with self.get_user_connection() as con:
+            cur = con.cursor()
+            cur.execute(
+                """
+                INSERT OR IGNORE INTO billing_events (event_id, user_id, type, environment, payload, received_at)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (event_id, user_id, event_type, environment, json.dumps(payload), now_iso),
+            )
+            con.commit()
+            return cur.rowcount == 1
+
+    def mark_billing_event_processed(self, event_id: str, error: Optional[str] = None) -> None:
+        if self._pg_store is not None:
+            return self._pg_store.mark_billing_event_processed(event_id, error=error)
+        now_iso = datetime.now(timezone.utc).isoformat()
+        with self.get_user_connection() as con:
+            cur = con.cursor()
+            cur.execute(
+                "UPDATE billing_events SET processed_at = ?, error = ? WHERE event_id = ?",
+                (now_iso, error, event_id),
+            )
+            con.commit()
+
+    def atomic_increment_usage(
+        self,
+        principal_key: str,
+        kind: str,
+        period_key: str,
+        limit: int,
+    ) -> Optional[int]:
+        if self._pg_store is not None:
+            return self._pg_store.atomic_increment_usage(principal_key, kind, period_key, limit)
+        if limit <= 0:
+            return None
+        now_iso = datetime.now(timezone.utc).isoformat()
+        with self.get_user_connection() as con:
+            cur = con.cursor()
+            cur.execute(
+                """
+                INSERT INTO usage_counters (principal_key, kind, period_key, used, updated_at)
+                VALUES (?, ?, ?, 1, ?)
+                ON CONFLICT(principal_key, kind, period_key) DO UPDATE
+                    SET used = usage_counters.used + 1, updated_at = excluded.updated_at
+                WHERE usage_counters.used < ?
+                """,
+                (principal_key, kind, period_key, now_iso, int(limit)),
+            )
+            changed = cur.rowcount
+            con.commit()
+            if changed != 1:
+                return None
+            cur.execute(
+                "SELECT used FROM usage_counters WHERE principal_key = ? AND kind = ? AND period_key = ?",
+                (principal_key, kind, period_key),
+            )
+            row = cur.fetchone()
+            return int(row["used"]) if row else None
+
+    def decrement_usage(self, principal_key: str, kind: str, period_key: str) -> int:
+        if self._pg_store is not None:
+            return self._pg_store.decrement_usage(principal_key, kind, period_key)
+        now_iso = datetime.now(timezone.utc).isoformat()
+        with self.get_user_connection() as con:
+            cur = con.cursor()
+            cur.execute(
+                """
+                UPDATE usage_counters
+                SET used = MAX(0, used - 1), updated_at = ?
+                WHERE principal_key = ? AND kind = ? AND period_key = ?
+                """,
+                (now_iso, principal_key, kind, period_key),
+            )
+            con.commit()
+            cur.execute(
+                "SELECT used FROM usage_counters WHERE principal_key = ? AND kind = ? AND period_key = ?",
+                (principal_key, kind, period_key),
+            )
+            row = cur.fetchone()
+            return int(row["used"]) if row else 0
+
+    def get_usage_count(self, principal_key: str, kind: str, period_key: str) -> int:
+        if self._pg_store is not None:
+            return self._pg_store.get_usage_count(principal_key, kind, period_key)
+        with self.get_user_connection() as con:
+            cur = con.cursor()
+            cur.execute(
+                "SELECT used FROM usage_counters WHERE principal_key = ? AND kind = ? AND period_key = ?",
+                (principal_key, kind, period_key),
+            )
+            row = cur.fetchone()
+            return int(row["used"]) if row else 0
+
+    def reset_usage_counter(
+        self,
+        principal_key: str,
+        kind: str,
+        period_key: Optional[str] = None,
+    ) -> int:
+        if self._pg_store is not None:
+            return self._pg_store.reset_usage_counter(principal_key, kind, period_key)
+        with self.get_user_connection() as con:
+            cur = con.cursor()
+            if period_key:
+                cur.execute(
+                    "DELETE FROM usage_counters WHERE principal_key = ? AND kind = ? AND period_key = ?",
+                    (principal_key, kind, period_key),
+                )
+            else:
+                cur.execute(
+                    "DELETE FROM usage_counters WHERE principal_key = ? AND kind = ?",
+                    (principal_key, kind),
+                )
+            removed = cur.rowcount
+            con.commit()
+            return removed
+
+    def count_unidentified_refunds_today(self, principal_key: str, day_str: str) -> int:
+        if self._pg_store is not None:
+            return self._pg_store.count_unidentified_refunds_today(principal_key, day_str)
+        with self.get_user_connection() as con:
+            cur = con.cursor()
+            cur.execute(
+                """
+                SELECT COUNT(*) FROM scan_events
+                WHERE principal_key = ?
+                  AND refunded = 1
+                  AND tier = 'unidentified'
+                  AND SUBSTR(created_at, 1, 10) = ?
+                """,
+                (principal_key, day_str),
+            )
+            return int(cur.fetchone()[0])
+
+    def get_today_spend_usd(self, day_str: str) -> float:
+        if self._pg_store is not None:
+            return self._pg_store.get_today_spend_usd(day_str)
+        with self.get_user_connection() as con:
+            cur = con.cursor()
+            cur.execute(
+                "SELECT COALESCE(SUM(cost_usd), 0) FROM scan_events WHERE SUBSTR(created_at, 1, 10) = ?",
+                (day_str,),
+            )
+            return float(cur.fetchone()[0] or 0.0)
+
+    def get_idempotent_response(
+        self,
+        principal_key: str,
+        idem_key: str,
+        ttl_minutes: int = 10,
+    ) -> Optional[Dict[str, Any]]:
+        if self._pg_store is not None:
+            return self._pg_store.get_idempotent_response(principal_key, idem_key, ttl_minutes=ttl_minutes)
+        from datetime import timedelta
+        cutoff = (datetime.now(timezone.utc) - timedelta(minutes=int(ttl_minutes))).isoformat()
+        with self.get_user_connection() as con:
+            cur = con.cursor()
+            cur.execute(
+                """
+                SELECT response_json FROM idempotency_keys
+                WHERE principal_key = ? AND idem_key = ? AND created_at >= ?
+                """,
+                (principal_key, idem_key, cutoff),
+            )
+            row = cur.fetchone()
+            return json.loads(row["response_json"]) if row else None
+
+    def save_idempotent_response(
+        self,
+        principal_key: str,
+        idem_key: str,
+        scan_id: Optional[str],
+        response_dict: Dict[str, Any],
+    ) -> None:
+        if self._pg_store is not None:
+            return self._pg_store.save_idempotent_response(principal_key, idem_key, scan_id, response_dict)
+        now_iso = datetime.now(timezone.utc).isoformat()
+        with self.get_user_connection() as con:
+            cur = con.cursor()
+            cur.execute(
+                """
+                INSERT INTO idempotency_keys (principal_key, idem_key, scan_id, response_json, created_at)
+                VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT(principal_key, idem_key) DO UPDATE SET
+                    scan_id = excluded.scan_id,
+                    response_json = excluded.response_json,
+                    created_at = excluded.created_at
+                """,
+                (principal_key, idem_key, scan_id, json.dumps(response_dict), now_iso),
+            )
+            con.commit()
+
+    def is_scan_refinable(
+        self,
+        scan_id: str,
+        principal_key: str,
+        device_id: Optional[str],
+        user_id: Optional[str],
+        max_age_minutes: int = 15,
+    ) -> bool:
+        if self._pg_store is not None:
+            return self._pg_store.is_scan_refinable(
+                scan_id, principal_key, device_id, user_id, max_age_minutes=max_age_minutes
+            )
+        from datetime import timedelta
+        where_owner, owner_params = _sqlite_owner_clause(device_id, user_id)
+        with self.get_user_connection() as con:
+            cur = con.cursor()
+            cur.execute(
+                f"SELECT created_at FROM scan_history WHERE id = ? AND {where_owner}",
+                (scan_id, *owner_params),
+            )
+            row = cur.fetchone()
+            if not row:
+                return False
+            raw_created = str(row["created_at"] or "")
+            try:
+                created_dt = datetime.fromisoformat(raw_created.replace("Z", "+00:00"))
+                if created_dt.tzinfo is None:
+                    created_dt = created_dt.replace(tzinfo=timezone.utc)
+                if datetime.now(timezone.utc) - created_dt > timedelta(minutes=int(max_age_minutes)):
+                    return False
+            except Exception:
+                return False
+
+            cur.execute(
+                "SELECT 1 FROM scan_events WHERE principal_key = ? AND refine_of = ? LIMIT 1",
+                (principal_key, scan_id),
+            )
+            return cur.fetchone() is None
 
 
 if __name__ == "__main__":
