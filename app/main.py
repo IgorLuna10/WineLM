@@ -199,6 +199,11 @@ def samples():
     return FileResponse(WEB / "samples.html")
 
 
+@app.get("/favicon.svg", include_in_schema=False)
+def favicon():
+    return FileResponse(WEB / "favicon.svg", media_type="image/svg+xml")
+
+
 if (WEB / "assets").exists():
     app.mount("/assets", StaticFiles(directory=WEB / "assets"), name="assets")
 
