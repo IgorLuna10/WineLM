@@ -26,13 +26,13 @@ const FILTER_TABS: { key: FilterKey; label: string }[] = [
 function drinkStatusBadge(status?: DrinkStatus) {
   switch (status) {
     case 'peak':
-      return { label: 'At Peak', cls: 'bg-emerald-100 text-emerald-900 border-emerald-200' };
+      return { label: 'At Peak', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' };
     case 'ready':
-      return { label: 'Ready', cls: 'bg-emerald-50 text-emerald-800 border-emerald-200' };
+      return { label: 'Ready', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/25' };
     case 'young':
-      return { label: 'Young', cls: 'bg-sky-50 text-sky-800 border-sky-200' };
+      return { label: 'Young', cls: 'bg-sky-500/15 text-sky-300 border-sky-500/25' };
     case 'past':
-      return { label: 'Past Peak', cls: 'bg-amber-50 text-amber-800 border-amber-200' };
+      return { label: 'Past Peak', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/25' };
     default:
       return null;
   }
@@ -235,8 +235,8 @@ export default function Cellar() {
     <div className="space-y-4 py-4 max-w-lg mx-auto">
       <header className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-serif font-semibold tracking-tight text-stone-900">My Cellar</h1>
-          <p className="text-xs text-stone-500 font-medium">
+          <h1 className="text-2xl font-serif font-semibold tracking-tight text-white">My Cellar</h1>
+          <p className="text-xs text-zinc-400 font-medium">
             {totalInCellar > 0
               ? `${totalInCellar} bottle${totalInCellar === 1 ? '' : 's'} in cellar${readyCount > 0 ? ` · ${readyCount} ready` : ''}`
               : 'Inventory tracker'}
@@ -246,7 +246,7 @@ export default function Cellar() {
           type="button"
           onClick={load}
           aria-label="Refresh cellar"
-          className="flex min-h-10 items-center gap-1.5 rounded-full bg-stone-100 hover:bg-stone-200 px-3.5 py-1.5 text-xs font-semibold text-stone-700 transition-colors focus-visible:ring-2 focus-visible:ring-wine focus-visible:ring-offset-2"
+          className="flex min-h-10 items-center gap-1.5 rounded-full bg-surface border border-white/10 hover:bg-surface-2 px-3.5 py-1.5 text-xs font-semibold text-zinc-200 transition-colors focus-visible:ring-2 focus-visible:ring-wine focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
         >
           <RefreshCwIcon className="h-3.5 w-3.5" />
           <span>Refresh</span>
@@ -254,6 +254,32 @@ export default function Cellar() {
       </header>
 
       {error && <ErrorBanner message={error} onRetry={load} />}
+
+      {/* Glanceable Cellar KPI Tiles */}
+      {!loading && bottles.length > 0 && (
+        <div className="grid grid-cols-2 gap-3">
+          <div className="rounded-[24px] border border-white/10 bg-surface p-4 shadow-lg">
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-500">
+              In Cellar
+            </span>
+            <p className="mt-1.5 text-3xl font-bold tabular-nums tracking-tight text-white leading-none">
+              {totalInCellar}
+            </p>
+            <p className="mt-1 text-xs text-zinc-400">
+              {totalInCellar === 1 ? 'bottle tracked' : 'bottles tracked'}
+            </p>
+          </div>
+          <div className="rounded-[24px] border border-emerald-500/20 bg-surface p-4 shadow-lg">
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-400/80">
+              Ready / Peak
+            </span>
+            <p className="mt-1.5 text-3xl font-bold tabular-nums tracking-tight text-emerald-300 leading-none">
+              {readyCount}
+            </p>
+            <p className="mt-1 text-xs text-zinc-400">in drink window</p>
+          </div>
+        </div>
+      )}
 
       {/* Search & Drink-Window Filter Bar */}
       {!loading && bottles.length > 0 && (
@@ -264,7 +290,7 @@ export default function Cellar() {
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search producer, appellation, rack, or tag…"
             aria-label="Search cellar bottles"
-            className="w-full rounded-2xl border border-stone-200 bg-white px-4 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-wine focus:outline-none focus:ring-2 focus:ring-wine/20"
+            className="w-full rounded-2xl border border-white/10 bg-surface px-4 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-wine focus:outline-none focus:ring-2 focus:ring-wine/30"
           />
           <div className="flex gap-1.5 overflow-x-auto pb-0.5" role="tablist" aria-label="Filter cellar bottles">
             {FILTER_TABS.map((t) => (
@@ -274,10 +300,10 @@ export default function Cellar() {
                 role="tab"
                 aria-selected={filter === t.key}
                 onClick={() => setFilter(t.key)}
-                className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+                className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
                   filter === t.key
-                    ? 'bg-wine text-white shadow-xs'
-                    : 'bg-white border border-stone-200 text-stone-600 hover:bg-stone-50'
+                    ? 'bg-wine text-white shadow-[0_4px_14px_rgba(225,29,72,0.35)]'
+                    : 'bg-surface border border-white/10 text-zinc-300 hover:bg-surface-2'
                 }`}
               >
                 {t.label}
@@ -288,13 +314,13 @@ export default function Cellar() {
       )}
 
       {loading ? (
-        <div className="flex min-h-48 flex-col items-center justify-center gap-2 rounded-3xl bg-white border border-stone-200/80 p-6 text-sm text-stone-500 shadow-xs" role="status" aria-live="polite">
-          <div className="h-6 w-6 animate-spin rounded-full border-2 border-stone-300 border-t-wine" aria-hidden="true" />
+        <div className="flex min-h-48 flex-col items-center justify-center gap-2 rounded-[28px] bg-surface border border-white/10 p-6 text-sm text-zinc-400 shadow-lg" role="status" aria-live="polite">
+          <div className="h-6 w-6 animate-spin rounded-full border-2 border-white/15 border-t-wine" aria-hidden="true" />
           <p className="font-medium">Loading cellar…</p>
         </div>
       ) : bottles.length === 0 ? (
-        <div className="flex min-h-64 flex-col items-center justify-center rounded-3xl border border-dashed border-stone-200 bg-white p-8 text-center shadow-xs">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-50 text-wine mb-2 border border-rose-100/70" aria-hidden="true">
+        <div className="flex min-h-64 flex-col items-center justify-center rounded-[28px] border border-dashed border-white/15 bg-surface p-8 text-center shadow-lg">
+          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-wine-soft text-wine-light mb-2 border border-wine/25" aria-hidden="true">
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
               <path d="M3 21h18"/>
               <path d="M4 18h16"/>
@@ -308,21 +334,21 @@ export default function Cellar() {
               <circle cx="17" cy="16" r="1.5"/>
             </svg>
           </div>
-          <p className="mt-2 text-base font-bold text-stone-900">Your cellar is empty</p>
-          <p className="mt-1 max-w-xs text-xs text-stone-500 leading-relaxed">
+          <p className="mt-2 text-base font-bold text-white">Your cellar is empty</p>
+          <p className="mt-1 max-w-xs text-xs text-zinc-400 leading-relaxed">
             Scan a wine bottle and tap "+ Add to Cellar" on the fact sheet to track it here.
           </p>
           <button
             type="button"
             onClick={() => nav('/')}
-            className="mt-5 flex min-h-12 items-center gap-2 rounded-2xl bg-wine px-5 py-2.5 text-xs font-semibold text-white shadow-xs transition-transform active:scale-95 hover:bg-wine-dark focus-visible:ring-2 focus-visible:ring-wine focus-visible:ring-offset-2"
+            className="mt-5 flex min-h-12 items-center gap-2 rounded-2xl bg-wine px-5 py-2.5 text-xs font-semibold text-white shadow-[0_8px_24px_rgba(225,29,72,0.35)] transition-transform active:scale-95 hover:bg-wine-dark focus-visible:ring-2 focus-visible:ring-wine focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
           >
             <ScanIcon className="h-4 w-4" />
             <span>Scan a bottle</span>
           </button>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-stone-200 bg-white p-8 text-center text-xs text-stone-500">
+        <div className="rounded-[28px] border border-dashed border-white/15 bg-surface p-8 text-center text-xs text-zinc-400">
           No bottles match this filter.
         </div>
       ) : (
@@ -334,16 +360,16 @@ export default function Cellar() {
               <div
                 key={b.id}
                 role="listitem"
-                className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-xs space-y-3"
+                className="rounded-[24px] border border-white/10 bg-surface p-4 shadow-lg space-y-3"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
-                    <p className="font-serif font-semibold tracking-tight text-stone-900 truncate">
+                    <p className="font-serif font-semibold tracking-tight text-white truncate">
                       {b.canonical_producer && b.canonical_producer !== b.canonical_wine_name
                         ? `${b.canonical_producer} ${b.canonical_wine_name}`
                         : b.canonical_wine_name}
                     </p>
-                    <p className="text-xs text-stone-500 truncate mt-0.5">
+                    <p className="text-xs text-zinc-400 truncate mt-0.5">
                       {[
                         b.vintage ? `Vintage ${b.vintage}` : null,
                         b.appellation,
@@ -352,44 +378,44 @@ export default function Cellar() {
                         .filter(Boolean)
                         .join(' • ')}
                     </p>
-                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                    <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
                       {badge && !isConsumed && (
-                        <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold ${badge.cls}`}>
+                        <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${badge.cls}`}>
                           {badge.label}
                         </span>
                       )}
                       {b.drink_window && (
-                        <span className="inline-flex items-center rounded-md bg-stone-50 px-2 py-0.5 text-[11px] font-medium text-stone-700 border border-stone-200">
+                        <span className="inline-flex items-center rounded-full bg-surface-2 px-2.5 py-0.5 text-[11px] font-medium tabular-nums text-zinc-300 border border-white/10">
                           {b.drink_window}
                         </span>
                       )}
                       {(b.tags ?? []).map((tag, idx) => (
                         <span
                           key={idx}
-                          className="inline-flex items-center rounded-md bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-wine border border-rose-100"
+                          className="inline-flex items-center rounded-full bg-wine-soft px-2.5 py-0.5 text-[11px] font-medium text-wine-light border border-wine/25"
                         >
                           #{tag}
                         </span>
                       ))}
                     </div>
                     {b.user_notes && b.user_notes !== 'Scanned with WineLM' && (
-                      <p className="mt-2 text-xs text-stone-600 italic line-clamp-2">"{b.user_notes}"</p>
+                      <p className="mt-2 text-xs text-zinc-400 italic line-clamp-2">"{b.user_notes}"</p>
                     )}
                   </div>
 
                   {/* Quantity Stepper */}
                   {!isConsumed && (
-                    <div className="flex items-center gap-1 rounded-xl border border-stone-200 bg-stone-50 p-1 shrink-0">
+                    <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-surface-2 p-1 shrink-0">
                       <button
                         type="button"
                         disabled={busyId === b.id}
                         onClick={() => handleStepQty(b, -1)}
                         aria-label={`Decrease quantity for ${b.canonical_wine_name}`}
-                        className="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-sm font-bold text-stone-700 hover:bg-stone-100 disabled:opacity-40"
+                        className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/8 text-sm font-bold text-zinc-200 hover:bg-white/15 disabled:opacity-40"
                       >
                         −
                       </button>
-                      <span className="min-w-7 text-center text-xs font-bold text-wine">
+                      <span className="min-w-7 text-center text-xs font-bold tabular-nums text-wine-light">
                         {b.bottle_count ?? 1}×
                       </span>
                       <button
@@ -397,7 +423,7 @@ export default function Cellar() {
                         disabled={busyId === b.id}
                         onClick={() => handleStepQty(b, 1)}
                         aria-label={`Increase quantity for ${b.canonical_wine_name}`}
-                        className="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-sm font-bold text-stone-700 hover:bg-stone-100 disabled:opacity-40"
+                        className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/8 text-sm font-bold text-zinc-200 hover:bg-white/15 disabled:opacity-40"
                       >
                         +
                       </button>
@@ -406,14 +432,14 @@ export default function Cellar() {
                 </div>
 
                 {/* Bottle action row */}
-                <div className="flex items-center justify-between border-t border-stone-100 pt-2.5 text-xs">
+                <div className="flex items-center justify-between border-t border-white/8 pt-2.5 text-xs">
                   <div className="flex items-center gap-2">
                     {!isConsumed && (
                       <button
                         type="button"
                         disabled={busyId === b.id}
                         onClick={() => openConsumeSheet(b)}
-                        className="rounded-lg bg-rose-50 border border-rose-100 px-2.5 py-1.5 font-semibold text-wine hover:bg-rose-100 transition-colors"
+                        className="rounded-xl bg-wine-soft border border-wine/25 px-3 py-1.5 font-semibold text-wine-light hover:bg-wine/25 transition-colors"
                       >
                         Opened
                       </button>
@@ -422,7 +448,7 @@ export default function Cellar() {
                       type="button"
                       disabled={busyId === b.id}
                       onClick={() => openEditSheet(b)}
-                      className="rounded-lg bg-stone-100 px-2.5 py-1.5 font-semibold text-stone-700 hover:bg-stone-200 transition-colors"
+                      className="rounded-xl bg-white/8 border border-white/10 px-3 py-1.5 font-semibold text-zinc-200 hover:bg-white/15 transition-colors"
                     >
                       Edit
                     </button>
@@ -432,7 +458,7 @@ export default function Cellar() {
                     onClick={() => handleDelete(b)}
                     disabled={busyId === b.id}
                     aria-label={`Delete ${b.canonical_wine_name} from cellar`}
-                    className="rounded-lg px-2 py-1.5 font-semibold text-stone-400 hover:text-red-700 hover:bg-red-50 transition-colors disabled:opacity-30"
+                    className="rounded-xl px-2.5 py-1.5 font-semibold text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors disabled:opacity-30"
                   >
                     {busyId === b.id ? '…' : 'Remove'}
                   </button>
@@ -447,7 +473,7 @@ export default function Cellar() {
         <button
           type="button"
           onClick={() => setShowSettings(true)}
-          className="text-xs text-stone-500 hover:text-stone-700 underline underline-offset-2 transition-colors focus-visible:ring-2 focus-visible:ring-wine rounded-xs p-1"
+          className="text-xs text-zinc-500 hover:text-zinc-300 underline underline-offset-2 transition-colors focus-visible:ring-2 focus-visible:ring-wine rounded-xs p-1"
         >
           Device ID &amp; Privacy Settings
         </button>
@@ -459,15 +485,15 @@ export default function Cellar() {
           role="dialog"
           aria-modal="true"
           aria-label="Edit cellar bottle"
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs p-4"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-md p-4"
         >
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-md rounded-[28px] bg-surface border border-white/12 p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-serif font-semibold text-stone-900">Edit Bottle</h2>
+              <h2 className="text-lg font-serif font-semibold text-white">Edit Bottle</h2>
               <button
                 type="button"
                 onClick={() => setEditingBottle(null)}
-                className="h-8 w-8 rounded-full bg-stone-100 text-stone-600"
+                className="h-8 w-8 rounded-full bg-white/10 text-zinc-300 hover:bg-white/15"
                 aria-label="Close edit dialog"
               >
                 ✕
@@ -475,36 +501,36 @@ export default function Cellar() {
             </div>
             <div className="space-y-3 text-sm">
               <label className="block">
-                <span className="text-xs font-semibold text-stone-600">Storage location / Rack</span>
+                <span className="text-xs font-semibold text-zinc-400">Storage location / Rack</span>
                 <input
                   type="text"
                   maxLength={200}
                   value={editLocation}
                   onChange={(e) => setEditLocation(e.target.value)}
                   placeholder="e.g. Fridge Shelf 2, Rack B"
-                  className="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-xl border border-white/10 bg-surface-2 px-3 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-wine focus:outline-none"
                 />
               </label>
               <label className="block">
-                <span className="text-xs font-semibold text-stone-600">Tags (comma separated)</span>
+                <span className="text-xs font-semibold text-zinc-400">Tags (comma separated)</span>
                 <input
                   type="text"
                   maxLength={200}
                   value={editTags}
                   onChange={(e) => setEditTags(e.target.value)}
                   placeholder="e.g. summer, seafood, gift"
-                  className="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-xl border border-white/10 bg-surface-2 px-3 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-wine focus:outline-none"
                 />
               </label>
               <label className="block">
-                <span className="text-xs font-semibold text-stone-600">Personal notes</span>
+                <span className="text-xs font-semibold text-zinc-400">Personal notes</span>
                 <textarea
                   rows={3}
                   maxLength={1000}
                   value={editNotes}
                   onChange={(e) => setEditNotes(e.target.value)}
                   placeholder="Where you bought it, pairing ideas…"
-                  className="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-xl border border-white/10 bg-surface-2 px-3 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-wine focus:outline-none"
                 />
               </label>
             </div>
@@ -512,7 +538,7 @@ export default function Cellar() {
               <button
                 type="button"
                 onClick={() => setEditingBottle(null)}
-                className="flex-1 rounded-xl border border-stone-200 py-2.5 text-xs font-semibold text-stone-700"
+                className="flex-1 rounded-xl border border-white/12 bg-surface-2 py-2.5 text-xs font-semibold text-zinc-300"
               >
                 Cancel
               </button>
@@ -520,7 +546,7 @@ export default function Cellar() {
                 type="button"
                 disabled={savingEdit}
                 onClick={handleSaveEdit}
-                className="flex-1 rounded-xl bg-wine py-2.5 text-xs font-semibold text-white disabled:opacity-50"
+                className="flex-1 rounded-xl bg-wine py-2.5 text-xs font-semibold text-white shadow-[0_6px_18px_rgba(225,29,72,0.35)] disabled:opacity-50"
               >
                 {savingEdit ? 'Saving…' : 'Save changes'}
               </button>
@@ -535,18 +561,18 @@ export default function Cellar() {
           role="dialog"
           aria-modal="true"
           aria-label="Mark bottle as opened"
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs p-4"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-md p-4"
         >
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-md rounded-[28px] bg-surface border border-white/12 p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-serif font-semibold text-stone-900">Opened a bottle</h2>
-                <p className="text-xs text-stone-500">{openingBottle.canonical_wine_name}</p>
+                <h2 className="text-lg font-serif font-semibold text-white">Opened a bottle</h2>
+                <p className="text-xs text-zinc-400">{openingBottle.canonical_wine_name}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setOpeningBottle(null)}
-                className="h-8 w-8 rounded-full bg-stone-100 text-stone-600"
+                className="h-8 w-8 rounded-full bg-white/10 text-zinc-300 hover:bg-white/15"
                 aria-label="Close opened dialog"
               >
                 ✕
@@ -554,18 +580,18 @@ export default function Cellar() {
             </div>
             <div className="space-y-3 text-sm">
               <label className="block">
-                <span className="text-xs font-semibold text-stone-600">Occasion (optional)</span>
+                <span className="text-xs font-semibold text-zinc-400">Occasion (optional)</span>
                 <input
                   type="text"
                   maxLength={120}
                   value={openOccasion}
                   onChange={(e) => setOpenOccasion(e.target.value)}
                   placeholder="e.g. Friday dinner, oysters with friends"
-                  className="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-xl border border-white/10 bg-surface-2 px-3 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-wine focus:outline-none"
                 />
               </label>
               <div>
-                <span className="text-xs font-semibold text-stone-600 block">
+                <span className="text-xs font-semibold text-zinc-400 block">
                   Private personal score (optional, never shared)
                 </span>
                 <div className="mt-1.5 flex gap-2">
@@ -574,10 +600,10 @@ export default function Cellar() {
                       key={n}
                       type="button"
                       onClick={() => setOpenRating(openRating === n ? null : n)}
-                      className={`h-9 w-9 rounded-xl text-xs font-bold border transition-colors ${
+                      className={`h-9 w-9 rounded-xl text-xs font-bold tabular-nums border transition-colors ${
                         openRating === n
-                          ? 'bg-wine text-white border-wine'
-                          : 'bg-stone-50 text-stone-700 border-stone-200'
+                          ? 'bg-wine text-white border-wine shadow-[0_4px_12px_rgba(225,29,72,0.4)]'
+                          : 'bg-surface-2 text-zinc-300 border-white/10 hover:bg-white/10'
                       }`}
                     >
                       {n}
@@ -586,14 +612,14 @@ export default function Cellar() {
                 </div>
               </div>
               <label className="block">
-                <span className="text-xs font-semibold text-stone-600">Tasting note (optional)</span>
+                <span className="text-xs font-semibold text-zinc-400">Tasting note (optional)</span>
                 <textarea
                   rows={3}
                   maxLength={1000}
                   value={openNote}
                   onChange={(e) => setOpenNote(e.target.value)}
                   placeholder="How did it drink?"
-                  className="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-xl border border-white/10 bg-surface-2 px-3 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-wine focus:outline-none"
                 />
               </label>
             </div>
@@ -601,7 +627,7 @@ export default function Cellar() {
               <button
                 type="button"
                 onClick={() => setOpeningBottle(null)}
-                className="flex-1 rounded-xl border border-stone-200 py-2.5 text-xs font-semibold text-stone-700"
+                className="flex-1 rounded-xl border border-white/12 bg-surface-2 py-2.5 text-xs font-semibold text-zinc-300"
               >
                 Cancel
               </button>
@@ -609,7 +635,7 @@ export default function Cellar() {
                 type="button"
                 disabled={savingOpen}
                 onClick={handleConfirmConsume}
-                className="flex-1 rounded-xl bg-wine py-2.5 text-xs font-semibold text-white disabled:opacity-50"
+                className="flex-1 rounded-xl bg-wine py-2.5 text-xs font-semibold text-white shadow-[0_6px_18px_rgba(225,29,72,0.35)] disabled:opacity-50"
               >
                 {savingOpen ? 'Updating…' : 'Mark as opened'}
               </button>

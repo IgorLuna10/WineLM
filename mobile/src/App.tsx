@@ -51,14 +51,14 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <div className="flex min-h-dvh flex-col bg-cream text-stone-900 pt-[max(env(safe-area-inset-top),0.75rem)] antialiased">
+      <div className="flex min-h-dvh flex-col bg-canvas text-zinc-100 pt-[max(env(safe-area-inset-top),0.75rem)] antialiased">
         <a
           href="#main-mobile-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-wine focus:px-4 focus:py-2 focus:text-white focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-white"
         >
           Skip to content
         </a>
-        <main id="main-mobile-content" className="flex-1 overflow-y-auto px-4 pb-28">
+        <main id="main-mobile-content" className="flex-1 overflow-y-auto px-4 pb-32">
           <Routes>
             <Route path="/" element={<Scan />} />
             <Route path="/result" element={<Result />} />

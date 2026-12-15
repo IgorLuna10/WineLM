@@ -57,35 +57,36 @@ export default function Scan() {
 
   return (
     <div className="flex min-h-[calc(100dvh-11rem)] flex-col justify-between py-1 max-w-lg mx-auto">
-      {/* Top group: Header, Titles, Front Hero Slot, Back Slim Row */}
       <div className="space-y-4">
         {/* Header: Logo mark + Wordmark + Settings */}
         <header className="flex items-center justify-between gap-2 pt-0.5">
-          <div className="flex items-center gap-2">
-            <LogoMark size={26} variant="burgundy" />
-            <Wordmark className="text-xl text-stone-900" />
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-wine-soft border border-wine/30">
+              <LogoMark size={22} variant="burgundy" />
+            </div>
+            <Wordmark className="text-xl text-white" />
           </div>
           <button
             type="button"
             onClick={() => setSettingsOpen(true)}
             aria-label="Settings"
-            className="min-h-10 rounded-full border border-stone-200 bg-white px-3 py-1.5 text-xs font-semibold text-stone-600 hover:bg-stone-50 focus-visible:ring-2 focus-visible:ring-wine"
+            className="min-h-10 rounded-full border border-white/10 bg-surface px-3.5 py-1.5 text-xs font-semibold text-zinc-300 hover:bg-surface-2 hover:text-white transition-colors focus-visible:ring-2 focus-visible:ring-wine"
           >
             Settings
           </button>
         </header>
 
         {/* Title & Subtitle */}
-        <div className="space-y-1">
-          <h1 className="text-2xl font-serif font-semibold tracking-tight text-stone-900">
+        <div className="space-y-1 pt-1">
+          <h1 className="text-3xl font-serif font-semibold tracking-tight text-white">
             Scan a bottle
           </h1>
-          <p className="text-sm text-stone-600 font-normal leading-relaxed">
+          <p className="text-sm text-zinc-400 font-normal leading-relaxed">
             Photograph the front label. Add the back for a more accurate result.
           </p>
         </div>
 
-        {/* Front Label: Hero Slot */}
+        {/* Front Label: Oversized Dark Vibe Viewfinder */}
         <button
           type="button"
           data-tour="frontLabel"
@@ -94,10 +95,10 @@ export default function Scan() {
             if (shot) setFront(shot);
           }}
           aria-label={front ? 'Replace front label photo' : 'Add front label photo'}
-          className={`relative flex aspect-[1/1] max-h-[38vh] w-full flex-col items-center justify-center overflow-hidden rounded-3xl transition-all active:scale-[0.99] shadow-xs focus-visible:ring-2 focus-visible:ring-wine focus-visible:ring-offset-2 ${
+          className={`relative flex aspect-[1/1] max-h-[38vh] w-full flex-col items-center justify-center overflow-hidden rounded-[28px] transition-all active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-wine focus-visible:ring-offset-2 focus-visible:ring-offset-canvas ${
             front
-              ? 'bg-stone-950 border border-stone-200/80'
-              : 'border-2 border-dashed border-stone-300 bg-white hover:border-wine/50 hover:bg-rose-50/20'
+              ? 'bg-black border border-white/15 shadow-2xl'
+              : 'border border-white/10 bg-gradient-to-b from-surface to-[#101018] hover:border-wine/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
           }`}
         >
           {front ? (
@@ -107,36 +108,41 @@ export default function Scan() {
                 alt="Front label"
                 className="h-full w-full object-cover"
               />
-              <span className="absolute bottom-3.5 right-3.5 inline-flex items-center rounded-full bg-stone-900/80 px-3.5 py-1 text-xs font-semibold text-white shadow-sm backdrop-blur-md">
+              <span className="absolute bottom-3.5 right-3.5 inline-flex items-center rounded-full bg-black/75 border border-white/15 px-3.5 py-1.5 text-xs font-semibold text-white shadow-lg backdrop-blur-md">
                 Retake
               </span>
             </>
           ) : (
             <>
+              {/* Subtle radial wine glow behind viewfinder */}
+              <div
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(225,29,72,0.14),transparent_65%)]"
+                aria-hidden="true"
+              />
               {/* Scan-corner brackets */}
-              <div className="pointer-events-none absolute inset-0 p-3.5" aria-hidden="true">
-                <svg className="absolute top-3.5 left-3.5 h-6 w-6 text-wine" viewBox="0 0 24 24" fill="none">
+              <div className="pointer-events-none absolute inset-0 p-4" aria-hidden="true">
+                <svg className="absolute top-4 left-4 h-7 w-7 text-wine" viewBox="0 0 24 24" fill="none">
                   <path d="M3 14V7a4 4 0 0 1 4-4h7" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
                 </svg>
-                <svg className="absolute top-3.5 right-3.5 h-6 w-6 text-wine" viewBox="0 0 24 24" fill="none">
+                <svg className="absolute top-4 right-4 h-7 w-7 text-wine" viewBox="0 0 24 24" fill="none">
                   <path d="M10 3h7a4 4 0 0 1 4 4v7" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
                 </svg>
-                <svg className="absolute bottom-3.5 left-3.5 h-6 w-6 text-wine" viewBox="0 0 24 24" fill="none">
+                <svg className="absolute bottom-4 left-4 h-7 w-7 text-wine" viewBox="0 0 24 24" fill="none">
                   <path d="M3 10v7a4 4 0 0 0 4 4h7" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
                 </svg>
-                <svg className="absolute bottom-3.5 right-3.5 h-6 w-6 text-wine" viewBox="0 0 24 24" fill="none">
+                <svg className="absolute bottom-4 right-4 h-7 w-7 text-wine" viewBox="0 0 24 24" fill="none">
                   <path d="M10 21h7a4 4 0 0 0 4-4v-7" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
                 </svg>
               </div>
 
               {/* Centered camera icon & text */}
-              <div className="flex flex-col items-center gap-2.5 text-center px-4">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 text-wine border border-rose-100/70 shadow-xs">
-                  <CameraIcon className="h-6 w-6" />
+              <div className="relative flex flex-col items-center gap-3 text-center px-4">
+                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-wine-soft text-wine-light border border-wine/30 shadow-[0_0_28px_rgba(225,29,72,0.22)]">
+                  <CameraIcon className="h-7 w-7" />
                 </div>
                 <div>
-                  <p className="text-base font-semibold text-stone-900">Front label</p>
-                  <p className="mt-0.5 text-xs font-medium text-stone-500">
+                  <p className="text-base font-semibold text-white">Front label</p>
+                  <p className="mt-0.5 text-xs font-medium text-zinc-400">
                     Tap to take or choose a photo
                   </p>
                 </div>
@@ -145,7 +151,7 @@ export default function Scan() {
           )}
         </button>
 
-        {/* Back Label: Slim Row Below */}
+        {/* Back Label: Sleek Dark Card Row */}
         <button
           type="button"
           data-tour="backLabel"
@@ -154,7 +160,7 @@ export default function Scan() {
             if (shot) setBack(shot);
           }}
           aria-label={back ? 'Replace back label photo' : 'Add back label photo (optional)'}
-          className="group flex min-h-[56px] w-full items-center justify-between rounded-2xl border border-stone-200/90 bg-white p-3 text-left shadow-xs transition-colors hover:bg-stone-50/90 active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-wine focus-visible:ring-offset-2"
+          className="group flex min-h-[60px] w-full items-center justify-between rounded-[22px] border border-white/10 bg-surface p-3.5 text-left transition-colors hover:bg-surface-2 active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-wine"
         >
           {back ? (
             <>
@@ -162,29 +168,29 @@ export default function Scan() {
                 <img
                   src={back.url}
                   alt="Back label thumbnail"
-                  className="h-10 w-10 shrink-0 rounded-xl object-cover border border-stone-200"
+                  className="h-10 w-10 shrink-0 rounded-xl object-cover border border-white/15"
                 />
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-stone-900 truncate">Back label</p>
-                  <p className="text-xs text-stone-500 truncate">Captured · improves accuracy</p>
+                  <p className="text-sm font-semibold text-white truncate">Back label</p>
+                  <p className="text-xs text-emerald-400 truncate">Captured · improves accuracy</p>
                 </div>
               </div>
-              <span className="rounded-full bg-stone-100 px-3 py-1 text-xs font-semibold text-stone-600 group-hover:bg-stone-200 transition-colors">
+              <span className="rounded-full bg-surface-2 border border-white/10 px-3 py-1 text-xs font-semibold text-zinc-300 group-hover:text-white transition-colors">
                 Replace
               </span>
             </>
           ) : (
             <>
               <div className="flex items-center gap-3 min-w-0">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-stone-100 text-stone-500">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-zinc-400 border border-white/8">
                   <CameraIcon className="h-5 w-5" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-stone-900">Back label</p>
-                  <p className="text-xs text-stone-500">Optional · improves accuracy</p>
+                  <p className="text-sm font-semibold text-white">Back label</p>
+                  <p className="text-xs text-zinc-400">Optional · improves accuracy</p>
                 </div>
               </div>
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-wine bg-rose-50 border border-rose-100 px-3 py-1 rounded-full">
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-wine-light bg-wine-soft border border-wine/30 px-3 py-1 rounded-full">
                 + Add
               </span>
             </>
@@ -193,12 +199,12 @@ export default function Scan() {
 
         {/* Error Alert */}
         {error && (
-          <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-900 shadow-xs">
+          <div role="alert" className="rounded-2xl border border-rose-500/30 bg-rose-950/50 p-4 text-sm text-rose-100">
             <div className="flex items-start justify-between gap-3">
               <span className="leading-relaxed">{error}</span>
               <button
                 type="button"
-                className="min-h-11 shrink-0 font-bold underline hover:text-red-950 focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 rounded-sm"
+                className="min-h-11 shrink-0 font-bold text-rose-200 underline hover:text-white rounded-sm"
                 onClick={submit}
               >
                 Try again
@@ -208,7 +214,7 @@ export default function Scan() {
         )}
       </div>
 
-      {/* Bottom group: Primary Action Button & Footer */}
+      {/* Bottom group: Glowing Primary Action Button & Footer */}
       <div className="space-y-3 pt-4">
         <div className="sr-only" role="status" aria-live="polite">
           {busy ? 'Reading the label and identifying wine facts…' : ''}
@@ -219,7 +225,7 @@ export default function Scan() {
           disabled={!front || busy}
           aria-busy={busy}
           onClick={submit}
-          className="flex min-h-14 w-full items-center justify-center gap-2.5 rounded-2xl bg-wine px-4 py-3.5 text-base font-semibold text-white shadow-sm transition-all hover:bg-wine-dark active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-wine focus-visible:ring-offset-2 disabled:opacity-40 disabled:pointer-events-none"
+          className="flex min-h-14 w-full items-center justify-center gap-2.5 rounded-2xl bg-wine px-4 py-3.5 text-base font-semibold text-white shadow-[0_8px_28px_rgba(225,29,72,0.4)] transition-all hover:bg-wine-dark active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-wine focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:opacity-35 disabled:shadow-none disabled:pointer-events-none"
         >
           {busy ? (
             <>
@@ -251,13 +257,13 @@ export default function Scan() {
           )}
         </button>
 
-        <footer className="text-center text-xs text-stone-500 leading-normal">
+        <footer className="text-center text-xs text-zinc-500 leading-normal">
           <span>Your photo is only used to read the label. </span>
           <a
             href={PRIVACY_URL}
             target="_blank"
             rel="noreferrer"
-            className="underline underline-offset-2 hover:text-stone-700 transition-colors focus-visible:ring-1 focus-visible:ring-wine rounded-xs"
+            className="text-zinc-400 underline underline-offset-2 hover:text-zinc-200 transition-colors rounded-xs"
           >
             Privacy policy
           </a>
