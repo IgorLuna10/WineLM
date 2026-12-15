@@ -14,6 +14,7 @@ import {
   getMe,
   linkAppleAuthCode,
   patchMe,
+  syncBilling,
   type MeResponse,
 } from '../api/client';
 import { performAppleSignIn } from './appleSignIn';
@@ -22,6 +23,13 @@ import {
   getSupabaseClient,
   isSupabaseConfigured,
 } from './supabase';
+import {
+  configurePurchases,
+  logInPurchases,
+  logOutPurchases,
+} from '../billing/purchases';
+import Paywall from '../billing/Paywall';
+import UpgradeSheet, { type UpgradeSheetInfo } from '../billing/UpgradeSheet';
 import AuthSheet from './AuthSheet';
 
 export interface AuthContextValue {
@@ -30,6 +38,7 @@ export interface AuthContextValue {
   session: Session | null;
   me: MeResponse | null;
   isSignedIn: boolean;
+  isPlus: boolean;
   signInWithApple: () => Promise<void>;
   sendEmailOtp: (email: string) => Promise<void>;
   verifyEmailOtp: (email: string, code: string) => Promise<void>;
@@ -37,8 +46,11 @@ export interface AuthContextValue {
   deleteAccount: () => Promise<void>;
   downloadExport: () => Promise<Record<string, unknown>>;
   refreshMe: () => Promise<void>;
+  syncBillingNow: () => Promise<void>;
   openAuthSheet: (reason?: string) => void;
   requireAuth: (reason?: string) => Promise<boolean>;
+  openPaywall: (source?: string) => void;
+  openUpgradeSheet: (info: UpgradeSheetInfo) => void;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);
@@ -50,6 +62,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [me, setMe] = useState<MeResponse | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetReason, setSheetReason] = useState<string | undefined>(undefined);
+  const [paywallOpen, setPaywallOpen] = useState(false);
+  const [paywallSource, setPaywallSource] = useState<string | undefined>(undefined);
+  const [upgradeInfo, setUpgradeInfo] = useState<UpgradeSheetInfo | null>(null);
   const claimedUserRef = useRef<string | null>(null);
   const pendingAuthResolver = useRef<((authed: boolean) => void) | null>(null);
 
@@ -62,14 +77,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const syncBillingNow = useCallback(async () => {
+    try {
+      const updated = await syncBilling();
+      setMe(updated);
+    } catch {
+      await refreshMe();
+    }
+  }, [refreshMe]);
+
   const syncAfterSignIn = useCallback(
     async (userId: string) => {
+      await logInPurchases(userId);
       if (claimedUserRef.current !== userId) {
         claimedUserRef.current = userId;
         try {
           await claimGuestData();
         } catch {
-          // 409 device_already_claimed or offline: safe to ignore silently
+          // 409 device_already_claimed or offline: safe to ignore
         }
       }
       await refreshMe();
@@ -83,9 +108,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   useEffect(() => {
+    void configurePurchases();
+  }, []);
+
+  useEffect(() => {
     const supabase = getSupabaseClient();
     if (!supabase) {
       setLoading(false);
+      void refreshMe();
       return;
     }
 
@@ -96,6 +126,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false);
       if (data.session?.user?.id) {
         void syncAfterSignIn(data.session.user.id);
+      } else {
+        void refreshMe();
       }
     });
 
@@ -106,6 +138,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         void syncAfterSignIn(nextSession.user.id);
       } else {
         setMe(null);
+        void refreshMe();
       }
     });
 
@@ -113,7 +146,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       alive = false;
       sub.subscription.unsubscribe();
     };
-  }, [syncAfterSignIn]);
+  }, [syncAfterSignIn, refreshMe]);
 
   const signInWithApple = useCallback(async () => {
     const res = await performAppleSignIn();
@@ -121,14 +154,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         await patchMe({ display_name: res.displayName });
       } catch {
-        // Non-blocking profile update
+        // Non-blocking
       }
     }
     if (res.authorizationCode) {
       try {
         await linkAppleAuthCode(res.authorizationCode);
       } catch {
-        // Non-blocking refresh-token link
+        // Non-blocking
       }
     }
   }, []);
@@ -167,6 +200,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     claimedUserRef.current = null;
+    await logOutPurchases();
     await clearSupabaseSession();
     setSession(null);
     setMe(null);
@@ -175,6 +209,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const deleteAccount = useCallback(async () => {
     await deleteMyAccount();
     claimedUserRef.current = null;
+    await logOutPurchases();
     await clearSupabaseSession();
     setSession(null);
     setMe(null);
@@ -201,6 +236,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [session]
   );
 
+  const openPaywall = useCallback((source?: string) => {
+    setPaywallSource(source);
+    setPaywallOpen(true);
+  }, []);
+
+  const openUpgradeSheet = useCallback((info: UpgradeSheetInfo) => {
+    setUpgradeInfo(info);
+  }, []);
+
   const handleCloseSheet = useCallback(() => {
     setSheetOpen(false);
     if (pendingAuthResolver.current) {
@@ -208,6 +252,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       pendingAuthResolver.current = null;
     }
   }, []);
+
+  const isPlus = me?.plan === 'plus';
 
   return (
     <AuthContext.Provider
@@ -217,6 +263,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         session,
         me,
         isSignedIn: Boolean(session?.user),
+        isPlus,
         signInWithApple,
         sendEmailOtp,
         verifyEmailOtp,
@@ -224,8 +271,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         deleteAccount,
         downloadExport,
         refreshMe,
+        syncBillingNow,
         openAuthSheet,
         requireAuth,
+        openPaywall,
+        openUpgradeSheet,
       }}
     >
       {children}
@@ -236,6 +286,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         onAppleSignIn={signInWithApple}
         onSendOtp={sendEmailOtp}
         onVerifyOtp={verifyEmailOtp}
+      />
+      <UpgradeSheet
+        info={upgradeInfo}
+        onClose={() => setUpgradeInfo(null)}
+        onUpgrade={(src) => openPaywall(src)}
+      />
+      <Paywall
+        isOpen={paywallOpen}
+        source={paywallSource}
+        isPlus={isPlus}
+        isSignedIn={Boolean(session?.user)}
+        onRequireSignIn={() => requireAuth('Sign in so your WineLM Plus subscription stays tied to your account.')}
+        onSynced={syncBillingNow}
+        onClose={() => setPaywallOpen(false)}
       />
     </AuthContext.Provider>
   );

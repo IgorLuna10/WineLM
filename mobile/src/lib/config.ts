@@ -9,3 +9,6 @@ export const SUPABASE_URL: string =
 
 export const SUPABASE_ANON_KEY: string =
   (import.meta.env.VITE_SUPABASE_ANON_KEY ?? '').trim();
+
+export const REVENUECAT_IOS_KEY: string =
+  (import.meta.env.VITE_REVENUECAT_IOS_KEY ?? '').trim();

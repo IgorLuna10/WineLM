@@ -3,9 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { explain } from '../api/client';
-import { friendlyError } from '../api/errors';
+import { ApiError, friendlyError } from '../api/errors';
 import { PRIVACY_URL } from '../lib/config';
 import { hasAiConsent } from '../lib/consent';
+import QuotaPill from '../billing/QuotaPill';
+import { useEntitlements } from '../billing/useEntitlements';
 import { CameraIcon } from '../components/Icons';
 import { LogoMark, Wordmark } from '../components/Logo';
 import SettingsModal from '../components/SettingsModal';
@@ -36,6 +38,8 @@ async function pick(): Promise<Shot | null> {
 
 export default function Scan() {
   const nav = useNavigate();
+  const { plan, scanQuota, billingIssue, openPaywall, openUpgradeSheet, openAuthSheet, refreshMe } =
+    useEntitlements();
   const [front, setFront] = useState<Shot | null>(null);
   const [back, setBack] = useState<Shot | null>(null);
   const [busy, setBusy] = useState(false);
@@ -57,9 +61,26 @@ export default function Scan() {
     setError(null);
     try {
       const result = await explain(front.blob, back?.blob);
+      void refreshMe();
       nav('/result', { state: { result } });
     } catch (e) {
-      setError(friendlyError(e));
+      if (e instanceof ApiError && e.status === 402 && e.code === 'quota_exceeded') {
+        const limitNum = Number(e.extras?.limit ?? (plan === 'guest' ? 3 : 10));
+        const resetsAt = (e.extras?.resets_at as string | null | undefined) ?? null;
+        if (plan === 'guest') {
+          openAuthSheet('You used your 3 free guest scans. Sign in for 10 free scans every month.');
+        } else {
+          openUpgradeSheet({
+            source: 'quota_scan',
+            title: `You've used your ${limitNum} free scans`,
+            body: 'Plus lets you scan freely and keeps every bottle in your cellar.',
+            resetsAt,
+          });
+        }
+        void refreshMe();
+      } else {
+        setError(friendlyError(e));
+      }
     } finally {
       setBusy(false);
     }
@@ -87,13 +108,33 @@ export default function Scan() {
         </header>
 
         {/* Title & Subtitle */}
-        <div className="space-y-1 pt-1">
+        <div className="space-y-2 pt-1">
           <h1 className="text-3xl font-serif font-semibold tracking-tight text-white">
             Scan a bottle
           </h1>
           <p className="text-sm text-zinc-400 font-normal leading-relaxed">
             Photograph the front label. Add the back for a more accurate result.
           </p>
+          {billingIssue && (
+            <div className="rounded-2xl bg-amber-500/15 border border-amber-400/30 px-3.5 py-2.5 text-xs text-amber-200">
+              There's a problem with your payment. Update it in iOS Settings.
+            </div>
+          )}
+          {scanQuota && (
+            <div className="pt-0.5">
+              <QuotaPill
+                plan={plan}
+                used={scanQuota.used}
+                limit={scanQuota.limit}
+                remaining={scanQuota.remaining}
+                onTap={() =>
+                  plan === 'guest'
+                    ? openAuthSheet('Sign in for 10 free scans every month and cellar sync.')
+                    : openPaywall('quota_pill')
+                }
+              />
+            </div>
+          )}
         </div>
 
         {/* Front Label: Oversized Dark Vibe Viewfinder */}

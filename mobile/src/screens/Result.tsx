@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useLocation, Navigate, useNavigate } from 'react-router-dom';
 import { addCellarBottle, type FinalResponse } from '../api/client';
+import { ApiError } from '../api/errors';
+import { useSession } from '../auth/useSession';
 import {
   WineGlassIcon,
   ThermometerIcon,
@@ -83,6 +85,7 @@ function StructureRingGauge({ label, val }: { label: string; val: number }) {
 export default function Result() {
   const loc = useLocation();
   const nav = useNavigate();
+  const { requireAuth, openUpgradeSheet } = useSession();
   const result = loc.state?.result as FinalResponse | undefined;
 
   const [saving, setSaving] = useState(false);
@@ -124,8 +127,26 @@ export default function Result() {
         user_notes: 'Scanned with WineLM',
       });
       setSaved(true);
-    } catch {
-      setSaveError('Could not save to cellar. Try again later.');
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401 && e.code === 'auth_required') {
+        const authed = await requireAuth(
+          'Save this bottle. Create a free account to keep your cellar safe and in sync.'
+        );
+        if (authed) {
+          setSaving(false);
+          void handleSaveToCellar();
+          return;
+        }
+      } else if (e instanceof ApiError && e.status === 402 && e.code === 'cellar_limit') {
+        const lim = Number(e.extras?.limit ?? 25);
+        openUpgradeSheet({
+          source: 'cellar_limit',
+          title: `Your cellar is full (${lim} of ${lim})`,
+          body: 'Upgrade to WineLM Plus for unlimited cellar tracking and label photos.',
+        });
+      } else {
+        setSaveError('Could not save to cellar. Try again later.');
+      }
     } finally {
       setSaving(false);
     }

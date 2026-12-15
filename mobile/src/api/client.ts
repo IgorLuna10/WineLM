@@ -1,3 +1,4 @@
+import { v4 as uuid } from 'uuid';
 import { getDeviceId } from '../lib/deviceId';
 import {
   clearSupabaseSession,
@@ -162,13 +163,29 @@ async function request<T>(
   }
 }
 
-export function explain(front: Blob, back?: Blob): Promise<FinalResponse> {
+export function explain(
+  front: Blob,
+  back?: Blob,
+  options?: { refineOf?: string; idempotencyKey?: string }
+): Promise<FinalResponse> {
   const form = new FormData();
   form.append('files', front, 'front.jpg');
   if (back) {
     form.append('files', back, 'back.jpg');
   }
-  return request<FinalResponse>('/api/v1/explain', { method: 'POST', body: form }, 45_000);
+  if (options?.refineOf) {
+    form.append('refine_of', options.refineOf);
+  }
+  const idemKey = options?.idempotencyKey ?? uuid();
+  return request<FinalResponse>(
+    '/api/v1/explain',
+    {
+      method: 'POST',
+      body: form,
+      headers: { 'X-Idempotency-Key': idemKey },
+    },
+    45_000
+  );
 }
 
 export const getHistory = (): Promise<ScanHistoryItem[]> =>
@@ -261,3 +278,10 @@ export const exportMyData = (): Promise<Record<string, unknown>> =>
 
 export const deleteMyAccount = (): Promise<null> =>
   request<null>('/api/v1/me/account', { method: 'DELETE' });
+
+// Phase 2 Billing & Config Endpoints
+export const syncBilling = (): Promise<MeResponse> =>
+  request<MeResponse>('/api/v1/billing/sync', { method: 'POST' });
+
+export const getRemoteConfig = (): Promise<Record<string, unknown>> =>
+  request<Record<string, unknown>>('/api/v1/config');

@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getHistory, getHistoryDetail, type ScanHistoryItem } from '../api/client';
-import { friendlyError } from '../api/errors';
+import { ApiError, friendlyError } from '../api/errors';
+import { useSession } from '../auth/useSession';
 import ErrorBanner from '../components/ErrorBanner';
 import SettingsModal from '../components/SettingsModal';
 import { RefreshCwIcon, ChevronRightIcon, ScanIcon } from '../components/Icons';
 
 export default function History() {
   const nav = useNavigate();
+  const { openPaywall } = useSession();
   const [items, setItems] = useState<ScanHistoryItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -45,12 +47,20 @@ export default function History() {
   }, []);
 
   async function openScan(item: ScanHistoryItem) {
+    if ((item as ScanHistoryItem & { locked?: boolean }).locked) {
+      openPaywall('history_locked');
+      return;
+    }
     setOpeningId(item.id);
     try {
       const detail = await getHistoryDetail(item.id);
       nav('/result', { state: { result: detail.response } });
     } catch (e) {
-      setError(friendlyError(e));
+      if (e instanceof ApiError && e.status === 402) {
+        openPaywall('history_locked');
+      } else {
+        setError(friendlyError(e));
+      }
     } finally {
       setOpeningId(null);
     }
@@ -120,41 +130,54 @@ export default function History() {
         </div>
       ) : (
         <div className="space-y-2.5" role="list" aria-label="Scan history list">
-          {items.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              disabled={openingId === item.id}
-              onClick={() => openScan(item)}
-              aria-label={`Open scan for ${item.headline || 'bottle'}`}
-              className="group flex min-h-16 w-full items-center justify-between rounded-[24px] border border-white/10 bg-surface p-4 text-left shadow-lg transition-all hover:bg-surface-2 active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-wine focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:opacity-50"
-            >
-              <div className="pr-3 min-w-0 flex-1">
-                <p className="font-serif font-semibold tracking-tight text-white truncate">
-                  {item.headline || 'Unknown Bottle'}
-                </p>
-                <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-zinc-400">
-                  {item.vintage && (
-                    <span className="font-medium text-zinc-200 tabular-nums">Vintage {item.vintage}</span>
-                  )}
-                  {item.vintage && item.created_at && <span aria-hidden="true">•</span>}
-                  <span>{formatDate(item.created_at)}</span>
-                  {item.tier === 'identified_wine' && (
-                    <span className="rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold">
-                      Exact
-                    </span>
+          {items.map((item) => {
+            const isLocked = Boolean((item as ScanHistoryItem & { locked?: boolean }).locked);
+            return (
+              <button
+                key={item.id}
+                type="button"
+                disabled={openingId === item.id}
+                onClick={() => openScan(item)}
+                aria-label={isLocked ? 'Unlock older scan with WineLM Plus' : `Open scan for ${item.headline || 'bottle'}`}
+                className="group flex min-h-16 w-full items-center justify-between rounded-[24px] border border-white/10 bg-surface p-4 text-left shadow-lg transition-all hover:bg-surface-2 active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-wine focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:opacity-50"
+              >
+                <div className="pr-3 min-w-0 flex-1">
+                  <p className={`font-serif font-semibold tracking-tight text-white truncate ${isLocked ? 'blur-[4px] select-none opacity-65' : ''}`}>
+                    {item.headline || 'Unknown Bottle'}
+                  </p>
+                  <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+                    {isLocked ? (
+                      <span className="rounded-full bg-amber-500/15 text-amber-200 border border-amber-400/30 px-2 py-0.5 text-[10px] font-semibold">
+                        🔒 Unlock with Plus
+                      </span>
+                    ) : (
+                      <>
+                        {item.vintage && (
+                          <span className="font-medium text-zinc-200 tabular-nums">Vintage {item.vintage}</span>
+                        )}
+                        {item.vintage && item.created_at && <span aria-hidden="true">•</span>}
+                      </>
+                    )}
+                    <span>{formatDate(item.created_at)}</span>
+                    {!isLocked && item.tier === 'identified_wine' && (
+                      <span className="rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold">
+                        Exact
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/8 text-zinc-400 group-hover:bg-wine-soft group-hover:text-wine-light transition-colors" aria-hidden="true">
+                  {openingId === item.id ? (
+                    <span className="text-xs">…</span>
+                  ) : isLocked ? (
+                    <span className="text-xs">🔒</span>
+                  ) : (
+                    <ChevronRightIcon className="h-4 w-4" />
                   )}
                 </div>
-              </div>
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/8 text-zinc-400 group-hover:bg-wine-soft group-hover:text-wine-light transition-colors" aria-hidden="true">
-                {openingId === item.id ? (
-                  <span className="text-xs">…</span>
-                ) : (
-                  <ChevronRightIcon className="h-4 w-4" />
-                )}
-              </div>
-            </button>
-          ))}
+              </button>
+            );
+          })}
         </div>
       )}
 

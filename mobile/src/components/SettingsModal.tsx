@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { getDeviceId } from '../lib/deviceId';
 import { hasAiConsent, setAiConsent } from '../lib/consent';
+import { restoreStorePurchases } from '../billing/purchases';
 import { useSession } from '../auth/useSession';
 import { useTutorialStore } from '../store/useTutorialStore';
 
@@ -22,8 +23,11 @@ export default function SettingsModal({
   const {
     isConfigured,
     isSignedIn,
+    isPlus,
     me,
     openAuthSheet,
+    openPaywall,
+    syncBillingNow,
     signOut,
     deleteAccount,
     downloadExport,
@@ -219,6 +223,33 @@ export default function SettingsModal({
                 {exportMessage && (
                   <p className="text-xs text-emerald-300 font-medium">{exportMessage}</p>
                 )}
+                {!isPlus && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleClose();
+                      openPaywall('settings');
+                    }}
+                    className="flex min-h-10 w-full items-center justify-center rounded-xl bg-wine px-4 py-2 text-xs font-semibold text-white shadow-[0_6px_18px_rgba(225,29,72,0.35)] hover:bg-wine-dark transition-colors"
+                  >
+                    Upgrade to WineLM Plus
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await restoreStorePurchases();
+                      await syncBillingNow();
+                      setExportMessage('Purchases restored.');
+                    } catch (e) {
+                      setError(e instanceof Error ? e.message : 'Could not restore purchases.');
+                    }
+                  }}
+                  className="w-full text-center text-[11px] font-semibold text-zinc-400 hover:text-white underline underline-offset-2 pt-0.5"
+                >
+                  Restore purchases
+                </button>
               </div>
             ) : (
               <div className="rounded-2xl bg-surface-2 border border-white/10 p-4 space-y-2.5">

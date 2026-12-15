@@ -37,7 +37,8 @@ export interface paths {
          * Explain Wine
          * @description Processes 1 or multiple wine bottle photographs through the 4-stage pipeline.
          *
-         *     Persists the resulting factual analysis in backend scan history scoped by principal.
+         *     Enforces kill switches, spend circuit breaker, idempotent replay, refine_of,
+         *     atomic per-plan quotas, and persists scan_history + scan_events.
          */
         post: operations["explain_wine_api_v1_explain_post"];
         delete?: never;
@@ -55,7 +56,7 @@ export interface paths {
         };
         /**
          * Get History
-         * @description Returns past bottle scans for the requesting principal.
+         * @description Returns past bottle scans for the requesting principal, marking rows past plan cap as locked.
          */
         get: operations["get_history_api_v1_history_get"];
         put?: never;
@@ -121,7 +122,7 @@ export interface paths {
         put?: never;
         /**
          * Add Bottle To Cellar
-         * @description Saves a bottle to the persistent cellar inventory for this principal.
+         * @description Saves a bottle to the persistent cellar inventory enforcing per-plan caps.
          */
         post: operations["add_bottle_to_cellar_api_v1_cellar_post"];
         delete?: never;
@@ -382,6 +383,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Remote Config
+         * @description Returns client runtime flags, kill switches, and public plan limits (5-minute cache).
+         */
+        get: operations["get_remote_config_api_v1_config_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/billing/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sync Billing
+         * @description Reconciles subscription status directly with RevenueCat and returns refreshed /me payload.
+         */
+        post: operations["sync_billing_api_v1_billing_sync_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/billing/webhooks/revenuecat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revenuecat Webhook
+         * @description Receives RevenueCat subscription lifecycle webhooks (§6.5).
+         */
+        post: operations["revenuecat_webhook_api_v1_billing_webhooks_revenuecat_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/healthz": {
         parameters: {
             query?: never;
@@ -435,6 +496,11 @@ export interface components {
              * @default
              */
             additional_context: string | null;
+            /**
+             * Refine Of
+             * @description Optional recent scan_id to refine with a back label without extra charge
+             */
+            refine_of?: string | null;
         };
         /**
          * CaptureAdvice
@@ -817,7 +883,7 @@ export interface components {
         };
         /**
          * FinalResponse
-         * @description Complete user-facing response payload for Phase 1 backend.
+         * @description Complete user-facing response payload for Phase 1/2 backend.
          */
         FinalResponse: {
             summary: components["schemas"]["WineSummary"];
@@ -835,6 +901,7 @@ export interface components {
             metrics?: components["schemas"]["StageMetrics"];
             /** @description Raw structured extraction facts from Stage 1. */
             extraction?: components["schemas"]["ExtractionOutput"] | null;
+            meta?: components["schemas"]["ResponseMeta"] | null;
         };
         /** FlavorDescriptor */
         FlavorDescriptor: {
@@ -970,6 +1037,30 @@ export interface components {
             /** Units */
             units?: ("metric" | "imperial") | null;
         };
+        /** QuotaMeta */
+        QuotaMeta: {
+            /** Plan */
+            plan: string;
+            /** Used */
+            used: number;
+            /** Limit */
+            limit: number;
+            /** Remaining */
+            remaining: number;
+            /** Resets At */
+            resets_at?: string | null;
+            /**
+             * Soft Fallback
+             * @default false
+             */
+            soft_fallback: boolean;
+        };
+        /** ResponseMeta */
+        ResponseMeta: {
+            /** Scan Id */
+            scan_id?: string | null;
+            quota?: components["schemas"]["QuotaMeta"] | null;
+        };
         /** ScanHistoryItem */
         ScanHistoryItem: {
             /** Id */
@@ -988,6 +1079,11 @@ export interface components {
             tier?: string | null;
             /** Headline */
             headline?: string | null;
+            /**
+             * Locked
+             * @default false
+             */
+            locked: boolean;
         };
         /** StageMetrics */
         StageMetrics: {
@@ -1192,6 +1288,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
+                "x-idempotency-key"?: string | null;
                 authorization?: string | null;
                 "x-device-id"?: string | null;
                 "x-app-version"?: string | null;
@@ -1906,6 +2003,90 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_remote_config_api_v1_config_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    sync_billing_api_v1_billing_sync_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-device-id"?: string | null;
+                "x-app-version"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revenuecat_webhook_api_v1_billing_webhooks_revenuecat_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
             };
             /** @description Validation Error */
             422: {

@@ -7,6 +7,7 @@ const FALLBACK_AUTH: AuthContextValue = {
   session: null,
   me: null,
   isSignedIn: false,
+  isPlus: false,
   signInWithApple: async () => {},
   sendEmailOtp: async () => {},
   verifyEmailOtp: async () => {},
@@ -14,8 +15,11 @@ const FALLBACK_AUTH: AuthContextValue = {
   deleteAccount: async () => {},
   downloadExport: async () => ({}),
   refreshMe: async () => {},
+  syncBillingNow: async () => {},
   openAuthSheet: () => {},
   requireAuth: async () => false,
+  openPaywall: () => {},
+  openUpgradeSheet: () => {},
 };
 
 export function useSession(): AuthContextValue {
