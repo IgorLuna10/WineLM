@@ -70,10 +70,32 @@ CREATE TABLE IF NOT EXISTS cellar_bottles (
     drink_to_year INTEGER,
     peak_year INTEGER,
     status TEXT NOT NULL DEFAULT 'in_cellar',
-    tags_json JSONB NOT NULL DEFAULT '[]'::jsonb
+    tags_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+    rev INTEGER NOT NULL DEFAULT 1,
+    profile_json JSONB,
+    purchase_price DOUBLE PRECISION,
+    purchase_currency TEXT,
+    purchase_date TEXT,
+    purchase_place TEXT,
+    rating DOUBLE PRECISION,
+    remind BOOLEAN NOT NULL DEFAULT FALSE,
+    photo_thumb_key TEXT,
+    photo_front_key TEXT,
+    photo_back_key TEXT
 );
 
 ALTER TABLE cellar_bottles ADD COLUMN IF NOT EXISTS user_id TEXT;
+ALTER TABLE cellar_bottles ADD COLUMN IF NOT EXISTS rev INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE cellar_bottles ADD COLUMN IF NOT EXISTS profile_json JSONB;
+ALTER TABLE cellar_bottles ADD COLUMN IF NOT EXISTS purchase_price DOUBLE PRECISION;
+ALTER TABLE cellar_bottles ADD COLUMN IF NOT EXISTS purchase_currency TEXT;
+ALTER TABLE cellar_bottles ADD COLUMN IF NOT EXISTS purchase_date TEXT;
+ALTER TABLE cellar_bottles ADD COLUMN IF NOT EXISTS purchase_place TEXT;
+ALTER TABLE cellar_bottles ADD COLUMN IF NOT EXISTS rating DOUBLE PRECISION;
+ALTER TABLE cellar_bottles ADD COLUMN IF NOT EXISTS remind BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE cellar_bottles ADD COLUMN IF NOT EXISTS photo_thumb_key TEXT;
+ALTER TABLE cellar_bottles ADD COLUMN IF NOT EXISTS photo_front_key TEXT;
+ALTER TABLE cellar_bottles ADD COLUMN IF NOT EXISTS photo_back_key TEXT;
 
 CREATE INDEX IF NOT EXISTS idx_cellar_device_created
     ON cellar_bottles (device_id, created_at DESC);

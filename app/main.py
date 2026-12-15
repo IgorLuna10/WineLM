@@ -128,9 +128,11 @@ app.add_middleware(
 from app.api.routes import router
 from app.auth.routes import auth_router
 from app.billing.routes import billing_router
+from app.features.routes import features_router
 app.include_router(router)
 app.include_router(auth_router)
 app.include_router(billing_router)
+app.include_router(features_router)
 
 
 @app.get("/healthz", tags=["system"])

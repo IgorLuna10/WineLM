@@ -22,6 +22,14 @@ class DeviceAlreadyClaimedError(Exception):
     """Raised when a device's guest data has already been claimed by another user."""
 
 
+class RevisionConflictError(Exception):
+    """Raised when an optimistic concurrency If-Match rev header is stale (§F04)."""
+
+    def __init__(self, current_rev: int):
+        super().__init__(f"Stale revision (current rev={current_rev})")
+        self.current_rev = current_rev
+
+
 def _pg_owner_clause(device_id: Optional[str], user_id: Optional[str]) -> Tuple[str, List[Any]]:
     if user_id:
         return "user_id = %s", [user_id]
@@ -82,6 +90,14 @@ class PostgresUserStore:
             tags = []
         d["tags"] = [str(t)[:40] for t in tags if t]
         d["status"] = d.get("status") or "in_cellar"
+        d["rev"] = int(d.get("rev") or 1)
+        d["remind"] = bool(d.get("remind"))
+        raw_profile = d.get("profile_json")
+        if isinstance(raw_profile, str):
+            try:
+                d["profile_json"] = json.loads(raw_profile)
+            except Exception:
+                d["profile_json"] = None
         d["drink_status"] = derive_drink_status(
             d.get("drink_from_year"),
             d.get("drink_to_year"),
@@ -420,15 +436,20 @@ class PostgresUserStore:
                         id, device_id, user_id, wine_id, updated_at, canonical_producer, canonical_wine_name,
                         cuvee, vintage, appellation, wine_type, bottle_count, storage_location,
                         user_notes, drink_window, drink_from_year, drink_to_year, peak_year,
-                        status, tags_json
+                        status, tags_json, rev, profile_json, purchase_price, purchase_currency,
+                        purchase_date, purchase_place, rating, remind,
+                        photo_thumb_key, photo_front_key, photo_back_key
                     ) VALUES (
                         %s, %s, %s, %s, NOW(), %s, %s,
                         %s, %s, %s, %s, %s, %s,
                         %s, %s, %s, %s, %s,
-                        %s, %s::jsonb
+                        %s, %s::jsonb, 1, %s::jsonb, %s, %s,
+                        %s, %s, %s, %s,
+                        %s, %s, %s
                     )
                     ON CONFLICT (id) DO UPDATE SET
                         updated_at = NOW(),
+                        rev = cellar_bottles.rev + 1,
                         bottle_count = EXCLUDED.bottle_count,
                         storage_location = EXCLUDED.storage_location,
                         user_notes = EXCLUDED.user_notes,
@@ -456,6 +477,16 @@ class PostgresUserStore:
                         bottle.get("peak_year"),
                         status,
                         json.dumps(tags),
+                        json.dumps(bottle.get("profile_json")) if bottle.get("profile_json") is not None else None,
+                        bottle.get("purchase_price"),
+                        bottle.get("purchase_currency"),
+                        bottle.get("purchase_date"),
+                        bottle.get("purchase_place"),
+                        bottle.get("rating"),
+                        bool(bottle.get("remind", False)),
+                        bottle.get("photo_thumb_key"),
+                        bottle.get("photo_front_key"),
+                        bottle.get("photo_back_key"),
                     ),
                 )
                 saved = cur.fetchone()
@@ -505,10 +536,13 @@ class PostgresUserStore:
         device_id: Optional[str],
         updates: Dict[str, Any],
         user_id: Optional[str] = None,
+        expected_rev: Optional[int] = None,
     ) -> Optional[Dict[str, Any]]:
         allowed = {
             "bottle_count", "storage_location", "user_notes", "drink_window",
             "drink_from_year", "drink_to_year", "peak_year", "status", "tags",
+            "purchase_price", "purchase_currency", "purchase_date", "purchase_place",
+            "rating", "remind", "photo_thumb_key", "photo_front_key", "photo_back_key",
         }
         set_parts: List[str] = []
         values: List[Any] = []
@@ -519,6 +553,9 @@ class PostgresUserStore:
                 clean_tags = [str(t).strip()[:40] for t in (v or []) if str(t).strip()][:15]
                 set_parts.append("tags_json = %s::jsonb")
                 values.append(json.dumps(clean_tags))
+            elif k == "remind":
+                set_parts.append("remind = %s")
+                values.append(bool(v))
             else:
                 set_parts.append(f"{k} = %s")
                 values.append(v)
@@ -526,14 +563,21 @@ class PostgresUserStore:
         where_owner, owner_params = _pg_owner_clause(device_id, user_id)
         with self._connect() as con:
             with con.cursor() as cur:
+                cur.execute(
+                    f"SELECT * FROM cellar_bottles WHERE id = %s AND {where_owner} FOR UPDATE",
+                    (bottle_id, *owner_params),
+                )
+                existing = cur.fetchone()
+                if not existing:
+                    return None
+                current_rev = int(existing.get("rev") or 1)
+                if expected_rev is not None and current_rev != expected_rev:
+                    con.rollback()
+                    raise RevisionConflictError(current_rev)
                 if not set_parts:
-                    cur.execute(
-                        f"SELECT * FROM cellar_bottles WHERE id = %s AND {where_owner}",
-                        (bottle_id, *owner_params),
-                    )
-                    row = cur.fetchone()
-                    return self._hydrate_cellar_row(row) if row else None
+                    return self._hydrate_cellar_row(existing)
 
+                set_parts.append("rev = rev + 1")
                 set_parts.append("updated_at = NOW()")
                 values.extend([bottle_id, *owner_params])
                 cur.execute(

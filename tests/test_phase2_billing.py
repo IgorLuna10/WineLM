@@ -186,10 +186,10 @@ def test_guest_scan_quota_idempotency_and_refine_of():
     limiter._storage.reset()
 
 
-def test_spend_circuit_breaker_priority_order(monkeypatch):
-    from app.api.routes import get_db
+def test_spend_circuit_breaker_priority_order(monkeypatch, tmp_path):
+    from app.data.db import SqliteWineDatabase
 
-    db = get_db()
+    db = SqliteWineDatabase(user_db_path=tmp_path / "spend.sqlite")
     monkeypatch.setenv("DAILY_SPEND_USD_CAP", "1.00")
     monkeypatch.setenv("PAID_PRIORITY_THRESHOLD", "0.8")
 

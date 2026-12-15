@@ -48,6 +48,7 @@ from app.schemas.cellar import (
 )
 from app.pipeline.orchestrator import WinePipeline
 from app.data.db import SqliteWineDatabase
+from app.data.postgres_store import RevisionConflictError
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -521,16 +522,35 @@ def update_bottle_in_cellar(
     request: Request,
     bottle_id: str,
     patch: CellarBottleUpdate,
+    if_match: Optional[str] = Header(default=None),
     principal: Principal = Depends(get_principal),
     db: SqliteWineDatabase = Depends(get_db),
 ):
-    """Updates quantity, location, notes, tags, or drink window for a cellar bottle."""
-    updated = db.update_cellar_bottle(
-        bottle_id=bottle_id,
-        device_id=principal.device_id,
-        user_id=principal.user_id,
-        updates=patch.model_dump(exclude_unset=True),
-    )
+    """Updates cellar bottle fields with optional If-Match optimistic rev check (§F04)."""
+    expected_rev: Optional[int] = None
+    if if_match is not None and if_match.strip():
+        raw_rev = if_match.strip().strip('"').lstrip("W/").strip('"')
+        try:
+            expected_rev = int(raw_rev)
+        except ValueError:
+            raise AppError(400, "invalid_if_match", "If-Match header must be an integer revision.")
+
+    try:
+        updated = db.update_cellar_bottle(
+            bottle_id=bottle_id,
+            device_id=principal.device_id,
+            user_id=principal.user_id,
+            updates=patch.model_dump(exclude_unset=True),
+            expected_rev=expected_rev,
+        )
+    except RevisionConflictError as exc:
+        raise AppError(
+            409,
+            "conflict",
+            "This bottle was updated elsewhere. Refresh and try again.",
+            rev=exc.current_rev,
+        ) from exc
+
     if not updated:
         raise HTTPException(status_code=404, detail=f"Bottle '{bottle_id}' not found in cellar.")
     return updated

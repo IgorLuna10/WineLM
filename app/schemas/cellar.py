@@ -22,6 +22,16 @@ class CellarBottleCreate(BaseModel):
     peak_year: Optional[int] = Field(default=None, ge=1900, le=2150)
     status: str = Field(default="in_cellar", pattern="^(in_cellar|consumed|wishlist)$")
     tags: List[str] = Field(default_factory=list, max_length=15)
+    profile_json: Optional[Dict[str, object]] = None
+    purchase_price: Optional[float] = Field(default=None, ge=0, le=1000000)
+    purchase_currency: Optional[str] = Field(default=None, max_length=8)
+    purchase_date: Optional[str] = Field(default=None, max_length=32)
+    purchase_place: Optional[str] = Field(default=None, max_length=200)
+    rating: Optional[float] = Field(default=None, ge=0.5, le=5.0)
+    remind: bool = False
+    photo_thumb_key: Optional[str] = Field(default=None, max_length=300)
+    photo_front_key: Optional[str] = Field(default=None, max_length=300)
+    photo_back_key: Optional[str] = Field(default=None, max_length=300)
 
 
 class CellarBottleUpdate(BaseModel):
@@ -34,6 +44,15 @@ class CellarBottleUpdate(BaseModel):
     peak_year: Optional[int] = Field(default=None, ge=1900, le=2150)
     status: Optional[str] = Field(default=None, pattern="^(in_cellar|consumed|wishlist)$")
     tags: Optional[List[str]] = Field(default=None, max_length=15)
+    purchase_price: Optional[float] = Field(default=None, ge=0, le=1000000)
+    purchase_currency: Optional[str] = Field(default=None, max_length=8)
+    purchase_date: Optional[str] = Field(default=None, max_length=32)
+    purchase_place: Optional[str] = Field(default=None, max_length=200)
+    rating: Optional[float] = Field(default=None, ge=0.5, le=5.0)
+    remind: Optional[bool] = None
+    photo_thumb_key: Optional[str] = Field(default=None, max_length=300)
+    photo_front_key: Optional[str] = Field(default=None, max_length=300)
+    photo_back_key: Optional[str] = Field(default=None, max_length=300)
 
 
 class CellarBottleResponse(BaseModel):
@@ -55,6 +74,17 @@ class CellarBottleResponse(BaseModel):
     status: str = "in_cellar"
     tags: List[str] = Field(default_factory=list)
     drink_status: str = "unknown"
+    rev: int = 1
+    profile_json: Optional[Dict[str, object]] = None
+    purchase_price: Optional[float] = None
+    purchase_currency: Optional[str] = None
+    purchase_date: Optional[str] = None
+    purchase_place: Optional[str] = None
+    rating: Optional[float] = None
+    remind: bool = False
+    photo_thumb_key: Optional[str] = None
+    photo_front_key: Optional[str] = None
+    photo_back_key: Optional[str] = None
     created_at: Optional[str] = None
     updated_at: Optional[str] = None
 

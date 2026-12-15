@@ -1,0 +1,252 @@
+{
+  "dishes": [
+    {
+      "tag": "red_meat",
+      "labels": { "en": "Red Meat & Steak", "fr": "Viande rouge & Steak", "pt": "Carne Vermelha" },
+      "preferred_types": ["red"],
+      "avoid_types": ["sweet", "sparkling"],
+      "target_structure": { "acidity": [3, 5], "tannin": [4, 5], "body": [4, 5], "sweetness": [1, 1] },
+      "why_template": "Firm tannins and full body cut cleanly through grilled protein and marbling.",
+      "fallback_styles": [
+        {
+          "label": "Left-Bank Bordeaux or Cabernet Sauvignon",
+          "wine_type": "red",
+          "grapes": ["Cabernet Sauvignon", "Merlot"],
+          "example_appellations": ["Pauillac", "Saint-Julien", "Napa Valley"],
+          "serve_temp_c": "16–18°C",
+          "why": "Structured tannins bind to protein while dark fruit matches char."
+        },
+        {
+          "label": "Northern Rhône Syrah or Barolo",
+          "wine_type": "red",
+          "grapes": ["Syrah", "Nebbiolo"],
+          "example_appellations": ["Côte-Rôtie", "Barolo"],
+          "serve_temp_c": "16–18°C",
+          "why": "Savory pepper and brisk acidity lift rich sear and jus."
+        }
+      ]
+    },
+    {
+      "tag": "shellfish",
+      "labels": { "en": "Oysters & Shellfish", "fr": "Huîtres & Crustacés", "pt": "Ostras & Frutos do Mar" },
+      "preferred_types": ["white", "sparkling"],
+      "avoid_types": ["red", "fortified"],
+      "target_structure": { "acidity": [4, 5], "tannin": [1, 1], "body": [1, 2], "sweetness": [1, 2] },
+      "why_template": "Zesty, high acidity and zero tannin brighten delicate briny shellfish without metallic clash.",
+      "fallback_styles": [
+        {
+          "label": "Crisp Mineral Coastal White",
+          "wine_type": "white",
+          "grapes": ["Melon de Bourgogne", "Chardonnay", "Vermentino"],
+          "example_appellations": ["Muscadet Sèvre et Maine", "Chablis", "Île de Beauté"],
+          "serve_temp_c": "8–10°C",
+          "why": "Saline minerality and razor-sharp acidity mirror oyster brine."
+        },
+        {
+          "label": "Brut Champagne or Crémant",
+          "wine_type": "sparkling",
+          "grapes": ["Chardonnay", "Pinot Noir"],
+          "example_appellations": ["Champagne Blanc de Blancs", "Crémant de Loire"],
+          "serve_temp_c": "7–9°C",
+          "why": "Fine bubbles and chalky acidity refresh the palate between bites."
+        }
+      ]
+    },
+    {
+      "tag": "fish",
+      "labels": { "en": "Grilled or Roasted Fish", "fr": "Poisson", "pt": "Peixe" },
+      "preferred_types": ["white", "rose", "sparkling"],
+      "avoid_types": ["fortified", "sweet"],
+      "target_structure": { "acidity": [3, 5], "tannin": [1, 2], "body": [2, 3], "sweetness": [1, 2] },
+      "why_template": "Bright acidity lifts delicate fish oils while supple texture never overwhelms flaky flesh.",
+      "fallback_styles": [
+        {
+          "label": "Dry Textured White",
+          "wine_type": "white",
+          "grapes": ["Chardonnay", "Chenin Blanc", "Vermentino"],
+          "example_appellations": ["Meursault", "Sancerre", "Rías Baixas"],
+          "serve_temp_c": "10–12°C",
+          "why": "Citrus freshness and gentle lees weight complement butter or olive oil."
+        }
+      ]
+    },
+    {
+      "tag": "poultry",
+      "labels": { "en": "Roast Poultry", "fr": "Volaille rôtie", "pt": "Aves Assadas" },
+      "preferred_types": ["white", "red", "rose"],
+      "avoid_types": ["sweet"],
+      "target_structure": { "acidity": [3, 4], "tannin": [2, 3], "body": [2, 4], "sweetness": [1, 2] },
+      "why_template": "Medium weight and balanced acidity match tender poultry and roasted skin without overpowering.",
+      "fallback_styles": [
+        {
+          "label": "Silky Pinot Noir or Cru Beaujolais",
+          "wine_type": "red",
+          "grapes": ["Pinot Noir", "Gamay"],
+          "example_appellations": ["Bourgogne", "Morgon", "Willamette Valley"],
+          "serve_temp_c": "14–16°C",
+          "why": "Supple tannins and bright red fruit flatter roasted herbs and poultry fat."
+        },
+        {
+          "label": "Barrel-Aged White Burgundy",
+          "wine_type": "white",
+          "grapes": ["Chardonnay"],
+          "example_appellations": ["Pouilly-Fuissé", "Mercurey Blanc"],
+          "serve_temp_c": "11–13°C",
+          "why": "Creamy texture pairs effortlessly with pan jus and roasted garlic."
+        }
+      ]
+    },
+    {
+      "tag": "pasta",
+      "labels": { "en": "Pasta & Risotto", "fr": "Pâtes & Risotto", "pt": "Massas & Risoto" },
+      "preferred_types": ["red", "white", "rose"],
+      "avoid_types": ["sweet", "fortified"],
+      "target_structure": { "acidity": [4, 5], "tannin": [2, 4], "body": [2, 4], "sweetness": [1, 2] },
+      "why_template": "High natural acidity keeps tomato or creamy sauces vibrant and mouth-watering.",
+      "fallback_styles": [
+        {
+          "label": "High-Acid Italian Red",
+          "wine_type": "red",
+          "grapes": ["Sangiovese", "Barbera"],
+          "example_appellations": ["Chianti Classico", "Barbera d'Alba"],
+          "serve_temp_c": "15–17°C",
+          "why": "Tangy cherry acidity matches tomato sauce and aged parmesan."
+        }
+      ]
+    },
+    {
+      "tag": "pizza",
+      "labels": { "en": "Pizza", "fr": "Pizza", "pt": "Pizza" },
+      "preferred_types": ["red", "rose", "sparkling"],
+      "avoid_types": ["sweet", "fortified"],
+      "target_structure": { "acidity": [4, 5], "tannin": [2, 3], "body": [2, 3], "sweetness": [1, 2] },
+      "why_template": "Lively acidity slices through melted mozzarella and tangy tomato sauce.",
+      "fallback_styles": [
+        {
+          "label": "Juicy Sangiovese or Dry Rosé",
+          "wine_type": "red",
+          "grapes": ["Sangiovese", "Grenache", "Syrah"],
+          "example_appellations": ["Chianti", "Côtes de Provence"],
+          "serve_temp_c": "14–16°C",
+          "why": "Fresh fruit and crisp acidity refresh between cheesy slices."
+        }
+      ]
+    },
+    {
+      "tag": "cheese",
+      "labels": { "en": "Cheese Board", "fr": "Fromages", "pt": "Queijos" },
+      "preferred_types": ["white", "red", "sparkling", "sweet", "fortified"],
+      "avoid_types": [],
+      "target_structure": { "acidity": [3, 5], "tannin": [1, 3], "body": [3, 4], "sweetness": [1, 4] },
+      "why_template": "Acidity and aromatic depth balance rich dairy fat and aged saltiness.",
+      "fallback_styles": [
+        {
+          "label": "Aromatic Dry White or Off-Dry Chenin",
+          "wine_type": "white",
+          "grapes": ["Sauvignon Blanc", "Chenin Blanc", "Chardonnay"],
+          "example_appellations": ["Sancerre", "Vouvray", "Jura"],
+          "serve_temp_c": "10–12°C",
+          "why": "Whites pair more broadly across goat, brie, and aged Comté than heavy tannic reds."
+        }
+      ]
+    },
+    {
+      "tag": "charcuterie",
+      "labels": { "en": "Charcuterie & Tapas", "fr": "Charcuterie", "pt": "Frios & Embutidos" },
+      "preferred_types": ["red", "rose", "sparkling"],
+      "avoid_types": ["sweet"],
+      "target_structure": { "acidity": [3, 5], "tannin": [1, 3], "body": [2, 3], "sweetness": [1, 2] },
+      "why_template": "Vibrant fruit and light-to-medium tannins cleanse cured pork fat without bitterness.",
+      "fallback_styles": [
+        {
+          "label": "Cru Beaujolais or Loire Cabernet Franc",
+          "wine_type": "red",
+          "grapes": ["Gamay", "Cabernet Franc"],
+          "example_appellations": ["Fleurie", "Chinon"],
+          "serve_temp_c": "13–15°C",
+          "why": "Served slightly chilled, crunchy red berry acidity cuts cured meats cleanly."
+        }
+      ]
+    },
+    {
+      "tag": "spicy",
+      "labels": { "en": "Spicy Asian / Curry", "fr": "Cuisine épicée", "pt": "Comida Apimentada" },
+      "preferred_types": ["white", "rose", "sparkling"],
+      "avoid_types": ["red", "fortified"],
+      "target_structure": { "acidity": [4, 5], "tannin": [1, 1], "body": [1, 3], "sweetness": [2, 4] },
+      "why_template": "Chilled aromatics, crisp acidity, and a touch of sweetness soothe chili heat without tannin clash.",
+      "fallback_styles": [
+        {
+          "label": "Off-Dry Riesling or Gewürztraminer",
+          "wine_type": "white",
+          "grapes": ["Riesling", "Gewürztraminer"],
+          "example_appellations": ["Mosel Kabinett", "Alsace"],
+          "serve_temp_c": "8–10°C",
+          "why": "Low alcohol and subtle residual sweetness tame spice while lime acidity refreshes."
+        },
+        {
+          "label": "Crisp Dry Rosé",
+          "wine_type": "rose",
+          "grapes": ["Grenache", "Cinsault"],
+          "example_appellations": ["Côtes de Provence", "Tavel"],
+          "serve_temp_c": "8–10°C",
+          "why": "Zero tannin and cool berry freshness pair smoothly with aromatic heat."
+        }
+      ]
+    },
+    {
+      "tag": "vegetarian",
+      "labels": { "en": "Roasted Vegetables & Mushrooms", "fr": "Végétarien & Champignons", "pt": "Vegetariano" },
+      "preferred_types": ["white", "red", "rose"],
+      "avoid_types": ["fortified"],
+      "target_structure": { "acidity": [3, 5], "tannin": [1, 3], "body": [2, 3], "sweetness": [1, 2] },
+      "why_template": "Earthy aromatics and crisp acidity harmonize with caramelized vegetables and herbs.",
+      "fallback_styles": [
+        {
+          "label": "Earthy Pinot Noir or Crisp Sauvignon Blanc",
+          "wine_type": "red",
+          "grapes": ["Pinot Noir", "Sauvignon Blanc"],
+          "example_appellations": ["Bourgogne", "Sancerre"],
+          "serve_temp_c": "14–16°C",
+          "why": "Savory forest-floor notes flatter roasted mushrooms and root vegetables."
+        }
+      ]
+    },
+    {
+      "tag": "salad",
+      "labels": { "en": "Fresh Salads & Herbs", "fr": "Salades & Herbes", "pt": "Saladas" },
+      "preferred_types": ["white", "rose", "sparkling"],
+      "avoid_types": ["red", "fortified", "sweet"],
+      "target_structure": { "acidity": [4, 5], "tannin": [1, 1], "body": [1, 2], "sweetness": [1, 2] },
+      "why_template": "High, crisp acidity stands up to citrus or vinegar dressings without tasting flat.",
+      "fallback_styles": [
+        {
+          "label": "Zesty Sauvignon Blanc or Vermentino",
+          "wine_type": "white",
+          "grapes": ["Sauvignon Blanc", "Vermentino"],
+          "example_appellations": ["Sancerre", "Marlborough", "Vermentino di Sardegna"],
+          "serve_temp_c": "8–10°C",
+          "why": "Herbal, citrusy snap matches vinaigrette and crisp greens."
+        }
+      ]
+    },
+    {
+      "tag": "dessert",
+      "labels": { "en": "Dessert & Fruit Tarts", "fr": "Desserts", "pt": "Sobremesas" },
+      "preferred_types": ["sweet", "fortified", "sparkling"],
+      "avoid_types": ["red", "white"],
+      "target_structure": { "acidity": [3, 5], "tannin": [1, 2], "body": [3, 5], "sweetness": [4, 5] },
+      "why_template": "The wine matches or exceeds dessert sweetness so the finish stays lush rather than sour.",
+      "fallback_styles": [
+        {
+          "label": "Sauternes, Late-Harvest Riesling or Tawny Port",
+          "wine_type": "sweet",
+          "grapes": ["Sémillon", "Riesling", "Touriga Nacional"],
+          "example_appellations": ["Sauternes", "Tokaji", "Douro (Port)"],
+          "serve_temp_c": "8–12°C",
+          "why": "Honeyed richness balanced by bright acidity elevates pastry, fruit, and chocolate."
+        }
+      ]
+    }
+  ]
+}

@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional, Dict, Any, List, Tuple
 from app.pipeline.drink_window import derive_drink_status
-from app.data.postgres_store import DeviceAlreadyClaimedError
+from app.data.postgres_store import DeviceAlreadyClaimedError, RevisionConflictError
 
 DEFAULT_CATALOG_DB_PATH = Path(__file__).resolve().parent / "wines.sqlite"
 DEFAULT_USER_DB_PATH = Path(__file__).resolve().parent / "userdata.sqlite"
@@ -212,7 +212,18 @@ class SqliteWineDatabase:
                     drink_to_year INTEGER,
                     peak_year INTEGER,
                     status TEXT NOT NULL DEFAULT 'in_cellar',
-                    tags_json TEXT DEFAULT '[]'
+                    tags_json TEXT DEFAULT '[]',
+                    rev INTEGER NOT NULL DEFAULT 1,
+                    profile_json TEXT,
+                    purchase_price REAL,
+                    purchase_currency TEXT,
+                    purchase_date TEXT,
+                    purchase_place TEXT,
+                    rating REAL,
+                    remind INTEGER NOT NULL DEFAULT 0,
+                    photo_thumb_key TEXT,
+                    photo_front_key TEXT,
+                    photo_back_key TEXT
                 )
             """)
             cur.execute("CREATE INDEX IF NOT EXISTS idx_cellar_producer ON cellar_bottles(canonical_producer)")
@@ -354,6 +365,17 @@ class SqliteWineDatabase:
                 "peak_year": "INTEGER",
                 "status": "TEXT NOT NULL DEFAULT 'in_cellar'",
                 "tags_json": "TEXT DEFAULT '[]'",
+                "rev": "INTEGER NOT NULL DEFAULT 1",
+                "profile_json": "TEXT",
+                "purchase_price": "REAL",
+                "purchase_currency": "TEXT",
+                "purchase_date": "TEXT",
+                "purchase_place": "TEXT",
+                "rating": "REAL",
+                "remind": "INTEGER NOT NULL DEFAULT 0",
+                "photo_thumb_key": "TEXT",
+                "photo_front_key": "TEXT",
+                "photo_back_key": "TEXT",
             }
             for col_name, col_def in cellar_v2_cols.items():
                 if cols and col_name not in cols:
@@ -822,6 +844,14 @@ class SqliteWineDatabase:
                 tags = []
         d["tags"] = [str(t)[:40] for t in tags if t]
         d["status"] = d.get("status") or "in_cellar"
+        d["rev"] = int(d.get("rev") or 1)
+        d["remind"] = bool(d.get("remind"))
+        raw_profile = d.get("profile_json")
+        if isinstance(raw_profile, str):
+            try:
+                d["profile_json"] = json.loads(raw_profile)
+            except Exception:
+                d["profile_json"] = None
         d["drink_status"] = derive_drink_status(
             d.get("drink_from_year"),
             d.get("drink_to_year"),
@@ -851,8 +881,11 @@ class SqliteWineDatabase:
                     id, device_id, user_id, wine_id, updated_at, canonical_producer, canonical_wine_name,
                     cuvee, vintage, appellation, wine_type,
                     bottle_count, storage_location, user_notes, drink_window,
-                    drink_from_year, drink_to_year, peak_year, status, tags_json
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    drink_from_year, drink_to_year, peak_year, status, tags_json,
+                    rev, profile_json, purchase_price, purchase_currency,
+                    purchase_date, purchase_place, rating, remind,
+                    photo_thumb_key, photo_front_key, photo_back_key
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
                 bottle_id,
                 device_id or "account",
@@ -874,6 +907,17 @@ class SqliteWineDatabase:
                 bottle.get("peak_year"),
                 status,
                 json.dumps(tags),
+                1,
+                json.dumps(bottle.get("profile_json")) if bottle.get("profile_json") is not None else None,
+                bottle.get("purchase_price"),
+                bottle.get("purchase_currency"),
+                bottle.get("purchase_date"),
+                bottle.get("purchase_place"),
+                bottle.get("rating"),
+                1 if bottle.get("remind") else 0,
+                bottle.get("photo_thumb_key"),
+                bottle.get("photo_front_key"),
+                bottle.get("photo_back_key"),
             ))
             con.commit()
             cur.execute(f"SELECT * FROM cellar_bottles WHERE id = ? AND {where_owner}", (bottle_id, *owner_params))
@@ -929,13 +973,18 @@ class SqliteWineDatabase:
         device_id: Optional[str],
         updates: Dict[str, Any],
         user_id: Optional[str] = None,
+        expected_rev: Optional[int] = None,
     ) -> Optional[Dict[str, Any]]:
-        """Partially updates a cellar bottle owned by principal."""
+        """Partially updates a cellar bottle owned by principal, enforcing optional If-Match rev."""
         if self._pg_store is not None:
-            return self._pg_store.update_cellar_bottle(bottle_id, device_id, updates, user_id=user_id)
+            return self._pg_store.update_cellar_bottle(
+                bottle_id, device_id, updates, user_id=user_id, expected_rev=expected_rev
+            )
         allowed = {
             "bottle_count", "storage_location", "user_notes", "drink_window",
             "drink_from_year", "drink_to_year", "peak_year", "status", "tags",
+            "purchase_price", "purchase_currency", "purchase_date", "purchase_place",
+            "rating", "remind", "photo_thumb_key", "photo_front_key", "photo_back_key",
         }
         set_parts: List[str] = []
         values: List[Any] = []
@@ -946,31 +995,35 @@ class SqliteWineDatabase:
                 clean_tags = [str(t).strip()[:40] for t in (v or []) if str(t).strip()][:15]
                 set_parts.append("tags_json = ?")
                 values.append(json.dumps(clean_tags))
+            elif k == "remind":
+                set_parts.append("remind = ?")
+                values.append(1 if v else 0)
             else:
                 set_parts.append(f"{k} = ?")
                 values.append(v)
 
         where_owner, owner_params = _sqlite_owner_clause(device_id, user_id)
-        if not set_parts:
-            with self.get_user_connection() as con:
-                cur = con.cursor()
-                cur.execute(f"SELECT * FROM cellar_bottles WHERE id = ? AND {where_owner}", (bottle_id, *owner_params))
-                row = cur.fetchone()
-                return self._hydrate_cellar_row(row) if row else None
-
-        set_parts.append("updated_at = ?")
-        values.append(datetime.now(timezone.utc).isoformat())
-        values.extend([bottle_id, *owner_params])
-
         with self.get_user_connection() as con:
             cur = con.cursor()
+            cur.execute(f"SELECT * FROM cellar_bottles WHERE id = ? AND {where_owner}", (bottle_id, *owner_params))
+            existing = cur.fetchone()
+            if not existing:
+                return None
+            current_rev = int(existing["rev"] or 1)
+            if expected_rev is not None and current_rev != expected_rev:
+                raise RevisionConflictError(current_rev)
+            if not set_parts:
+                return self._hydrate_cellar_row(existing)
+
+            set_parts.append("rev = rev + 1")
+            set_parts.append("updated_at = ?")
+            values.append(datetime.now(timezone.utc).isoformat())
+            values.extend([bottle_id, *owner_params])
             cur.execute(
                 f"UPDATE cellar_bottles SET {', '.join(set_parts)} WHERE id = ? AND {where_owner}",
                 tuple(values),
             )
             con.commit()
-            if cur.rowcount == 0:
-                return None
             cur.execute(f"SELECT * FROM cellar_bottles WHERE id = ? AND {where_owner}", (bottle_id, *owner_params))
             row = cur.fetchone()
             return self._hydrate_cellar_row(row) if row else None
