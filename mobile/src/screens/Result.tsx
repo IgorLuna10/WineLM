@@ -8,6 +8,8 @@ import { hapticPrimary, hapticSuccess, hapticTap } from '../lib/haptics';
 import Ring, { describeStructureScore } from '../design/components/Ring';
 import DrinkWindowArc from '../design/components/DrinkWindowArc';
 import TraceabilitySheet from '../design/components/TraceabilitySheet';
+import ServeSheet from '../design/components/ServeSheet';
+import { shareWineCard } from '../lib/shareCard';
 import {
   WineGlassIcon,
   ThermometerIcon,
@@ -49,6 +51,8 @@ export default function Result() {
   const [selectedMetric, setSelectedMetric] = useState<{ label: string; val: number } | null>(null);
   const [pairingTab, setPairingTab] = useState<'recommended' | 'avoid'>('recommended');
   const [traceOpen, setTraceOpen] = useState(false);
+  const [serveOpen, setServeOpen] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const [uncertaintiesOpen, setUncertaintiesOpen] = useState(false);
 
   if (!result) {
@@ -86,6 +90,13 @@ export default function Result() {
         drink_from_year: drinking_guide?.drink_window?.drink_from_year ?? undefined,
         drink_to_year: drinking_guide?.drink_window?.drink_to_year ?? undefined,
         peak_year: drinking_guide?.drink_window?.peak_year ?? undefined,
+        profile_json: tasting_notes?.structure
+          ? {
+              structure: tasting_notes.structure,
+              serving_temp: drinking_guide?.temperature,
+              decanting: drinking_guide?.decanting,
+            }
+          : undefined,
         user_notes: 'Scanned with WineLM',
       });
       setSaved(true);
@@ -626,6 +637,42 @@ export default function Result() {
         </section>
       )}
 
+      {/* Action Row: Plan my serving (F07) & Share card (F14) */}
+      <div className="grid grid-cols-2 gap-2.5">
+        {drinking_guide && (
+          <button
+            type="button"
+            onClick={() => {
+              void hapticTap();
+              setServeOpen(true);
+            }}
+            className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-wine px-4 py-3 text-xs font-bold text-white shadow-[0_8px_24px_rgba(179,37,82,0.4)] hover:bg-wine-dark active:scale-[0.98]"
+          >
+            <span>Plan my serving</span>
+          </button>
+        )}
+        <button
+          type="button"
+          disabled={sharing}
+          onClick={async () => {
+            setSharing(true);
+            void hapticTap();
+            try {
+              await shareWineCard(result);
+            } catch {
+              // Ignore cancelled share
+            } finally {
+              setSharing(false);
+            }
+          }}
+          className={`flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-white/12 bg-surface px-4 py-3 text-xs font-semibold text-[#F6EFEA] hover:bg-surface-2 active:scale-[0.98] disabled:opacity-50 ${
+            !drinking_guide ? 'col-span-2' : ''
+          }`}
+        >
+          <span>{sharing ? 'Preparing card…' : 'Share wine card'}</span>
+        </button>
+      </div>
+
       <button
         type="button"
         onClick={() => nav('/')}
@@ -634,6 +681,19 @@ export default function Result() {
         <ScanIcon className="h-4 w-4 text-wine-light" />
         <span>Scan another bottle</span>
       </button>
+
+      <ServeSheet
+        isOpen={serveOpen}
+        onClose={() => setServeOpen(false)}
+        wineTitle={summary.headline}
+        targetMinC={drinking_guide?.temperature?.min_c ?? 14}
+        targetMaxC={drinking_guide?.temperature?.max_c ?? 16}
+        decantMinutes={
+          drinking_guide?.decanting?.recommended
+            ? (drinking_guide.decanting.duration_minutes ?? 30)
+            : 0
+        }
+      />
 
       <TraceabilitySheet
         isOpen={traceOpen}

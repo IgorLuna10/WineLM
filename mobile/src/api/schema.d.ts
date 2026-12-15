@@ -150,7 +150,7 @@ export interface paths {
         head?: never;
         /**
          * Update Bottle In Cellar
-         * @description Updates quantity, location, notes, tags, or drink window for a cellar bottle.
+         * @description Updates cellar bottle fields with optional If-Match optimistic rev check (§F04).
          */
         patch: operations["update_bottle_in_cellar_api_v1_cellar__bottle_id__patch"];
         trace?: never;
@@ -443,6 +443,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tonight/dishes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Tonight Dishes
+         * @description Returns the 12 curated dish tags with EN/FR/PT labels.
+         */
+        get: operations["get_tonight_dishes_api_v1_tonight_dishes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tonight": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Tonight
+         * @description Deterministic wine matcher for tonight's dinner (F08 Cellar -> Dish / F09 Dish -> Styles).
+         */
+        post: operations["post_tonight_api_v1_tonight_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/photos/upload-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Photo Upload Url
+         * @description Issues a short-lived signed upload URL for private label photos (F05).
+         */
+        post: operations["post_photo_upload_url_api_v1_photos_upload_url_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/healthz": {
         parameters: {
             query?: never;
@@ -569,6 +629,31 @@ export interface components {
             status: string;
             /** Tags */
             tags?: string[];
+            /** Profile Json */
+            profile_json?: {
+                [key: string]: unknown;
+            } | null;
+            /** Purchase Price */
+            purchase_price?: number | null;
+            /** Purchase Currency */
+            purchase_currency?: string | null;
+            /** Purchase Date */
+            purchase_date?: string | null;
+            /** Purchase Place */
+            purchase_place?: string | null;
+            /** Rating */
+            rating?: number | null;
+            /**
+             * Remind
+             * @default false
+             */
+            remind: boolean;
+            /** Photo Thumb Key */
+            photo_thumb_key?: string | null;
+            /** Photo Front Key */
+            photo_front_key?: string | null;
+            /** Photo Back Key */
+            photo_back_key?: string | null;
         };
         /** CellarBottleResponse */
         CellarBottleResponse: {
@@ -617,6 +702,36 @@ export interface components {
              * @default unknown
              */
             drink_status: string;
+            /**
+             * Rev
+             * @default 1
+             */
+            rev: number;
+            /** Profile Json */
+            profile_json?: {
+                [key: string]: unknown;
+            } | null;
+            /** Purchase Price */
+            purchase_price?: number | null;
+            /** Purchase Currency */
+            purchase_currency?: string | null;
+            /** Purchase Date */
+            purchase_date?: string | null;
+            /** Purchase Place */
+            purchase_place?: string | null;
+            /** Rating */
+            rating?: number | null;
+            /**
+             * Remind
+             * @default false
+             */
+            remind: boolean;
+            /** Photo Thumb Key */
+            photo_thumb_key?: string | null;
+            /** Photo Front Key */
+            photo_front_key?: string | null;
+            /** Photo Back Key */
+            photo_back_key?: string | null;
             /** Created At */
             created_at?: string | null;
             /** Updated At */
@@ -642,6 +757,24 @@ export interface components {
             status?: string | null;
             /** Tags */
             tags?: string[] | null;
+            /** Purchase Price */
+            purchase_price?: number | null;
+            /** Purchase Currency */
+            purchase_currency?: string | null;
+            /** Purchase Date */
+            purchase_date?: string | null;
+            /** Purchase Place */
+            purchase_place?: string | null;
+            /** Rating */
+            rating?: number | null;
+            /** Remind */
+            remind?: boolean | null;
+            /** Photo Thumb Key */
+            photo_thumb_key?: string | null;
+            /** Photo Front Key */
+            photo_front_key?: string | null;
+            /** Photo Back Key */
+            photo_back_key?: string | null;
         };
         /** CellarStatsResponse */
         CellarStatsResponse: {
@@ -1028,6 +1161,18 @@ export interface components {
              */
             units: "metric" | "imperial";
         };
+        /** PhotoUploadUrlRequest */
+        PhotoUploadUrlRequest: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "thumb" | "front" | "back";
+            /** Content Type */
+            content_type: string;
+            /** Bytes */
+            bytes: number;
+        };
         /** ProfilePatchRequest */
         ProfilePatchRequest: {
             /** Display Name */
@@ -1190,6 +1335,22 @@ export interface components {
             display_c: string;
             /** Display F */
             display_f: string;
+        };
+        /** TonightRequest */
+        TonightRequest: {
+            /** Dish Tags */
+            dish_tags: string[];
+            /**
+             * Guests
+             * @default 2
+             */
+            guests: number | null;
+            /**
+             * Source
+             * @default cellar
+             * @enum {string}
+             */
+            source: "cellar" | "any";
         };
         /**
          * TraceabilityEntry
@@ -1541,6 +1702,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
+                "if-match"?: string | null;
                 authorization?: string | null;
                 "x-device-id"?: string | null;
                 "x-app-version"?: string | null;
@@ -2078,6 +2240,100 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_tonight_dishes_api_v1_tonight_dishes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    post_tonight_api_v1_tonight_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-device-id"?: string | null;
+                "x-app-version"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TonightRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_photo_upload_url_api_v1_photos_upload_url_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-device-id"?: string | null;
+                "x-app-version"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhotoUploadUrlRequest"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

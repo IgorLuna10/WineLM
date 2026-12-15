@@ -9,6 +9,7 @@ import Scan from './screens/Scan';
 import Result from './screens/Result';
 import History from './screens/History';
 import Cellar from './screens/Cellar';
+import Tonight from './screens/Tonight';
 import Me from './screens/Me';
 import WelcomeModal from './tutorial/WelcomeModal';
 import TutorialDebugBadge from './tutorial/TutorialDebugBadge';
@@ -69,6 +70,7 @@ export default function App() {
               <Route path="/result" element={<Result />} />
               <Route path="/history" element={<History />} />
               <Route path="/cellar" element={<Cellar />} />
+              <Route path="/tonight" element={<Tonight />} />
               <Route path="/me" element={<Me />} />
             </Routes>
           </main>

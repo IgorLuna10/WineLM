@@ -17,18 +17,21 @@ export type CellarStatus = 'in_cellar' | 'consumed' | 'wishlist';
 
 export type CellarBottleCreate = Omit<
   components['schemas']['CellarBottleCreate'],
-  'status' | 'bottle_count'
+  'status' | 'bottle_count' | 'remind'
 > & {
   bottle_count?: number;
   status?: CellarStatus;
+  remind?: boolean;
 };
 
 export type CellarBottleResponse = Omit<
   components['schemas']['CellarBottleResponse'],
-  'status' | 'drink_status'
+  'status' | 'drink_status' | 'rev' | 'remind'
 > & {
   status?: CellarStatus;
   drink_status?: DrinkStatus;
+  rev?: number;
+  remind?: boolean;
 };
 
 export interface CellarBottleUpdate {
@@ -285,3 +288,57 @@ export const syncBilling = (): Promise<MeResponse> =>
 
 export const getRemoteConfig = (): Promise<Record<string, unknown>> =>
   request<Record<string, unknown>>('/api/v1/config');
+
+// Phase 4 Tonight & Photo Upload Endpoints
+export interface TonightBottleMatch {
+  rank: number;
+  locked: boolean;
+  score: number;
+  bottle_id: string;
+  headline: string;
+  vintage?: number | null;
+  appellation?: string | null;
+  wine_type?: string | null;
+  bottle_count?: number;
+  drink_window?: string | null;
+  drink_status: string;
+  why: string[];
+}
+
+export interface TonightStyleMatch {
+  label: string;
+  wine_type: string;
+  grapes: string[];
+  example_appellations: string[];
+  serve_temp_c: string;
+  why: string;
+}
+
+export interface TonightResponse {
+  mode: 'cellar' | 'styles';
+  bottles: TonightBottleMatch[];
+  styles: TonightStyleMatch[];
+  quota?: Record<string, unknown>;
+}
+
+export const postTonight = (body: {
+  dish_tags: string[];
+  guests?: number;
+  source?: 'cellar' | 'any';
+}): Promise<TonightResponse> =>
+  request<TonightResponse>('/api/v1/tonight', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+
+export const requestPhotoUploadUrl = (body: {
+  kind: 'thumb' | 'front' | 'back';
+  content_type: string;
+  bytes: number;
+}): Promise<{ key: string; bucket: string; upload_url: string; expires_in: number }> =>
+  request('/api/v1/photos/upload-url', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });

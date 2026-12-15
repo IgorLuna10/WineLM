@@ -214,6 +214,29 @@ export default function Home() {
         )}
       </section>
 
+      {/* Tonight Shortcut Tile (F08, §8.5) */}
+      <button
+        type="button"
+        onClick={() => {
+          void hapticTap();
+          nav('/tonight');
+        }}
+        className="flex w-full items-center justify-between rounded-[24px] border border-[#F2DDAA]/25 bg-surface p-4 text-left hover:bg-surface-2 transition-colors"
+      >
+        <div>
+          <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#F2DDAA]">
+            Tonight · Dish Matcher
+          </span>
+          <p className="mt-0.5 text-base font-serif font-semibold text-[#F6EFEA]">
+            What should I open?
+          </p>
+          <p className="text-xs text-[#B9A9AD]">
+            Match tonight's dinner against your ready cellar bottles.
+          </p>
+        </div>
+        <ChevronRightIcon className="h-5 w-5 text-[#F2DDAA] shrink-0" />
+      </button>
+
       {/* Discoveries Tiles (Strictly Discovery — Never Consumption Counts §8.1 / §11.4) */}
       <section className="grid grid-cols-2 gap-3" aria-label="Wine discoveries">
         <div className="rounded-[24px] border border-white/10 bg-surface p-4">
