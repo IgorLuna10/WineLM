@@ -1,4 +1,9 @@
 import { getDeviceId } from '../lib/deviceId';
+import {
+  clearSupabaseSession,
+  getAccessToken,
+  refreshAccessToken,
+} from '../auth/supabase';
 import { ApiError } from './errors';
 import type { components } from './schema';
 
@@ -70,27 +75,87 @@ export interface CellarStatsResponse {
   wishlist_count: number;
 }
 
+export interface MeUserPayload {
+  id: string;
+  display_name?: string | null;
+  email_masked?: string | null;
+  locale: string;
+  units: 'metric' | 'imperial';
+}
+
+export interface MeResponse {
+  user?: MeUserPayload | null;
+  plan: 'guest' | 'free' | 'plus';
+  entitlement?: Record<string, unknown> | null;
+  usage: Record<string, unknown>;
+  limits: Record<string, unknown>;
+  flags: Record<string, unknown>;
+}
+
+export interface ClaimResponse {
+  moved_scans: number;
+  moved_cellar: number;
+  moved_journal: number;
+  already_claimed: boolean;
+}
+
 const BASE = import.meta.env.VITE_API_BASE_URL ?? 'https://winelm-api.onrender.com';
 
-async function request<T = unknown>(
+async function parseErrorEnvelope(res: Response): Promise<ApiError> {
+  try {
+    const body = await res.json();
+    if (body && typeof body === 'object' && 'error' in body && body.error) {
+      const { code, message, ...extras } = body.error as {
+        code?: string;
+        message?: string;
+        [k: string]: unknown;
+      };
+      return new ApiError(res.status, code, message, extras);
+    }
+  } catch {
+    // Non-JSON error body
+  }
+  return new ApiError(res.status);
+}
+
+async function request<T>(
   path: string,
   init: RequestInit = {},
-  timeoutMs = 30_000
+  timeoutMs = 15_000,
+  retriedAuth = false
 ): Promise<T> {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   const deviceId = await getDeviceId();
-
+  const token = await getAccessToken();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
+    const headers: Record<string, string> = {
+      ...(init.headers as Record<string, string> | undefined),
+      'X-Device-ID': deviceId,
+    };
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+
     const res = await fetch(`${BASE}${path}`, {
       ...init,
-      signal: ctrl.signal,
-      headers: {
-        ...init.headers,
-        'X-Device-ID': deviceId,
-      },
+      signal: controller.signal,
+      headers,
     });
-    if (!res.ok) throw new ApiError(res.status);
+
+    if (!res.ok) {
+      const apiErr = await parseErrorEnvelope(res);
+      // §3.3: On 401 invalid_token, refresh once, retry once, else sign out to guest
+      if (res.status === 401 && apiErr.code === 'invalid_token' && !retriedAuth && token) {
+        const refreshed = await refreshAccessToken();
+        if (refreshed) {
+          return await request<T>(path, init, timeoutMs, true);
+        }
+        await clearSupabaseSession();
+      }
+      throw apiErr;
+    }
+
     return res.status === 204 ? (null as T) : await res.json();
   } finally {
     clearTimeout(timer);
@@ -166,3 +231,33 @@ export const deleteBottle = (
 
 export const getJournal = (): Promise<JournalEntryResponse[]> =>
   request<JournalEntryResponse[]>('/api/v1/journal');
+
+// Phase 1 Account Endpoints
+export const getMe = (): Promise<MeResponse> => request<MeResponse>('/api/v1/me');
+
+export const patchMe = (patch: {
+  display_name?: string | null;
+  locale?: 'en' | 'fr' | 'pt';
+  units?: 'metric' | 'imperial';
+}): Promise<MeUserPayload> =>
+  request<MeUserPayload>('/api/v1/me', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(patch),
+  });
+
+export const claimGuestData = (): Promise<ClaimResponse> =>
+  request<ClaimResponse>('/api/v1/auth/claim', { method: 'POST' });
+
+export const linkAppleAuthCode = (authorizationCode: string): Promise<{ linked: boolean }> =>
+  request<{ linked: boolean }>('/api/v1/auth/apple/link', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ authorization_code: authorizationCode }),
+  });
+
+export const exportMyData = (): Promise<Record<string, unknown>> =>
+  request<Record<string, unknown>>('/api/v1/me/export');
+
+export const deleteMyAccount = (): Promise<null> =>
+  request<null>('/api/v1/me/account', { method: 'DELETE' });

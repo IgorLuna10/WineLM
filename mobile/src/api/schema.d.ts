@@ -37,7 +37,7 @@ export interface paths {
          * Explain Wine
          * @description Processes 1 or multiple wine bottle photographs through the 4-stage pipeline.
          *
-         *     Persists the resulting factual analysis in backend scan history scoped by device_id.
+         *     Persists the resulting factual analysis in backend scan history scoped by principal.
          */
         post: operations["explain_wine_api_v1_explain_post"];
         delete?: never;
@@ -55,7 +55,7 @@ export interface paths {
         };
         /**
          * Get History
-         * @description Returns past bottle scans for the requesting device.
+         * @description Returns past bottle scans for the requesting principal.
          */
         get: operations["get_history_api_v1_history_get"];
         put?: never;
@@ -75,7 +75,7 @@ export interface paths {
         };
         /**
          * Get History Detail
-         * @description Returns complete factual payload for a past scan belonging to the device.
+         * @description Returns complete factual payload for a past scan belonging to the principal.
          */
         get: operations["get_history_detail_api_v1_history__scan_id__get"];
         put?: never;
@@ -115,13 +115,13 @@ export interface paths {
         };
         /**
          * Get Cellar
-         * @description Returns wine bottles held in the device cellar inventory.
+         * @description Returns wine bottles held in the cellar inventory.
          */
         get: operations["get_cellar_api_v1_cellar_get"];
         put?: never;
         /**
          * Add Bottle To Cellar
-         * @description Saves a bottle to the persistent cellar inventory for this device.
+         * @description Saves a bottle to the persistent cellar inventory for this principal.
          */
         post: operations["add_bottle_to_cellar_api_v1_cellar_post"];
         delete?: never;
@@ -142,7 +142,7 @@ export interface paths {
         post?: never;
         /**
          * Delete Bottle From Cellar
-         * @description Removes a bottle from the device cellar inventory.
+         * @description Removes a bottle from the cellar inventory.
          */
         delete: operations["delete_bottle_from_cellar_api_v1_cellar__bottle_id__delete"];
         options?: never;
@@ -183,7 +183,7 @@ export interface paths {
         };
         /**
          * Get Journal
-         * @description Returns private tasting journal entries for the requesting device.
+         * @description Returns private tasting journal entries for the requesting principal.
          */
         get: operations["get_journal_api_v1_journal_get"];
         put?: never;
@@ -206,7 +206,7 @@ export interface paths {
         post?: never;
         /**
          * Delete Journal Entry
-         * @description Deletes a private tasting journal entry owned by this device.
+         * @description Deletes a private tasting journal entry owned by this principal.
          */
         delete: operations["delete_journal_entry_api_v1_journal__entry_id__delete"];
         options?: never;
@@ -221,7 +221,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Get Me
+         * @description Returns current principal profile, plan summary, usage, limits, and client flags.
+         */
+        get: operations["get_me_api_v1_me_get"];
         put?: never;
         post?: never;
         /**
@@ -231,7 +235,11 @@ export interface paths {
         delete: operations["delete_my_data_api_v1_me_delete"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Patch Me
+         * @description Updates authenticated user's display name, locale, or temperature/measurement units.
+         */
+        patch: operations["patch_me_api_v1_me_patch"];
         trace?: never;
     };
     "/api/v1/wines/search": {
@@ -294,6 +302,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Claim Guest Data
+         * @description Atomically transfers guest scans, cellar bottles, and journal entries from X-Device-ID to the signed-in account.
+         */
+        post: operations["claim_guest_data_api_v1_auth_claim_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/apple/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Link Apple Auth Code
+         * @description Exchanges an iOS Sign in with Apple authorization_code and stores the encrypted refresh token for future revocation.
+         */
+        post: operations["link_apple_auth_code_api_v1_auth_apple_link_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export My Data
+         * @description GDPR data portability export (JSON) — free for all signed-in plans (§3.7).
+         */
+        get: operations["export_my_data_api_v1_me_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete My Account
+         * @description Permanently deletes user account data, revokes Apple token (if linked), and removes Supabase Auth user (§3.7).
+         */
+        delete: operations["delete_my_account_api_v1_me_account_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/healthz": {
         parameters: {
             query?: never;
@@ -318,6 +406,16 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AppleLinkRequest */
+        AppleLinkRequest: {
+            /** Authorization Code */
+            authorization_code: string;
+        };
+        /** AppleLinkResponse */
+        AppleLinkResponse: {
+            /** Linked */
+            linked: boolean;
+        };
         /** Body_explain_wine_api_v1_explain_post */
         Body_explain_wine_api_v1_explain_post: {
             /**
@@ -503,6 +601,20 @@ export interface components {
              * @default 0
              */
             wishlist_count: number;
+        };
+        /** ClaimResponse */
+        ClaimResponse: {
+            /** Moved Scans */
+            moved_scans: number;
+            /** Moved Cellar */
+            moved_cellar: number;
+            /** Moved Journal */
+            moved_journal: number;
+            /**
+             * Already Claimed
+             * @default false
+             */
+            already_claimed: boolean;
         };
         /** ConfidenceField[WineType] */
         ConfidenceField_WineType_: {
@@ -803,6 +915,61 @@ export interface components {
             /** Match Confidence */
             match_confidence: number;
         };
+        /** MeResponse */
+        MeResponse: {
+            user?: components["schemas"]["MeUserPayload"] | null;
+            /**
+             * Plan
+             * @default guest
+             * @enum {string}
+             */
+            plan: "guest" | "free" | "plus";
+            /** Entitlement */
+            entitlement?: {
+                [key: string]: unknown;
+            } | null;
+            /** Usage */
+            usage?: {
+                [key: string]: unknown;
+            };
+            /** Limits */
+            limits?: {
+                [key: string]: unknown;
+            };
+            /** Flags */
+            flags?: {
+                [key: string]: unknown;
+            };
+        };
+        /** MeUserPayload */
+        MeUserPayload: {
+            /** Id */
+            id: string;
+            /** Display Name */
+            display_name?: string | null;
+            /** Email Masked */
+            email_masked?: string | null;
+            /**
+             * Locale
+             * @default en
+             */
+            locale: string;
+            /**
+             * Units
+             * @default metric
+             * @enum {string}
+             */
+            units: "metric" | "imperial";
+        };
+        /** ProfilePatchRequest */
+        ProfilePatchRequest: {
+            /** Display Name */
+            display_name?: string | null;
+            /** Locale */
+            locale?: ("en" | "fr" | "pt") | null;
+            /** Units */
+            units?: ("metric" | "imperial") | null;
+        };
         /** ScanHistoryItem */
         ScanHistoryItem: {
             /** Id */
@@ -1024,9 +1191,10 @@ export interface operations {
     explain_wine_api_v1_explain_post: {
         parameters: {
             query?: never;
-            header: {
-                /** @description Unique client device UUID */
-                "x-device-id": string;
+            header?: {
+                authorization?: string | null;
+                "x-device-id"?: string | null;
+                "x-app-version"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -1063,9 +1231,10 @@ export interface operations {
                 limit?: number;
                 offset?: number;
             };
-            header: {
-                /** @description Unique client device UUID */
-                "x-device-id": string;
+            header?: {
+                authorization?: string | null;
+                "x-device-id"?: string | null;
+                "x-app-version"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -1095,9 +1264,10 @@ export interface operations {
     get_history_detail_api_v1_history__scan_id__get: {
         parameters: {
             query?: never;
-            header: {
-                /** @description Unique client device UUID */
-                "x-device-id": string;
+            header?: {
+                authorization?: string | null;
+                "x-device-id"?: string | null;
+                "x-app-version"?: string | null;
             };
             path: {
                 scan_id: string;
@@ -1129,9 +1299,10 @@ export interface operations {
     get_cellar_stats_api_v1_cellar_stats_get: {
         parameters: {
             query?: never;
-            header: {
-                /** @description Unique client device UUID */
-                "x-device-id": string;
+            header?: {
+                authorization?: string | null;
+                "x-device-id"?: string | null;
+                "x-app-version"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -1167,9 +1338,10 @@ export interface operations {
                 drink_status?: string | null;
                 q?: string | null;
             };
-            header: {
-                /** @description Unique client device UUID */
-                "x-device-id": string;
+            header?: {
+                authorization?: string | null;
+                "x-device-id"?: string | null;
+                "x-app-version"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -1199,9 +1371,10 @@ export interface operations {
     add_bottle_to_cellar_api_v1_cellar_post: {
         parameters: {
             query?: never;
-            header: {
-                /** @description Unique client device UUID */
-                "x-device-id": string;
+            header?: {
+                authorization?: string | null;
+                "x-device-id"?: string | null;
+                "x-app-version"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -1235,9 +1408,10 @@ export interface operations {
     delete_bottle_from_cellar_api_v1_cellar__bottle_id__delete: {
         parameters: {
             query?: never;
-            header: {
-                /** @description Unique client device UUID */
-                "x-device-id": string;
+            header?: {
+                authorization?: string | null;
+                "x-device-id"?: string | null;
+                "x-app-version"?: string | null;
             };
             path: {
                 bottle_id: string;
@@ -1269,9 +1443,10 @@ export interface operations {
     update_bottle_in_cellar_api_v1_cellar__bottle_id__patch: {
         parameters: {
             query?: never;
-            header: {
-                /** @description Unique client device UUID */
-                "x-device-id": string;
+            header?: {
+                authorization?: string | null;
+                "x-device-id"?: string | null;
+                "x-app-version"?: string | null;
             };
             path: {
                 bottle_id: string;
@@ -1307,9 +1482,10 @@ export interface operations {
     consume_bottle_in_cellar_api_v1_cellar__bottle_id__consume_post: {
         parameters: {
             query?: never;
-            header: {
-                /** @description Unique client device UUID */
-                "x-device-id": string;
+            header?: {
+                authorization?: string | null;
+                "x-device-id"?: string | null;
+                "x-app-version"?: string | null;
             };
             path: {
                 bottle_id: string;
@@ -1348,9 +1524,10 @@ export interface operations {
                 limit?: number;
                 offset?: number;
             };
-            header: {
-                /** @description Unique client device UUID */
-                "x-device-id": string;
+            header?: {
+                authorization?: string | null;
+                "x-device-id"?: string | null;
+                "x-app-version"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -1380,9 +1557,10 @@ export interface operations {
     delete_journal_entry_api_v1_journal__entry_id__delete: {
         parameters: {
             query?: never;
-            header: {
-                /** @description Unique client device UUID */
-                "x-device-id": string;
+            header?: {
+                authorization?: string | null;
+                "x-device-id"?: string | null;
+                "x-app-version"?: string | null;
             };
             path: {
                 entry_id: string;
@@ -1398,6 +1576,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_me_api_v1_me_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-device-id"?: string | null;
+                "x-app-version"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeResponse"];
                 };
             };
             /** @description Validation Error */
@@ -1429,6 +1640,43 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_me_api_v1_me_patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-device-id"?: string | null;
+                "x-app-version"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfilePatchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeUserPayload"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -1524,6 +1772,140 @@ export interface operations {
                 content: {
                     "application/json": unknown;
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    claim_guest_data_api_v1_auth_claim_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-device-id"?: string | null;
+                authorization?: string | null;
+                "x-app-version"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClaimResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    link_apple_auth_code_api_v1_auth_apple_link_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-device-id"?: string | null;
+                "x-app-version"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppleLinkRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppleLinkResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_my_data_api_v1_me_export_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-device-id"?: string | null;
+                "x-app-version"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_my_account_api_v1_me_account_delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-device-id"?: string | null;
+                "x-app-version"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

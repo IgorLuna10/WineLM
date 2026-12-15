@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { explain } from '../api/client';
 import { friendlyError } from '../api/errors';
 import { PRIVACY_URL } from '../lib/config';
+import { hasAiConsent } from '../lib/consent';
 import { CameraIcon } from '../components/Icons';
 import { LogoMark, Wordmark } from '../components/Logo';
 import SettingsModal from '../components/SettingsModal';
@@ -40,9 +41,18 @@ export default function Scan() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [aiAllowed, setAiAllowed] = useState(true);
+
+  useEffect(() => {
+    hasAiConsent().then(setAiAllowed).catch(() => {});
+  }, []);
 
   async function submit() {
     if (!front) return;
+    if (!aiAllowed) {
+      setError('AI label processing is turned off in Settings. Re-enable it to scan bottles.');
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -270,7 +280,11 @@ export default function Scan() {
         </footer>
       </div>
 
-      <SettingsModal isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} />
+      <SettingsModal
+        isOpen={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        onAiConsentChanged={setAiAllowed}
+      />
     </div>
   );
 }

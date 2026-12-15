@@ -1,14 +1,27 @@
 export class ApiError extends Error {
   status: number;
+  code?: string;
+  extras?: Record<string, unknown>;
 
-  constructor(status: number) {
-    super(`API ${status}`);
+  constructor(status: number, code?: string, message?: string, extras?: Record<string, unknown>) {
+    super(message || `API ${status}`);
     this.status = status;
+    this.code = code;
+    this.extras = extras;
   }
 }
 
 export function friendlyError(e: unknown): string {
   if (e instanceof ApiError) {
+    if (e.code === 'auth_required') {
+      return 'Please sign in to continue.';
+    }
+    if (e.code === 'invalid_token') {
+      return 'Your session expired. Please sign in again.';
+    }
+    if (e.code === 'device_already_claimed') {
+      return 'This device was already linked to another account.';
+    }
     switch (e.status) {
       case 413:
         return 'That photo is too large. Try a closer, smaller shot.';

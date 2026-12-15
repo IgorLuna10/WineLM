@@ -1,11 +1,14 @@
 import { useEffect, useState, useCallback } from 'react';
 import { getDeviceId } from '../lib/deviceId';
+import { hasAiConsent, setAiConsent } from '../lib/consent';
+import { useSession } from '../auth/useSession';
 import { useTutorialStore } from '../store/useTutorialStore';
 
 interface SettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
   onDataDeleted?: () => void;
+  onAiConsentChanged?: (enabled: boolean) => void;
 }
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'https://winelm-api.onrender.com';
@@ -14,17 +17,32 @@ export default function SettingsModal({
   isOpen,
   onClose,
   onDataDeleted,
+  onAiConsentChanged,
 }: SettingsModalProps) {
+  const {
+    isConfigured,
+    isSignedIn,
+    me,
+    openAuthSheet,
+    signOut,
+    deleteAccount,
+    downloadExport,
+  } = useSession();
+
   const [deviceId, setDeviceId] = useState<string>('');
+  const [aiEnabled, setAiEnabled] = useState<boolean>(true);
   const [copied, setCopied] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleted, setDeleted] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [exportMessage, setExportMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const handleClose = useCallback(() => {
     setDeleted(false);
     setError(null);
     setCopied(false);
+    setExportMessage(null);
     onClose();
   }, [onClose]);
 
@@ -33,6 +51,9 @@ export default function SettingsModal({
     if (isOpen) {
       getDeviceId().then((id) => {
         if (active) setDeviceId(id);
+      });
+      hasAiConsent().then((val) => {
+        if (active) setAiEnabled(val);
       });
 
       const handleKeyDown = (e: KeyboardEvent) => {
@@ -64,12 +85,41 @@ export default function SettingsModal({
     }
   }
 
+  async function handleToggleAiConsent() {
+    const next = !aiEnabled;
+    setAiEnabled(next);
+    await setAiConsent(next);
+    onAiConsentChanged?.(next);
+  }
+
+  async function handleExport() {
+    setExporting(true);
+    setError(null);
+    setExportMessage(null);
+    try {
+      const bundle = await downloadExport();
+      const jsonText = JSON.stringify(bundle, null, 2);
+      const blob = new Blob([jsonText], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `winelm-export-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setExportMessage('Export ready (JSON downloaded).');
+    } catch {
+      setError('Could not export your data. Check your connection and try again.');
+    } finally {
+      setExporting(false);
+    }
+  }
+
   async function handleDeleteData() {
-    if (
-      !window.confirm(
-        'Are you sure you want to permanently delete all your scan history and cellar data from the server? This action cannot be undone.'
-      )
-    ) {
+    const promptMsg = isSignedIn
+      ? 'This deletes your account and all scans, cellar bottles, and tasting notes permanently. It does not cancel your Apple subscription — cancel it in iOS Settings -> Subscriptions. Continue?'
+      : 'Are you sure you want to permanently delete all your scan history and cellar data from the server? This action cannot be undone.';
+
+    if (!window.confirm(promptMsg)) {
       return;
     }
 
@@ -77,15 +127,18 @@ export default function SettingsModal({
     setError(null);
 
     try {
-      const res = await fetch(`${BASE_URL}/api/v1/me`, {
-        method: 'DELETE',
-        headers: {
-          'X-Device-ID': deviceId,
-        },
-      });
-
-      if (!res.ok && res.status !== 204) {
-        throw new Error(`Failed with status ${res.status}`);
+      if (isSignedIn) {
+        await deleteAccount();
+      } else {
+        const res = await fetch(`${BASE_URL}/api/v1/me`, {
+          method: 'DELETE',
+          headers: {
+            'X-Device-ID': deviceId,
+          },
+        });
+        if (!res.ok && res.status !== 204) {
+          throw new Error(`Failed with status ${res.status}`);
+        }
       }
 
       setDeleted(true);
@@ -123,8 +176,103 @@ export default function SettingsModal({
         </div>
 
         <div className="mt-4 space-y-5 text-sm">
+          {/* Account Section (Phase 1) */}
+          <div className="space-y-2.5">
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-500 block">
+              Account
+            </span>
+            {isSignedIn ? (
+              <div className="rounded-2xl bg-surface-2 border border-white/10 p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-white truncate">
+                      {me?.user?.display_name || 'WineLM Account'}
+                    </p>
+                    <p className="text-xs text-zinc-400 truncate">
+                      {me?.user?.email_masked || 'Signed in'}
+                    </p>
+                  </div>
+                  <span className="rounded-full bg-wine-soft border border-wine/30 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-wine-light">
+                    {me?.plan || 'free'}
+                  </span>
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={exporting}
+                    onClick={handleExport}
+                    className="flex-1 rounded-xl border border-white/12 bg-white/6 py-2 text-xs font-semibold text-zinc-200 hover:bg-white/10 disabled:opacity-50"
+                  >
+                    {exporting ? 'Exporting…' : 'Export JSON'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await signOut();
+                      onDataDeleted?.();
+                    }}
+                    className="flex-1 rounded-xl border border-white/12 bg-white/6 py-2 text-xs font-semibold text-zinc-200 hover:bg-white/10"
+                  >
+                    Sign out
+                  </button>
+                </div>
+                {exportMessage && (
+                  <p className="text-xs text-emerald-300 font-medium">{exportMessage}</p>
+                )}
+              </div>
+            ) : (
+              <div className="rounded-2xl bg-surface-2 border border-white/10 p-4 space-y-2.5">
+                <p className="text-xs text-zinc-300 leading-relaxed">
+                  Optional account. Sign in with Apple or email code to keep your cellar backed up and synced across devices.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleClose();
+                    openAuthSheet('Keep your cellar safe and in sync across devices.');
+                  }}
+                  className="flex min-h-10 w-full items-center justify-center rounded-xl bg-wine px-4 py-2 text-xs font-semibold text-white shadow-[0_6px_18px_rgba(225,29,72,0.35)] hover:bg-wine-dark transition-colors"
+                >
+                  {isConfigured ? 'Sign in or create free account' : 'Sign in (configure Supabase env)'}
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Revocable AI Processing Consent (Apple 5.1.2(i)) */}
+          <div className="border-t border-white/10 pt-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-500">
+                  AI Label Processing (Google Gemini)
+                </p>
+                <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
+                  Allows sending bottle photos to Google Gemini to read printed labels. Turning this off disables scanning.
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={aiEnabled}
+                aria-label="Allow AI label processing with Google Gemini"
+                onClick={handleToggleAiConsent}
+                className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors ${
+                  aiEnabled
+                    ? 'bg-wine border-wine'
+                    : 'bg-surface-2 border-white/15'
+                }`}
+              >
+                <span
+                  className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${
+                    aiEnabled ? 'translate-x-6' : 'translate-x-1'
+                  }`}
+                />
+              </button>
+            </div>
+          </div>
+
           {/* Device ID row */}
-          <div className="space-y-1.5">
+          <div className="border-t border-white/10 pt-4 space-y-1.5">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-500">
                 Device ID
@@ -148,7 +296,7 @@ export default function SettingsModal({
               {copied ? 'Device ID copied to clipboard' : ''}
             </div>
             <p className="text-xs text-zinc-400 leading-relaxed">
-              Accounts optional. No ads. All your scans and cellar holdings are associated exclusively with this anonymous on-device identifier.
+              Accounts optional. No ads. Guest scans are associated exclusively with this anonymous on-device identifier.
             </p>
           </div>
 
@@ -164,17 +312,19 @@ export default function SettingsModal({
               >
                 <p className="font-semibold text-sm text-emerald-300">✓ Data deleted</p>
                 <p className="mt-1 leading-relaxed">
-                  All scan history and cellar bottles associated with this device have been permanently deleted from the server.
+                  All scan history and cellar bottles have been permanently deleted from the server.
                 </p>
               </div>
             ) : (
               <div className="rounded-2xl bg-rose-950/40 border border-rose-500/25 p-4 space-y-3 text-xs text-rose-200">
                 <div>
                   <p className="font-semibold text-sm text-rose-200">
-                    Delete All My Scans &amp; Cellar Data
+                    {isSignedIn ? 'Delete My Account & All Data' : 'Delete All My Scans & Cellar Data'}
                   </p>
                   <p className="mt-1 leading-relaxed text-rose-200/80">
-                    In compliance with our privacy policy, this sends an instantaneous erasure request (<code className="font-mono text-[11px] bg-rose-500/20 px-1 py-0.5 rounded text-rose-100">DELETE /api/v1/me</code>) to completely remove all records for this Device ID.
+                    {isSignedIn
+                      ? 'This deletes your account and all data permanently. It does not cancel an active subscription — manage or cancel subscriptions in iOS Settings.'
+                      : 'Sends an instantaneous erasure request (DELETE /api/v1/me) to permanently remove all guest records for this Device ID.'}
                   </p>
                 </div>
 
@@ -186,11 +336,15 @@ export default function SettingsModal({
 
                 <button
                   type="button"
-                  disabled={deleting || !deviceId}
+                  disabled={deleting || (!isSignedIn && !deviceId)}
                   onClick={handleDeleteData}
                   className="flex min-h-11 w-full items-center justify-center rounded-xl bg-rose-600 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-all active:scale-[0.98] hover:bg-rose-500 focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-50"
                 >
-                  {deleting ? 'Deleting data…' : 'Delete All My Scans & Cellar Data'}
+                  {deleting
+                    ? 'Deleting…'
+                    : isSignedIn
+                      ? 'Delete Account & All Data'
+                      : 'Delete All My Scans & Cellar Data'}
                 </button>
               </div>
             )}
@@ -221,7 +375,7 @@ export default function SettingsModal({
           </div>
         </div>
 
-        <div className="mt-6 pt-3 border-t border-white/10 text-center">
+        <div className="mt-6 pt-3 border-t border-white/10 flex flex-col items-center gap-1">
           <button
             type="button"
             onClick={handleClose}
@@ -229,6 +383,7 @@ export default function SettingsModal({
           >
             Close
           </button>
+          <p className="text-[11px] text-zinc-600">Enjoy responsibly.</p>
         </div>
       </div>
     </div>
