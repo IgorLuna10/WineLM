@@ -28,6 +28,38 @@ logger = logging.getLogger(__name__)
 DEFAULT_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash")
 FALLBACK_MODELS = ["gemini-3.1-flash-lite", "gemini-4-hydrogen", "gemini-3.6-flash"]
 
+# Conservative USD per 1M tokens (input, output) for cost tracking in scan_events (§2.6).
+# Override or recalibrate against Google Cloud Billing invoices.
+GEMINI_PRICING_PER_1M: dict[str, tuple[float, float]] = {
+    "flash-lite": (0.10, 0.40),
+    "flash": (0.30, 2.50),
+    "pro": (1.25, 10.00),
+}
+
+
+def compute_gemini_cost_usd(
+    model: Optional[str],
+    prompt_tokens: int,
+    output_tokens: int,
+    photos: int = 1,
+) -> float:
+    """Computes scan USD cost from real Gemini usageMetadata tokens (or fallback estimate)."""
+    if prompt_tokens <= 0 and output_tokens <= 0:
+        if not model or model == "mock":
+            return 0.0
+        return round(max(1, photos) * 0.00020, 6)
+
+    m = (model or "").lower()
+    if "lite" in m:
+        in_rate, out_rate = GEMINI_PRICING_PER_1M["flash-lite"]
+    elif "pro" in m:
+        in_rate, out_rate = GEMINI_PRICING_PER_1M["pro"]
+    else:
+        in_rate, out_rate = GEMINI_PRICING_PER_1M["flash"]
+
+    cost = (prompt_tokens / 1_000_000.0) * in_rate + (output_tokens / 1_000_000.0) * out_rate
+    return round(cost, 6)
+
 MAX_VLM_IMAGE_EDGE = 1280
 MIN_RESIZE_BYTES = 250_000
 MAX_IMAGE_PIXELS = 25_000_000  # 25 MP ceiling to prevent decompression bombs on 512 MB RAM
@@ -99,12 +131,41 @@ class GeminiFlashVLM(VLMBackend):
         self.api_key = raw_key.strip("\"'") or None
         self.model = model
         self.fallback = MockVLMBackend()
+        self.last_call_meta: dict[str, object] = {
+            "model": "mock" if not self.api_key else self.model,
+            "prompt_tokens": 0,
+            "output_tokens": 0,
+            "cost_usd": 0.0,
+        }
 
-    async def extract_label(self, image_bytes: bytes, prompt: str, system_prompt: str) -> str:
-        return await self.extract_labels([image_bytes], prompt, system_prompt)
+    async def extract_label(
+        self,
+        image_bytes: bytes,
+        prompt: str,
+        system_prompt: str,
+        model_override: Optional[str] = None,
+    ) -> str:
+        return await self.extract_labels(
+            [image_bytes],
+            prompt,
+            system_prompt,
+            model_override=model_override,
+        )
 
-    async def extract_labels(self, images: List[bytes], prompt: str, system_prompt: str) -> str:
+    async def extract_labels(
+        self,
+        images: List[bytes],
+        prompt: str,
+        system_prompt: str,
+        model_override: Optional[str] = None,
+    ) -> str:
         if not self.api_key:
+            self.last_call_meta = {
+                "model": "mock",
+                "prompt_tokens": 0,
+                "output_tokens": 0,
+                "cost_usd": 0.0,
+            }
             # Fallback for local offline tests and development without API key
             return await self.fallback.extract_label(images[0], prompt, system_prompt)
 
@@ -141,8 +202,11 @@ class GeminiFlashVLM(VLMBackend):
             }
         }
 
-        # Candidate models to try in order
-        candidate_models = list(dict.fromkeys([self.model] + FALLBACK_MODELS))
+        # Candidate models to try in order (pinned when model_override is requested by cascade)
+        if model_override:
+            candidate_models = [model_override]
+        else:
+            candidate_models = list(dict.fromkeys([self.model] + FALLBACK_MODELS))
 
         client = _get_shared_client()
         last_error: Optional[Exception] = None
@@ -160,6 +224,17 @@ class GeminiFlashVLM(VLMBackend):
                     resp = await client.post(url, json=payload, headers=headers)
                     if resp.status_code == 200:
                         data = resp.json()
+                        usage_meta = data.get("usageMetadata") or {}
+                        prompt_tokens = int(usage_meta.get("promptTokenCount") or 0)
+                        output_tokens = int(usage_meta.get("candidatesTokenCount") or 0)
+                        self.last_call_meta = {
+                            "model": model_id,
+                            "prompt_tokens": prompt_tokens,
+                            "output_tokens": output_tokens,
+                            "cost_usd": compute_gemini_cost_usd(
+                                model_id, prompt_tokens, output_tokens, photos=len(images)
+                            ),
+                        }
                         candidates = data.get("candidates", [])
                         if candidates and "content" in candidates[0]:
                             finish_reason = candidates[0].get("finishReason")

@@ -86,6 +86,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cellar/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Cellar Stats
+         * @description Returns aggregated cellar counts by wine type and drink-window status.
+         */
+        get: operations["get_cellar_stats_api_v1_cellar_stats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/cellar": {
         parameters: {
             query?: never;
@@ -125,6 +145,90 @@ export interface paths {
          * @description Removes a bottle from the device cellar inventory.
          */
         delete: operations["delete_bottle_from_cellar_api_v1_cellar__bottle_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Bottle In Cellar
+         * @description Updates quantity, location, notes, tags, or drink window for a cellar bottle.
+         */
+        patch: operations["update_bottle_in_cellar_api_v1_cellar__bottle_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/cellar/{bottle_id}/consume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Consume Bottle In Cellar
+         * @description Marks bottle(s) as opened, decrementing stock and optionally saving a private tasting note.
+         */
+        post: operations["consume_bottle_in_cellar_api_v1_cellar__bottle_id__consume_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/journal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Journal
+         * @description Returns private tasting journal entries for the requesting device.
+         */
+        get: operations["get_journal_api_v1_journal_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/journal/{entry_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Journal Entry
+         * @description Deletes a private tasting journal entry owned by this device.
+         */
+        delete: operations["delete_journal_entry_api_v1_journal__entry_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete My Data
+         * @description Deletes all scan history and cellar data for the calling device.
+         */
+        delete: operations["delete_my_data_api_v1_me_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -288,9 +392,24 @@ export interface components {
             user_notes?: string | null;
             /** Drink Window */
             drink_window?: string | null;
+            /** Drink From Year */
+            drink_from_year?: number | null;
+            /** Drink To Year */
+            drink_to_year?: number | null;
+            /** Peak Year */
+            peak_year?: number | null;
+            /**
+             * Status
+             * @default in_cellar
+             */
+            status: string;
+            /** Tags */
+            tags?: string[];
         };
         /** CellarBottleResponse */
         CellarBottleResponse: {
+            /** Id */
+            id: string;
             /** Wine Id */
             wine_id?: string | null;
             /** Canonical Producer */
@@ -316,10 +435,74 @@ export interface components {
             user_notes?: string | null;
             /** Drink Window */
             drink_window?: string | null;
-            /** Id */
-            id: string;
+            /** Drink From Year */
+            drink_from_year?: number | null;
+            /** Drink To Year */
+            drink_to_year?: number | null;
+            /** Peak Year */
+            peak_year?: number | null;
+            /**
+             * Status
+             * @default in_cellar
+             */
+            status: string;
+            /** Tags */
+            tags?: string[];
+            /**
+             * Drink Status
+             * @default unknown
+             */
+            drink_status: string;
             /** Created At */
             created_at?: string | null;
+            /** Updated At */
+            updated_at?: string | null;
+        };
+        /** CellarBottleUpdate */
+        CellarBottleUpdate: {
+            /** Bottle Count */
+            bottle_count?: number | null;
+            /** Storage Location */
+            storage_location?: string | null;
+            /** User Notes */
+            user_notes?: string | null;
+            /** Drink Window */
+            drink_window?: string | null;
+            /** Drink From Year */
+            drink_from_year?: number | null;
+            /** Drink To Year */
+            drink_to_year?: number | null;
+            /** Peak Year */
+            peak_year?: number | null;
+            /** Status */
+            status?: string | null;
+            /** Tags */
+            tags?: string[] | null;
+        };
+        /** CellarStatsResponse */
+        CellarStatsResponse: {
+            /** Total Entries */
+            total_entries: number;
+            /** Total Bottles */
+            total_bottles: number;
+            /** By Type */
+            by_type?: {
+                [key: string]: number;
+            };
+            /** By Drink Status */
+            by_drink_status?: {
+                [key: string]: number;
+            };
+            /**
+             * Consumed Count
+             * @default 0
+             */
+            consumed_count: number;
+            /**
+             * Wishlist Count
+             * @default 0
+             */
+            wishlist_count: number;
         };
         /** ConfidenceField[WineType] */
         ConfidenceField_WineType_: {
@@ -399,6 +582,25 @@ export interface components {
          * @enum {string}
          */
         ConfidenceTier: "identified_wine" | "identified_style" | "unidentified";
+        /** ConsumeBottleRequest */
+        ConsumeBottleRequest: {
+            /**
+             * Quantity
+             * @default 1
+             */
+            quantity: number;
+            /** Note */
+            note?: string | null;
+            /** Occasion */
+            occasion?: string | null;
+            /** Rating Private */
+            rating_private?: number | null;
+        };
+        /** ConsumeBottleResponse */
+        ConsumeBottleResponse: {
+            bottle: components["schemas"]["CellarBottleResponse"];
+            journal_entry?: components["schemas"]["JournalEntryResponse"] | null;
+        };
         /** DecantingAdvice */
         DecantingAdvice: {
             /** Recommended */
@@ -421,11 +623,17 @@ export interface components {
         DrinkWindow: {
             /**
              * Status
-             * @description 'ready_to_drink', 'can_age', 'past_peak', or 'unspecified'
+             * @description 'young', 'ready', 'peak', 'past', or 'unknown'
              */
             status: string;
             /** Window Years */
             window_years?: string | null;
+            /** Drink From Year */
+            drink_from_year?: number | null;
+            /** Drink To Year */
+            drink_to_year?: number | null;
+            /** Peak Year */
+            peak_year?: number | null;
             /** Rationale */
             rationale: string;
         };
@@ -548,6 +756,27 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** JournalEntryResponse */
+        JournalEntryResponse: {
+            /** Id */
+            id: string;
+            /** Bottle Id */
+            bottle_id?: string | null;
+            /** Wine Headline */
+            wine_headline: string;
+            /** Vintage */
+            vintage?: number | null;
+            /** Occasion */
+            occasion?: string | null;
+            /** Rating Private */
+            rating_private?: number | null;
+            /** Note */
+            note?: string | null;
+            /** Consumed At */
+            consumed_at: string;
+            /** Created At */
+            created_at?: string | null;
+        };
         /**
          * LabelQuality
          * @enum {string}
@@ -630,6 +859,23 @@ export interface components {
              * @default 0
              */
             estimated_cost_usd: number;
+            /** Model Used */
+            model_used?: string | null;
+            /**
+             * Prompt Tokens
+             * @default 0
+             */
+            prompt_tokens: number;
+            /**
+             * Output Tokens
+             * @default 0
+             */
+            output_tokens: number;
+            /**
+             * Escalated
+             * @default false
+             */
+            escalated: boolean;
         };
         /**
          * StructuralProfile
@@ -737,6 +983,8 @@ export interface components {
             appellation?: string | null;
             /** Grapes */
             grapes?: string[];
+            /** Vibe Tag */
+            vibe_tag?: string | null;
             match_info?: components["schemas"]["MatchInfo"] | null;
         };
         /**
@@ -878,11 +1126,46 @@ export interface operations {
             };
         };
     };
+    get_cellar_stats_api_v1_cellar_stats_get: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Unique client device UUID */
+                "x-device-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CellarStatsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_cellar_api_v1_cellar_get: {
         parameters: {
             query?: {
                 limit?: number;
                 offset?: number;
+                status?: string | null;
+                drink_status?: string | null;
+                q?: string | null;
             };
             header: {
                 /** @description Unique client device UUID */
@@ -971,6 +1254,181 @@ export interface operations {
                 content: {
                     "application/json": unknown;
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_bottle_in_cellar_api_v1_cellar__bottle_id__patch: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Unique client device UUID */
+                "x-device-id": string;
+            };
+            path: {
+                bottle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CellarBottleUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CellarBottleResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    consume_bottle_in_cellar_api_v1_cellar__bottle_id__consume_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Unique client device UUID */
+                "x-device-id": string;
+            };
+            path: {
+                bottle_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsumeBottleRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsumeBottleResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_journal_api_v1_journal_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header: {
+                /** @description Unique client device UUID */
+                "x-device-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JournalEntryResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_journal_entry_api_v1_journal__entry_id__delete: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Unique client device UUID */
+                "x-device-id": string;
+            };
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_my_data_api_v1_me_delete: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Unique client device UUID */
+                "x-device-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

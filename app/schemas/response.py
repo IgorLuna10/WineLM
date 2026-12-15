@@ -132,6 +132,10 @@ class StageMetrics(BaseModel):
     validation_ms: float = 0.0
     total_pipeline_ms: float = 0.0
     estimated_cost_usd: float = 0.0
+    model_used: Optional[str] = None
+    prompt_tokens: int = 0
+    output_tokens: int = 0
+    escalated: bool = False
 
 
 class CaptureAdvice(BaseModel):

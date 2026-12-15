@@ -79,8 +79,19 @@ class WinePipeline:
 
         total_elapsed_ms = (time.perf_counter() - total_start) * 1000.0
 
-        # Cost estimation: ~$0.00015 per image on Gemini 1.5 Flash + text gen
-        estimated_cost = len(images) * 0.00020
+        s1_meta = getattr(self.stage_1, "last_meta", None)
+        model_used = getattr(s1_meta, "model_used", None)
+        prompt_tokens = int(getattr(s1_meta, "prompt_tokens", 0) or 0)
+        output_tokens = int(getattr(s1_meta, "output_tokens", 0) or 0)
+        escalated = bool(getattr(s1_meta, "escalated", False))
+        measured_cost = float(getattr(s1_meta, "cost_usd", 0.0) or 0.0)
+        # Fallback estimate when live model didn't return usageMetadata; 0.0 for mock
+        if measured_cost > 0:
+            estimated_cost = measured_cost
+        elif model_used == "mock":
+            estimated_cost = 0.0
+        else:
+            estimated_cost = len(images) * 0.00020
 
         response.metrics = StageMetrics(
             vlm_extraction_ms=round(s1_ms, 2),
@@ -89,7 +100,11 @@ class WinePipeline:
             text_generation_ms=round(s4_ms, 2),
             validation_ms=round(0.1, 2),
             total_pipeline_ms=round(total_elapsed_ms, 2),
-            estimated_cost_usd=round(estimated_cost, 5),
+            estimated_cost_usd=round(estimated_cost, 6),
+            model_used=model_used,
+            prompt_tokens=prompt_tokens,
+            output_tokens=output_tokens,
+            escalated=escalated,
         )
         response.extraction = extraction
 

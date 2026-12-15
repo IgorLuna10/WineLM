@@ -2,47 +2,27 @@ import { getDeviceId } from '../lib/deviceId';
 import { ApiError } from './errors';
 import type { components } from './schema';
 
-type BaseFinalResponse = components['schemas']['FinalResponse'];
-type BaseDrinkWindow = NonNullable<
-  NonNullable<BaseFinalResponse['drinking_guide']>['drink_window']
->;
-
-export type FinalResponse = Omit<BaseFinalResponse, 'summary' | 'drinking_guide'> & {
-  summary: BaseFinalResponse['summary'] & {
-    vibe_tag?: string | null;
-  };
-  drinking_guide?:
-    | (Omit<NonNullable<BaseFinalResponse['drinking_guide']>, 'drink_window'> & {
-        drink_window: BaseDrinkWindow & {
-          drink_from_year?: number | null;
-          drink_to_year?: number | null;
-          peak_year?: number | null;
-        };
-      })
-    | null;
-};
+export type FinalResponse = components['schemas']['FinalResponse'];
 
 export type ScanHistoryItem = components['schemas']['ScanHistoryItem'];
 
 export type DrinkStatus = 'young' | 'ready' | 'peak' | 'past' | 'unknown';
 export type CellarStatus = 'in_cellar' | 'consumed' | 'wishlist';
 
-export type CellarBottleCreate = components['schemas']['CellarBottleCreate'] & {
-  drink_from_year?: number | null;
-  drink_to_year?: number | null;
-  peak_year?: number | null;
+export type CellarBottleCreate = Omit<
+  components['schemas']['CellarBottleCreate'],
+  'status' | 'bottle_count'
+> & {
+  bottle_count?: number;
   status?: CellarStatus;
-  tags?: string[];
 };
 
-export type CellarBottleResponse = components['schemas']['CellarBottleResponse'] & {
-  drink_from_year?: number | null;
-  drink_to_year?: number | null;
-  peak_year?: number | null;
+export type CellarBottleResponse = Omit<
+  components['schemas']['CellarBottleResponse'],
+  'status' | 'drink_status'
+> & {
   status?: CellarStatus;
-  tags?: string[];
   drink_status?: DrinkStatus;
-  updated_at?: string | null;
 };
 
 export interface CellarBottleUpdate {

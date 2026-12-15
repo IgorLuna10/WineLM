@@ -211,6 +211,24 @@ async def explain_wine(
         except Exception:
             logger.exception("scan_history persistence failed")
 
+        try:
+            await run_in_threadpool(
+                db.record_scan_event,
+                f"d:{dev_id}",
+                model=response.metrics.model_used,
+                photos=len(image_bytes_list),
+                prompt_tokens=response.metrics.prompt_tokens,
+                output_tokens=response.metrics.output_tokens,
+                latency_ms=response.metrics.total_pipeline_ms,
+                cost_usd=response.metrics.estimated_cost_usd,
+                tier=response.summary.tier.value,
+                charged=True,
+                refunded=False,
+                escalated=response.metrics.escalated,
+            )
+        except Exception:
+            logger.exception("scan_events persistence failed")
+
         return response
     except TimeoutError:
         logger.exception("gemini extraction timed out")
