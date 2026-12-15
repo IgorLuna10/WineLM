@@ -42,7 +42,8 @@ userdata.sqlite
 .idea/
 *.swp
 
-# Tests (keep local only)
+# Tests & local docs (keep local only)
 tests/
 mobile/src/test/
 mobile/ios/Test.swift
+docs/APP_AND_CODE_GUIDE.md
