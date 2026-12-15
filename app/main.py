@@ -11,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
+from app.core.errors import AppError, app_error_handler
 from app.core.rate_limit import limiter
 
 logger = logging.getLogger("winelm")
@@ -44,6 +45,7 @@ app = FastAPI(
 
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+app.add_exception_handler(AppError, app_error_handler)
 
 
 # Catch-all exception handler to avoid leaking tracebacks or upstream internals
@@ -124,7 +126,9 @@ app.add_middleware(
 
 # API routes
 from app.api.routes import router
+from app.auth.routes import auth_router
 app.include_router(router)
+app.include_router(auth_router)
 
 
 @app.get("/healthz", tags=["system"])

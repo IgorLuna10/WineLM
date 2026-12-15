@@ -23,6 +23,7 @@ from fastapi import APIRouter, UploadFile, File, Form, HTTPException, Depends, Q
 from fastapi.concurrency import run_in_threadpool
 from PIL import Image
 
+from app.auth.deps import Principal, get_principal
 from app.core.rate_limit import limiter
 from app.schemas.response import FinalResponse
 from app.schemas.cellar import (
@@ -151,13 +152,13 @@ async def explain_wine(
     files: List[UploadFile] = File(default=[], description="One or more wine bottle images (e.g. front + back label)"),
     file: Optional[UploadFile] = File(default=None, description="Single image upload fallback"),
     additional_context: Optional[str] = Form(default="", description="Optional hint (e.g. 'Front label' or 'Back label')"),
-    dev_id: str = Depends(device_id),
+    principal: Principal = Depends(get_principal),
     pipeline: WinePipeline = Depends(get_pipeline),
     db: SqliteWineDatabase = Depends(get_db),
 ):
     """Processes 1 or multiple wine bottle photographs through the 4-stage pipeline.
     
-    Persists the resulting factual analysis in backend scan history scoped by device_id.
+    Persists the resulting factual analysis in backend scan history scoped by principal.
     """
     upload_list: List[UploadFile] = []
     if files:
@@ -194,8 +195,8 @@ async def explain_wine(
             detail="We've reached today's scan limit. Please try again tomorrow.",
         )
 
-    dev_hash = hashlib.sha256(dev_id.encode()).hexdigest()[:12]
-    logger.info("Processing scan for device=%s images=%d", dev_hash, len(image_bytes_list))
+    owner_hash = hashlib.sha256(principal.principal_key.encode()).hexdigest()[:12]
+    logger.info("Processing scan for principal=%s images=%d", owner_hash, len(image_bytes_list))
 
     try:
         response = await pipeline.process_images(
@@ -207,14 +208,20 @@ async def explain_wine(
             barcode = None
             if response.extraction and response.extraction.barcode:
                 barcode = response.extraction.barcode.value
-            await run_in_threadpool(db.record_scan, response.model_dump(), barcode=barcode, device_id=dev_id)
+            await run_in_threadpool(
+                db.record_scan,
+                response.model_dump(),
+                barcode=barcode,
+                device_id=principal.device_id or "account",
+                user_id=principal.user_id,
+            )
         except Exception:
             logger.exception("scan_history persistence failed")
 
         try:
             await run_in_threadpool(
                 db.record_scan_event,
-                f"d:{dev_id}",
+                principal.principal_key,
                 model=response.metrics.model_used,
                 photos=len(image_bytes_list),
                 prompt_tokens=response.metrics.prompt_tokens,
@@ -239,7 +246,7 @@ async def explain_wine(
 
 
 # -------------------------------------------------------------
-# Backend Scan History Endpoints (Scoped by device_id)
+# Backend Scan History Endpoints (Scoped by principal)
 # -------------------------------------------------------------
 @router.get("/api/v1/history", response_model=List[ScanHistoryItem], tags=["history"])
 @limiter.limit("60/minute")
@@ -247,11 +254,16 @@ def get_history(
     request: Request,
     limit: int = Query(default=30, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
-    dev_id: str = Depends(device_id),
+    principal: Principal = Depends(get_principal),
     db: SqliteWineDatabase = Depends(get_db),
 ):
-    """Returns past bottle scans for the requesting device."""
-    return db.get_scan_history(device_id=dev_id, limit=limit, offset=offset)
+    """Returns past bottle scans for the requesting principal."""
+    return db.get_scan_history(
+        device_id=principal.device_id,
+        user_id=principal.user_id,
+        limit=limit,
+        offset=offset,
+    )
 
 
 @router.get("/api/v1/history/{scan_id}", tags=["history"])
@@ -259,28 +271,28 @@ def get_history(
 def get_history_detail(
     request: Request,
     scan_id: str,
-    dev_id: str = Depends(device_id),
+    principal: Principal = Depends(get_principal),
     db: SqliteWineDatabase = Depends(get_db),
 ):
-    """Returns complete factual payload for a past scan belonging to the device."""
-    scan = db.get_scan_by_id(scan_id, device_id=dev_id)
+    """Returns complete factual payload for a past scan belonging to the principal."""
+    scan = db.get_scan_by_id(scan_id, device_id=principal.device_id, user_id=principal.user_id)
     if not scan:
         raise HTTPException(status_code=404, detail=f"Scan '{scan_id}' not found.")
     return scan
 
 
 # -------------------------------------------------------------
-# Backend Cellar 2.0 & Private Journal Endpoints (Scoped by device_id)
+# Backend Cellar 2.0 & Private Journal Endpoints (Scoped by principal)
 # -------------------------------------------------------------
 @router.get("/api/v1/cellar/stats", response_model=CellarStatsResponse, tags=["cellar"])
 @limiter.limit("60/minute")
 def get_cellar_stats(
     request: Request,
-    dev_id: str = Depends(device_id),
+    principal: Principal = Depends(get_principal),
     db: SqliteWineDatabase = Depends(get_db),
 ):
     """Returns aggregated cellar counts by wine type and drink-window status."""
-    return db.get_cellar_stats(device_id=dev_id)
+    return db.get_cellar_stats(device_id=principal.device_id, user_id=principal.user_id)
 
 
 @router.get("/api/v1/cellar", response_model=List[CellarBottleResponse], tags=["cellar"])
@@ -292,12 +304,13 @@ def get_cellar(
     status: Optional[str] = Query(default=None, pattern="^(all|in_cellar|consumed|wishlist)$"),
     drink_status: Optional[str] = Query(default=None, pattern="^(all|young|ready|peak|past|unknown)$"),
     q: Optional[str] = Query(default=None, max_length=100),
-    dev_id: str = Depends(device_id),
+    principal: Principal = Depends(get_principal),
     db: SqliteWineDatabase = Depends(get_db),
 ):
-    """Returns wine bottles held in the device cellar inventory."""
+    """Returns wine bottles held in the cellar inventory."""
     return db.get_cellar_bottles(
-        device_id=dev_id,
+        device_id=principal.device_id,
+        user_id=principal.user_id,
         limit=limit,
         offset=offset,
         status=status,
@@ -311,16 +324,20 @@ def get_cellar(
 def add_bottle_to_cellar(
     request: Request,
     bottle: CellarBottleCreate,
-    dev_id: str = Depends(device_id),
+    principal: Principal = Depends(get_principal),
     db: SqliteWineDatabase = Depends(get_db),
 ):
-    """Saves a bottle to the persistent cellar inventory for this device."""
-    if db.count_cellar_bottles(dev_id) >= MAX_CELLAR_BOTTLES_PER_DEVICE:
+    """Saves a bottle to the persistent cellar inventory for this principal."""
+    if db.count_cellar_bottles(device_id=principal.device_id, user_id=principal.user_id) >= MAX_CELLAR_BOTTLES_PER_DEVICE:
         raise HTTPException(
             status_code=403,
             detail="Cellar bottle limit reached for this device.",
         )
-    return db.add_cellar_bottle(bottle.model_dump(), device_id=dev_id)
+    return db.add_cellar_bottle(
+        bottle.model_dump(),
+        device_id=principal.device_id or "account",
+        user_id=principal.user_id,
+    )
 
 
 @router.patch("/api/v1/cellar/{bottle_id}", response_model=CellarBottleResponse, tags=["cellar"])
@@ -329,13 +346,14 @@ def update_bottle_in_cellar(
     request: Request,
     bottle_id: str,
     patch: CellarBottleUpdate,
-    dev_id: str = Depends(device_id),
+    principal: Principal = Depends(get_principal),
     db: SqliteWineDatabase = Depends(get_db),
 ):
     """Updates quantity, location, notes, tags, or drink window for a cellar bottle."""
     updated = db.update_cellar_bottle(
         bottle_id=bottle_id,
-        device_id=dev_id,
+        device_id=principal.device_id,
+        user_id=principal.user_id,
         updates=patch.model_dump(exclude_unset=True),
     )
     if not updated:
@@ -349,13 +367,14 @@ def consume_bottle_in_cellar(
     request: Request,
     bottle_id: str,
     body: ConsumeBottleRequest,
-    dev_id: str = Depends(device_id),
+    principal: Principal = Depends(get_principal),
     db: SqliteWineDatabase = Depends(get_db),
 ):
     """Marks bottle(s) as opened, decrementing stock and optionally saving a private tasting note."""
     result = db.consume_cellar_bottle(
         bottle_id=bottle_id,
-        device_id=dev_id,
+        device_id=principal.device_id,
+        user_id=principal.user_id,
         quantity=body.quantity,
         note=body.note,
         occasion=body.occasion,
@@ -371,11 +390,11 @@ def consume_bottle_in_cellar(
 def delete_bottle_from_cellar(
     request: Request,
     bottle_id: str,
-    dev_id: str = Depends(device_id),
+    principal: Principal = Depends(get_principal),
     db: SqliteWineDatabase = Depends(get_db),
 ):
-    """Removes a bottle from the device cellar inventory."""
-    success = db.delete_cellar_bottle(bottle_id, device_id=dev_id)
+    """Removes a bottle from the cellar inventory."""
+    success = db.delete_cellar_bottle(bottle_id, device_id=principal.device_id, user_id=principal.user_id)
     if not success:
         raise HTTPException(status_code=404, detail=f"Bottle '{bottle_id}' not found in cellar.")
     return {"status": "deleted", "bottle_id": bottle_id}
@@ -387,11 +406,16 @@ def get_journal(
     request: Request,
     limit: int = Query(default=50, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
-    dev_id: str = Depends(device_id),
+    principal: Principal = Depends(get_principal),
     db: SqliteWineDatabase = Depends(get_db),
 ):
-    """Returns private tasting journal entries for the requesting device."""
-    return db.get_journal_entries(device_id=dev_id, limit=limit, offset=offset)
+    """Returns private tasting journal entries for the requesting principal."""
+    return db.get_journal_entries(
+        device_id=principal.device_id,
+        user_id=principal.user_id,
+        limit=limit,
+        offset=offset,
+    )
 
 
 @router.delete("/api/v1/journal/{entry_id}", tags=["journal"])
@@ -399,11 +423,11 @@ def get_journal(
 def delete_journal_entry(
     request: Request,
     entry_id: str,
-    dev_id: str = Depends(device_id),
+    principal: Principal = Depends(get_principal),
     db: SqliteWineDatabase = Depends(get_db),
 ):
-    """Deletes a private tasting journal entry owned by this device."""
-    if not db.delete_journal_entry(entry_id, device_id=dev_id):
+    """Deletes a private tasting journal entry owned by this principal."""
+    if not db.delete_journal_entry(entry_id, device_id=principal.device_id, user_id=principal.user_id):
         raise HTTPException(status_code=404, detail=f"Journal entry '{entry_id}' not found.")
     return {"status": "deleted", "entry_id": entry_id}
 

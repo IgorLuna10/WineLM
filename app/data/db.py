@@ -13,12 +13,19 @@ import sqlite3
 import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Optional, Dict, Any, List
+from typing import Optional, Dict, Any, List, Tuple
 from app.pipeline.drink_window import derive_drink_status
+from app.data.postgres_store import DeviceAlreadyClaimedError
 
 DEFAULT_CATALOG_DB_PATH = Path(__file__).resolve().parent / "wines.sqlite"
 DEFAULT_USER_DB_PATH = Path(__file__).resolve().parent / "userdata.sqlite"
 SEED_JSON_PATH = Path(__file__).resolve().parent / "reference_wines.json"
+
+
+def _sqlite_owner_clause(device_id: Optional[str], user_id: Optional[str]) -> Tuple[str, List[Any]]:
+    if user_id:
+        return "user_id = ?", [user_id]
+    return "device_id = ? AND user_id IS NULL", [device_id or "legacy"]
 
 
 class SqliteWineDatabase:
@@ -132,11 +139,43 @@ class SqliteWineDatabase:
     def _init_user_db(self):
         with self.get_user_connection() as con:
             cur = con.cursor()
-            # Persistent scan history table (scoped by device_id)
+            # Authenticated user profiles (Phase 1)
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS profiles (
+                    id TEXT PRIMARY KEY,
+                    email TEXT,
+                    display_name TEXT,
+                    locale TEXT NOT NULL DEFAULT 'en',
+                    units TEXT NOT NULL DEFAULT 'metric',
+                    onboarding_flags TEXT NOT NULL DEFAULT '{}',
+                    apple_refresh_token_enc TEXT,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    deleted_at TIMESTAMP
+                )
+            """)
+
+            # Registered devices & guest->account claim tracking
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS devices (
+                    device_id TEXT PRIMARY KEY,
+                    user_id TEXT,
+                    claimed_by_user_id TEXT,
+                    first_seen TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    last_seen TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    app_version TEXT,
+                    os_version TEXT,
+                    attest_state TEXT
+                )
+            """)
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_devices_user_id ON devices(user_id)")
+
+            # Persistent scan history table (scoped by user_id or guest device_id)
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS scan_history (
                     id TEXT PRIMARY KEY,
                     device_id TEXT NOT NULL DEFAULT 'legacy',
+                    user_id TEXT,
                     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                     barcode TEXT,
                     canonical_producer TEXT,
@@ -150,11 +189,12 @@ class SqliteWineDatabase:
             cur.execute("CREATE INDEX IF NOT EXISTS idx_scan_history_created ON scan_history(created_at DESC)")
             cur.execute("CREATE INDEX IF NOT EXISTS idx_scan_device ON scan_history(device_id)")
 
-            # Cellar inventory table (scoped by device_id)
+            # Cellar inventory table (scoped by user_id or guest device_id)
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS cellar_bottles (
                     id TEXT PRIMARY KEY,
                     device_id TEXT NOT NULL DEFAULT 'legacy',
+                    user_id TEXT,
                     wine_id TEXT,
                     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -178,11 +218,12 @@ class SqliteWineDatabase:
             cur.execute("CREATE INDEX IF NOT EXISTS idx_cellar_producer ON cellar_bottles(canonical_producer)")
             cur.execute("CREATE INDEX IF NOT EXISTS idx_cellar_device ON cellar_bottles(device_id)")
 
-            # Private tasting journal entries (scoped by device_id, never public/shared)
+            # Private tasting journal entries (scoped by user_id or guest device_id, never public/shared)
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS journal_entries (
                     id TEXT PRIMARY KEY,
                     device_id TEXT NOT NULL,
+                    user_id TEXT,
                     bottle_id TEXT,
                     wine_headline TEXT NOT NULL,
                     vintage INTEGER,
@@ -231,7 +272,7 @@ class SqliteWineDatabase:
         self._migrate_user_db()
 
     def _migrate_user_db(self):
-        """Ensures device_id column and indices exist in user tables."""
+        """Ensures device_id, user_id, and v2 columns/indices exist in user tables."""
         with self.get_user_connection() as con:
             cur = con.cursor()
             cur.execute("PRAGMA table_info(scan_history)")
@@ -239,12 +280,18 @@ class SqliteWineDatabase:
             if cols and "device_id" not in cols:
                 cur.execute("ALTER TABLE scan_history ADD COLUMN device_id TEXT NOT NULL DEFAULT 'legacy'")
                 cur.execute("CREATE INDEX IF NOT EXISTS idx_scan_device ON scan_history(device_id)")
+            if cols and "user_id" not in cols:
+                cur.execute("ALTER TABLE scan_history ADD COLUMN user_id TEXT")
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_scan_user ON scan_history(user_id, created_at DESC)")
 
             cur.execute("PRAGMA table_info(cellar_bottles)")
             cols = [row["name"] for row in cur.fetchall()]
             if cols and "device_id" not in cols:
                 cur.execute("ALTER TABLE cellar_bottles ADD COLUMN device_id TEXT NOT NULL DEFAULT 'legacy'")
                 cur.execute("CREATE INDEX IF NOT EXISTS idx_cellar_device ON cellar_bottles(device_id)")
+            if cols and "user_id" not in cols:
+                cur.execute("ALTER TABLE cellar_bottles ADD COLUMN user_id TEXT")
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_cellar_user ON cellar_bottles(user_id, created_at DESC)")
             cellar_v2_cols = {
                 "updated_at": "TIMESTAMP",
                 "drink_from_year": "INTEGER",
@@ -256,6 +303,12 @@ class SqliteWineDatabase:
             for col_name, col_def in cellar_v2_cols.items():
                 if cols and col_name not in cols:
                     cur.execute(f"ALTER TABLE cellar_bottles ADD COLUMN {col_name} {col_def}")
+
+            cur.execute("PRAGMA table_info(journal_entries)")
+            jcols = [row["name"] for row in cur.fetchall()]
+            if jcols and "user_id" not in jcols:
+                cur.execute("ALTER TABLE journal_entries ADD COLUMN user_id TEXT")
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_journal_user ON journal_entries(user_id, consumed_at DESC)")
             con.commit()
 
     def _auto_seed_catalog_if_empty(self):
@@ -389,17 +442,236 @@ class SqliteWineDatabase:
             return wines
 
     # -------------------------------------------------------------
-    # Scan History Methods (User data scoped by device_id)
+    # Profiles, Devices & Guest -> Account Claim (Phase 1)
+    # -------------------------------------------------------------
+    @staticmethod
+    def _hydrate_profile_row(row: sqlite3.Row | Dict[str, Any]) -> Dict[str, Any]:
+        d = dict(row)
+        raw_flags = d.get("onboarding_flags")
+        if isinstance(raw_flags, str):
+            try:
+                d["onboarding_flags"] = json.loads(raw_flags)
+            except Exception:
+                d["onboarding_flags"] = {}
+        elif raw_flags is None:
+            d["onboarding_flags"] = {}
+        return d
+
+    def ensure_profile(self, user_id: str, email: Optional[str] = None) -> Dict[str, Any]:
+        if self._pg_store is not None:
+            return self._pg_store.ensure_profile(user_id, email=email)
+        now_iso = datetime.now(timezone.utc).isoformat()
+        with self.get_user_connection() as con:
+            cur = con.cursor()
+            cur.execute(
+                """
+                INSERT INTO profiles (id, email, created_at, updated_at)
+                VALUES (?, ?, ?, ?)
+                ON CONFLICT(id) DO UPDATE SET
+                    email = COALESCE(excluded.email, profiles.email),
+                    updated_at = excluded.updated_at
+                """,
+                (user_id, email, now_iso, now_iso),
+            )
+            con.commit()
+            cur.execute("SELECT * FROM profiles WHERE id = ?", (user_id,))
+            return self._hydrate_profile_row(cur.fetchone())
+
+    def get_profile(self, user_id: str) -> Optional[Dict[str, Any]]:
+        if self._pg_store is not None:
+            return self._pg_store.get_profile(user_id)
+        with self.get_user_connection() as con:
+            cur = con.cursor()
+            cur.execute("SELECT * FROM profiles WHERE id = ? AND deleted_at IS NULL", (user_id,))
+            row = cur.fetchone()
+            return self._hydrate_profile_row(row) if row else None
+
+    def update_profile(self, user_id: str, updates: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        if self._pg_store is not None:
+            return self._pg_store.update_profile(user_id, updates)
+        allowed = {"display_name", "locale", "units", "onboarding_flags"}
+        set_parts: List[str] = []
+        values: List[Any] = []
+        for k, v in updates.items():
+            if k not in allowed:
+                continue
+            if k == "onboarding_flags":
+                set_parts.append("onboarding_flags = ?")
+                values.append(json.dumps(v or {}))
+            else:
+                set_parts.append(f"{k} = ?")
+                values.append(v)
+        if not set_parts:
+            return self.get_profile(user_id)
+        set_parts.append("updated_at = ?")
+        values.append(datetime.now(timezone.utc).isoformat())
+        values.append(user_id)
+        with self.get_user_connection() as con:
+            cur = con.cursor()
+            cur.execute(
+                f"UPDATE profiles SET {', '.join(set_parts)} WHERE id = ? AND deleted_at IS NULL",
+                tuple(values),
+            )
+            con.commit()
+            cur.execute("SELECT * FROM profiles WHERE id = ? AND deleted_at IS NULL", (user_id,))
+            row = cur.fetchone()
+            return self._hydrate_profile_row(row) if row else None
+
+    def set_apple_refresh_token(self, user_id: str, encrypted_token: str) -> None:
+        if self._pg_store is not None:
+            return self._pg_store.set_apple_refresh_token(user_id, encrypted_token)
+        with self.get_user_connection() as con:
+            cur = con.cursor()
+            cur.execute(
+                "UPDATE profiles SET apple_refresh_token_enc = ?, updated_at = ? WHERE id = ?",
+                (encrypted_token, datetime.now(timezone.utc).isoformat(), user_id),
+            )
+            con.commit()
+
+    def touch_device(
+        self,
+        device_id: str,
+        *,
+        user_id: Optional[str] = None,
+        app_version: Optional[str] = None,
+        os_version: Optional[str] = None,
+    ) -> None:
+        if self._pg_store is not None:
+            return self._pg_store.touch_device(
+                device_id, user_id=user_id, app_version=app_version, os_version=os_version
+            )
+        now_iso = datetime.now(timezone.utc).isoformat()
+        with self.get_user_connection() as con:
+            cur = con.cursor()
+            cur.execute(
+                """
+                INSERT INTO devices (device_id, user_id, first_seen, last_seen, app_version, os_version)
+                VALUES (?, ?, ?, ?, ?, ?)
+                ON CONFLICT(device_id) DO UPDATE SET
+                    user_id = COALESCE(excluded.user_id, devices.user_id),
+                    last_seen = excluded.last_seen,
+                    app_version = COALESCE(excluded.app_version, devices.app_version),
+                    os_version = COALESCE(excluded.os_version, devices.os_version)
+                """,
+                (device_id, user_id, now_iso, now_iso, app_version, os_version),
+            )
+            con.commit()
+
+    def claim_device_data(self, user_id: str, device_id: str) -> Dict[str, Any]:
+        """Atomically claims guest rows for device_id into user_id. Idempotent; raises on cross-user conflict."""
+        if self._pg_store is not None:
+            return self._pg_store.claim_device_data(user_id, device_id)
+        now_iso = datetime.now(timezone.utc).isoformat()
+        with self.get_user_connection() as con:
+            cur = con.cursor()
+            cur.execute(
+                "INSERT OR IGNORE INTO devices (device_id, user_id, first_seen, last_seen) VALUES (?, ?, ?, ?)",
+                (device_id, user_id, now_iso, now_iso),
+            )
+            cur.execute("SELECT claimed_by_user_id FROM devices WHERE device_id = ?", (device_id,))
+            row = cur.fetchone()
+            claimed_by = row["claimed_by_user_id"] if row else None
+            if claimed_by and claimed_by != user_id:
+                raise DeviceAlreadyClaimedError("Device data was already claimed by another account.")
+
+            already_claimed = claimed_by == user_id
+            cur.execute(
+                "UPDATE scan_history SET user_id = ? WHERE device_id = ? AND user_id IS NULL",
+                (user_id, device_id),
+            )
+            moved_scans = cur.rowcount
+
+            cur.execute(
+                "UPDATE cellar_bottles SET user_id = ? WHERE device_id = ? AND user_id IS NULL",
+                (user_id, device_id),
+            )
+            moved_cellar = cur.rowcount
+
+            cur.execute(
+                "UPDATE journal_entries SET user_id = ? WHERE device_id = ? AND user_id IS NULL",
+                (user_id, device_id),
+            )
+            moved_journal = cur.rowcount
+
+            cur.execute(
+                "UPDATE devices SET user_id = ?, claimed_by_user_id = ?, last_seen = ? WHERE device_id = ?",
+                (user_id, user_id, now_iso, device_id),
+            )
+            con.commit()
+
+        return {
+            "moved_scans": moved_scans,
+            "moved_cellar": moved_cellar,
+            "moved_journal": moved_journal,
+            "already_claimed": already_claimed,
+        }
+
+    def export_user_data(self, user_id: str) -> Dict[str, Any]:
+        """GDPR JSON export for an authenticated user (profile, scans, cellar, journal)."""
+        if self._pg_store is not None:
+            return self._pg_store.export_user_data(user_id)
+        profile = self.get_profile(user_id)
+        if profile:
+            profile.pop("apple_refresh_token_enc", None)
+        with self.get_user_connection() as con:
+            cur = con.cursor()
+            cur.execute("SELECT * FROM scan_history WHERE user_id = ? ORDER BY created_at DESC", (user_id,))
+            scans = []
+            for r in cur.fetchall():
+                d = dict(r)
+                d["response_json"] = json.loads(d.get("response_json") or "{}")
+                scans.append(d)
+
+            cur.execute("SELECT * FROM cellar_bottles WHERE user_id = ? ORDER BY created_at DESC", (user_id,))
+            cellar = [self._hydrate_cellar_row(r) for r in cur.fetchall()]
+
+            cur.execute("SELECT * FROM journal_entries WHERE user_id = ? ORDER BY consumed_at DESC", (user_id,))
+            journal = [dict(r) for r in cur.fetchall()]
+
+        return {
+            "exported_at": datetime.now(timezone.utc).isoformat(),
+            "profile": profile,
+            "scan_history": scans,
+            "cellar_bottles": cellar,
+            "journal_entries": journal,
+        }
+
+    def delete_user_account_data(self, user_id: str) -> Optional[str]:
+        """Deletes all rows owned by user_id and returns stored encrypted Apple refresh token (if any)."""
+        if self._pg_store is not None:
+            return self._pg_store.delete_user_account_data(user_id)
+        encrypted_apple_token: Optional[str] = None
+        with self.get_user_connection() as con:
+            cur = con.cursor()
+            cur.execute("SELECT apple_refresh_token_enc FROM profiles WHERE id = ?", (user_id,))
+            row = cur.fetchone()
+            if row:
+                encrypted_apple_token = row["apple_refresh_token_enc"]
+
+            cur.execute("DELETE FROM scan_history WHERE user_id = ?", (user_id,))
+            cur.execute("DELETE FROM cellar_bottles WHERE user_id = ?", (user_id,))
+            cur.execute("DELETE FROM journal_entries WHERE user_id = ?", (user_id,))
+            cur.execute(
+                "UPDATE devices SET user_id = NULL, claimed_by_user_id = NULL WHERE user_id = ? OR claimed_by_user_id = ?",
+                (user_id, user_id),
+            )
+            cur.execute("DELETE FROM profiles WHERE id = ?", (user_id,))
+            con.commit()
+        return encrypted_apple_token
+
+    # -------------------------------------------------------------
+    # Scan History Methods (Owner-scoped by user_id or guest device_id)
     # -------------------------------------------------------------
     def record_scan(
         self,
         response_dict: Dict[str, Any],
         barcode: Optional[str] = None,
         device_id: str = "legacy",
+        user_id: Optional[str] = None,
     ) -> str:
         """Stores a scan result and full payload in the user database."""
         if self._pg_store is not None:
-            return self._pg_store.record_scan(response_dict, barcode=barcode, device_id=device_id)
+            return self._pg_store.record_scan(response_dict, barcode=barcode, device_id=device_id, user_id=user_id)
         import uuid
         scan_id = f"scan_{uuid.uuid4().hex[:12]}"
         summary = response_dict.get("summary") or {}
@@ -415,12 +687,13 @@ class SqliteWineDatabase:
             cur = con.cursor()
             cur.execute("""
                 INSERT INTO scan_history (
-                    id, device_id, barcode, canonical_producer, canonical_wine_name,
+                    id, device_id, user_id, barcode, canonical_producer, canonical_wine_name,
                     vintage, tier, headline, response_json
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
                 scan_id,
-                device_id,
+                device_id or "account",
+                user_id,
                 barcode,
                 producer,
                 wine_name,
@@ -434,32 +707,40 @@ class SqliteWineDatabase:
 
     def get_scan_history(
         self,
-        device_id: str,
+        device_id: Optional[str] = None,
         limit: int = 50,
         offset: int = 0,
+        user_id: Optional[str] = None,
     ) -> List[Dict[str, Any]]:
-        """Retrieves past scan entries for a specific device."""
+        """Retrieves past scan entries strictly scoped to owner."""
         if self._pg_store is not None:
-            return self._pg_store.get_scan_history(device_id=device_id, limit=limit, offset=offset)
+            return self._pg_store.get_scan_history(device_id=device_id, limit=limit, offset=offset, user_id=user_id)
+        where_owner, owner_params = _sqlite_owner_clause(device_id, user_id)
         with self.get_user_connection() as con:
             cur = con.cursor()
-            cur.execute("""
-                SELECT id, device_id, created_at, barcode, canonical_producer, canonical_wine_name,
+            cur.execute(f"""
+                SELECT id, device_id, user_id, created_at, barcode, canonical_producer, canonical_wine_name,
                        vintage, tier, headline
                 FROM scan_history
-                WHERE device_id = ?
+                WHERE {where_owner}
                 ORDER BY created_at DESC
                 LIMIT ? OFFSET ?
-            """, (device_id, limit, offset))
+            """, (*owner_params, limit, offset))
             return [dict(r) for r in cur.fetchall()]
 
-    def get_scan_by_id(self, scan_id: str, device_id: str) -> Optional[Dict[str, Any]]:
-        """Retrieves full scan payload by scan ID and device ID."""
+    def get_scan_by_id(
+        self,
+        scan_id: str,
+        device_id: Optional[str] = None,
+        user_id: Optional[str] = None,
+    ) -> Optional[Dict[str, Any]]:
+        """Retrieves full scan payload strictly scoped to owner."""
         if self._pg_store is not None:
-            return self._pg_store.get_scan_by_id(scan_id, device_id=device_id)
+            return self._pg_store.get_scan_by_id(scan_id, device_id=device_id, user_id=user_id)
+        where_owner, owner_params = _sqlite_owner_clause(device_id, user_id)
         with self.get_user_connection() as con:
             cur = con.cursor()
-            cur.execute("SELECT * FROM scan_history WHERE id = ? AND device_id = ?", (scan_id, device_id))
+            cur.execute(f"SELECT * FROM scan_history WHERE id = ? AND {where_owner}", (scan_id, *owner_params))
             row = cur.fetchone()
             if row:
                 d = dict(row)
@@ -468,7 +749,7 @@ class SqliteWineDatabase:
         return None
 
     # -------------------------------------------------------------
-    # Cellar 2.0 & Private Tasting Journal Methods (Scoped by device_id)
+    # Cellar 2.0 & Private Tasting Journal Methods (Owner-scoped)
     # -------------------------------------------------------------
     @staticmethod
     def _hydrate_cellar_row(row: sqlite3.Row | Dict[str, Any]) -> Dict[str, Any]:
@@ -492,27 +773,34 @@ class SqliteWineDatabase:
         )
         return d
 
-    def add_cellar_bottle(self, bottle: Dict[str, Any], device_id: str = "legacy") -> Dict[str, Any]:
-        """Saves a bottle to the persistent cellar inventory for a specific device."""
+    def add_cellar_bottle(
+        self,
+        bottle: Dict[str, Any],
+        device_id: str = "legacy",
+        user_id: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Saves a bottle to the persistent cellar inventory for owner."""
         if self._pg_store is not None:
-            return self._pg_store.add_cellar_bottle(bottle, device_id=device_id)
+            return self._pg_store.add_cellar_bottle(bottle, device_id=device_id, user_id=user_id)
         import uuid
         bottle_id = bottle.get("id") or f"btl_{uuid.uuid4().hex[:12]}"
         now_iso = datetime.now(timezone.utc).isoformat()
         tags = [str(t).strip()[:40] for t in (bottle.get("tags") or []) if str(t).strip()][:15]
         status = bottle.get("status") or "in_cellar"
+        where_owner, owner_params = _sqlite_owner_clause(device_id, user_id)
         with self.get_user_connection() as con:
             cur = con.cursor()
             cur.execute("""
                 INSERT OR REPLACE INTO cellar_bottles (
-                    id, device_id, wine_id, updated_at, canonical_producer, canonical_wine_name,
+                    id, device_id, user_id, wine_id, updated_at, canonical_producer, canonical_wine_name,
                     cuvee, vintage, appellation, wine_type,
                     bottle_count, storage_location, user_notes, drink_window,
                     drink_from_year, drink_to_year, peak_year, status, tags_json
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
                 bottle_id,
-                device_id,
+                device_id or "account",
+                user_id,
                 bottle.get("wine_id"),
                 now_iso,
                 bottle.get("canonical_producer", "Unknown Estate"),
@@ -532,27 +820,28 @@ class SqliteWineDatabase:
                 json.dumps(tags),
             ))
             con.commit()
-            cur.execute("SELECT * FROM cellar_bottles WHERE id = ? AND device_id = ?", (bottle_id, device_id))
+            cur.execute(f"SELECT * FROM cellar_bottles WHERE id = ? AND {where_owner}", (bottle_id, *owner_params))
             saved = cur.fetchone()
         return self._hydrate_cellar_row(saved)
 
     def get_cellar_bottles(
         self,
-        device_id: str,
+        device_id: Optional[str] = None,
         limit: int = 100,
         offset: int = 0,
         status: Optional[str] = None,
         drink_status: Optional[str] = None,
         q: Optional[str] = None,
+        user_id: Optional[str] = None,
     ) -> List[Dict[str, Any]]:
-        """Retrieves bottles in the cellar inventory for a device with optional filters."""
+        """Retrieves bottles in the cellar inventory for owner with optional filters."""
         if self._pg_store is not None:
             return self._pg_store.get_cellar_bottles(
                 device_id=device_id, limit=limit, offset=offset,
-                status=status, drink_status=drink_status, q=q,
+                status=status, drink_status=drink_status, q=q, user_id=user_id,
             )
-        clauses = ["device_id = ?"]
-        params: List[Any] = [device_id]
+        where_owner, params = _sqlite_owner_clause(device_id, user_id)
+        clauses = [where_owner]
         if status and status != "all":
             clauses.append("status = ?")
             params.append(status)
@@ -581,12 +870,13 @@ class SqliteWineDatabase:
     def update_cellar_bottle(
         self,
         bottle_id: str,
-        device_id: str,
+        device_id: Optional[str],
         updates: Dict[str, Any],
+        user_id: Optional[str] = None,
     ) -> Optional[Dict[str, Any]]:
-        """Partially updates a cellar bottle owned by device_id."""
+        """Partially updates a cellar bottle owned by principal."""
         if self._pg_store is not None:
-            return self._pg_store.update_cellar_bottle(bottle_id, device_id, updates)
+            return self._pg_store.update_cellar_bottle(bottle_id, device_id, updates, user_id=user_id)
         allowed = {
             "bottle_count", "storage_location", "user_notes", "drink_window",
             "drink_from_year", "drink_to_year", "peak_year", "status", "tags",
@@ -604,50 +894,53 @@ class SqliteWineDatabase:
                 set_parts.append(f"{k} = ?")
                 values.append(v)
 
+        where_owner, owner_params = _sqlite_owner_clause(device_id, user_id)
         if not set_parts:
             with self.get_user_connection() as con:
                 cur = con.cursor()
-                cur.execute("SELECT * FROM cellar_bottles WHERE id = ? AND device_id = ?", (bottle_id, device_id))
+                cur.execute(f"SELECT * FROM cellar_bottles WHERE id = ? AND {where_owner}", (bottle_id, *owner_params))
                 row = cur.fetchone()
                 return self._hydrate_cellar_row(row) if row else None
 
         set_parts.append("updated_at = ?")
         values.append(datetime.now(timezone.utc).isoformat())
-        values.extend([bottle_id, device_id])
+        values.extend([bottle_id, *owner_params])
 
         with self.get_user_connection() as con:
             cur = con.cursor()
             cur.execute(
-                f"UPDATE cellar_bottles SET {', '.join(set_parts)} WHERE id = ? AND device_id = ?",
+                f"UPDATE cellar_bottles SET {', '.join(set_parts)} WHERE id = ? AND {where_owner}",
                 tuple(values),
             )
             con.commit()
             if cur.rowcount == 0:
                 return None
-            cur.execute("SELECT * FROM cellar_bottles WHERE id = ? AND device_id = ?", (bottle_id, device_id))
+            cur.execute(f"SELECT * FROM cellar_bottles WHERE id = ? AND {where_owner}", (bottle_id, *owner_params))
             row = cur.fetchone()
             return self._hydrate_cellar_row(row) if row else None
 
     def consume_cellar_bottle(
         self,
         bottle_id: str,
-        device_id: str,
+        device_id: Optional[str],
         quantity: int = 1,
         note: Optional[str] = None,
         occasion: Optional[str] = None,
         rating_private: Optional[int] = None,
+        user_id: Optional[str] = None,
     ) -> Optional[Dict[str, Any]]:
         """Atomically decrements bottle_count (marking consumed at 0) and logs an optional tasting note."""
         if self._pg_store is not None:
             return self._pg_store.consume_cellar_bottle(
                 bottle_id=bottle_id, device_id=device_id, quantity=quantity,
-                note=note, occasion=occasion, rating_private=rating_private,
+                note=note, occasion=occasion, rating_private=rating_private, user_id=user_id,
             )
         import uuid
         now_iso = datetime.now(timezone.utc).isoformat()
+        where_owner, owner_params = _sqlite_owner_clause(device_id, user_id)
         with self.get_user_connection() as con:
             cur = con.cursor()
-            cur.execute("SELECT * FROM cellar_bottles WHERE id = ? AND device_id = ?", (bottle_id, device_id))
+            cur.execute(f"SELECT * FROM cellar_bottles WHERE id = ? AND {where_owner}", (bottle_id, *owner_params))
             row = cur.fetchone()
             if not row:
                 return None
@@ -657,8 +950,8 @@ class SqliteWineDatabase:
             new_status = "consumed" if new_qty == 0 else (row["status"] or "in_cellar")
 
             cur.execute(
-                "UPDATE cellar_bottles SET bottle_count = ?, status = ?, updated_at = ? WHERE id = ? AND device_id = ?",
-                (new_qty, new_status, now_iso, bottle_id, device_id),
+                f"UPDATE cellar_bottles SET bottle_count = ?, status = ?, updated_at = ? WHERE id = ? AND {where_owner}",
+                (new_qty, new_status, now_iso, bottle_id, *owner_params),
             )
 
             journal_entry = None
@@ -668,12 +961,13 @@ class SqliteWineDatabase:
                 headline = f"{row['canonical_producer']} {row['canonical_wine_name']}".strip()
                 cur.execute("""
                     INSERT INTO journal_entries (
-                        id, device_id, bottle_id, wine_headline, vintage,
+                        id, device_id, user_id, bottle_id, wine_headline, vintage,
                         occasion, rating_private, note, consumed_at, created_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """, (
                     entry_id,
-                    device_id,
+                    device_id or "account",
+                    user_id,
                     bottle_id,
                     headline,
                     row["vintage"],
@@ -689,7 +983,7 @@ class SqliteWineDatabase:
                     journal_entry = dict(jrow)
 
             con.commit()
-            cur.execute("SELECT * FROM cellar_bottles WHERE id = ? AND device_id = ?", (bottle_id, device_id))
+            cur.execute(f"SELECT * FROM cellar_bottles WHERE id = ? AND {where_owner}", (bottle_id, *owner_params))
             updated_row = cur.fetchone()
 
         return {
@@ -697,11 +991,15 @@ class SqliteWineDatabase:
             "journal_entry": journal_entry,
         }
 
-    def get_cellar_stats(self, device_id: str) -> Dict[str, Any]:
+    def get_cellar_stats(
+        self,
+        device_id: Optional[str] = None,
+        user_id: Optional[str] = None,
+    ) -> Dict[str, Any]:
         """Aggregates cellar counts by wine_type and computed drink_status."""
         if self._pg_store is not None:
-            return self._pg_store.get_cellar_stats(device_id=device_id)
-        bottles = self.get_cellar_bottles(device_id=device_id, limit=500)
+            return self._pg_store.get_cellar_stats(device_id=device_id, user_id=user_id)
+        bottles = self.get_cellar_bottles(device_id=device_id, user_id=user_id, limit=500)
         by_type: Dict[str, int] = {}
         by_drink_status: Dict[str, int] = {}
         total_bottles = 0
@@ -734,55 +1032,79 @@ class SqliteWineDatabase:
             "wishlist_count": wishlist_count,
         }
 
-    def get_journal_entries(self, device_id: str, limit: int = 50, offset: int = 0) -> List[Dict[str, Any]]:
-        """Returns private tasting journal entries for device_id."""
+    def get_journal_entries(
+        self,
+        device_id: Optional[str] = None,
+        limit: int = 50,
+        offset: int = 0,
+        user_id: Optional[str] = None,
+    ) -> List[Dict[str, Any]]:
+        """Returns private tasting journal entries for owner."""
         if self._pg_store is not None:
-            return self._pg_store.get_journal_entries(device_id=device_id, limit=limit, offset=offset)
+            return self._pg_store.get_journal_entries(device_id=device_id, limit=limit, offset=offset, user_id=user_id)
+        where_owner, owner_params = _sqlite_owner_clause(device_id, user_id)
         with self.get_user_connection() as con:
             cur = con.cursor()
             cur.execute(
-                "SELECT * FROM journal_entries WHERE device_id = ? ORDER BY consumed_at DESC LIMIT ? OFFSET ?",
-                (device_id, limit, offset),
+                f"SELECT * FROM journal_entries WHERE {where_owner} ORDER BY consumed_at DESC LIMIT ? OFFSET ?",
+                (*owner_params, limit, offset),
             )
             return [dict(r) for r in cur.fetchall()]
 
-    def delete_journal_entry(self, entry_id: str, device_id: str) -> bool:
+    def delete_journal_entry(
+        self,
+        entry_id: str,
+        device_id: Optional[str] = None,
+        user_id: Optional[str] = None,
+    ) -> bool:
         if self._pg_store is not None:
-            return self._pg_store.delete_journal_entry(entry_id, device_id=device_id)
+            return self._pg_store.delete_journal_entry(entry_id, device_id=device_id, user_id=user_id)
+        where_owner, owner_params = _sqlite_owner_clause(device_id, user_id)
         with self.get_user_connection() as con:
             cur = con.cursor()
-            cur.execute("DELETE FROM journal_entries WHERE id = ? AND device_id = ?", (entry_id, device_id))
+            cur.execute(f"DELETE FROM journal_entries WHERE id = ? AND {where_owner}", (entry_id, *owner_params))
             con.commit()
             return cur.rowcount > 0
 
-    def count_cellar_bottles(self, device_id: str) -> int:
-        """Returns the total number of cellar entries owned by device_id."""
+    def count_cellar_bottles(
+        self,
+        device_id: Optional[str] = None,
+        user_id: Optional[str] = None,
+    ) -> int:
+        """Returns the total number of cellar entries owned by principal."""
         if self._pg_store is not None:
-            return self._pg_store.count_cellar_bottles(device_id=device_id)
+            return self._pg_store.count_cellar_bottles(device_id=device_id, user_id=user_id)
+        where_owner, owner_params = _sqlite_owner_clause(device_id, user_id)
         with self.get_user_connection() as con:
             cur = con.cursor()
-            cur.execute("SELECT COUNT(*) FROM cellar_bottles WHERE device_id = ?", (device_id,))
+            cur.execute(f"SELECT COUNT(*) FROM cellar_bottles WHERE {where_owner}", tuple(owner_params))
             return int(cur.fetchone()[0])
 
-    def delete_cellar_bottle(self, bottle_id: str, device_id: str) -> bool:
-        """Deletes a bottle from the cellar inventory matching the device ID."""
+    def delete_cellar_bottle(
+        self,
+        bottle_id: str,
+        device_id: Optional[str] = None,
+        user_id: Optional[str] = None,
+    ) -> bool:
+        """Deletes a bottle from the cellar inventory matching owner."""
         if self._pg_store is not None:
-            return self._pg_store.delete_cellar_bottle(bottle_id, device_id=device_id)
+            return self._pg_store.delete_cellar_bottle(bottle_id, device_id=device_id, user_id=user_id)
+        where_owner, owner_params = _sqlite_owner_clause(device_id, user_id)
         with self.get_user_connection() as con:
             cur = con.cursor()
-            cur.execute("DELETE FROM cellar_bottles WHERE id = ? AND device_id = ?", (bottle_id, device_id))
+            cur.execute(f"DELETE FROM cellar_bottles WHERE id = ? AND {where_owner}", (bottle_id, *owner_params))
             con.commit()
             return cur.rowcount > 0
 
     def delete_device_data(self, device_id: str) -> None:
-        """Deletes all scan history, cellar bottles, and journal entries belonging to device_id."""
+        """Deletes guest-only scan history, cellar bottles, and journal entries for device_id."""
         if self._pg_store is not None:
             return self._pg_store.delete_device_data(device_id=device_id)
         with self.get_user_connection() as con:
             cur = con.cursor()
-            cur.execute("DELETE FROM scan_history WHERE device_id = ?", (device_id,))
-            cur.execute("DELETE FROM cellar_bottles WHERE device_id = ?", (device_id,))
-            cur.execute("DELETE FROM journal_entries WHERE device_id = ?", (device_id,))
+            cur.execute("DELETE FROM scan_history WHERE device_id = ? AND user_id IS NULL", (device_id,))
+            cur.execute("DELETE FROM cellar_bottles WHERE device_id = ? AND user_id IS NULL", (device_id,))
+            cur.execute("DELETE FROM journal_entries WHERE device_id = ? AND user_id IS NULL", (device_id,))
             con.commit()
 
     def reserve_daily_scan(self, limit: Optional[int] = None, day_str: Optional[str] = None) -> bool:

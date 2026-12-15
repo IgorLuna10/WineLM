@@ -23,9 +23,9 @@ def test_health_and_healthz_endpoints():
 
 
 def test_device_id_validation_required():
-    # Requests without X-Device-ID should fail with 422 or 400
+    # Requests without Authorization or X-Device-ID fail with 401 auth_required (or 400/422)
     res = client.get("/api/v1/history")
-    assert res.status_code in (400, 422)
+    assert res.status_code in (400, 401, 422)
 
     # Invalid UUID should fail with 400
     res = client.get("/api/v1/history", headers={"X-Device-ID": "not-a-uuid"})
