@@ -1,20 +1,5 @@
 @import "tailwindcss";
-
-@theme {
-  --font-sans: 'Inter Variable', system-ui, sans-serif;
-  --font-serif: 'Playfair Display Variable', Georgia, serif;
-
-  /* WineLM "Vibe" Dark Palette — edit these tokens to retune accent/surfaces globally */
-  --color-canvas: #0A0A0F;
-  --color-surface: #14141D;
-  --color-surface-2: #1D1D29;
-  --color-wine: #E11D48;
-  --color-wine-dark: #BE123C;
-  --color-wine-light: #FB7185;
-  --color-wine-soft: rgba(225, 29, 72, 0.14);
-  --color-cream: #0A0A0F;
-  --color-gold: #F59E0B;
-}
+@import "./design/tokens.css";
 
 html {
   font-family: var(--font-sans);
@@ -29,7 +14,7 @@ body {
   overscroll-behavior: none;
   -webkit-tap-highlight-color: transparent;
   background-color: var(--color-canvas);
-  color: #F4F4F5;
+  color: #F6EFEA;
 }
 
 /* Smooth mobile tap and scroll styling */
@@ -39,7 +24,7 @@ body {
 
 /* Accessible focus visible outlines (WCAG 2.2 AA) */
 :focus-visible {
-  outline: 2px solid var(--color-wine);
+  outline: 2px solid var(--color-wine-light);
   outline-offset: 2px;
 }
 
@@ -56,6 +41,12 @@ body {
   border-width: 0;
 }
 
+/* Subtle glass utility for tab bar & sticky bars (§8.2 & §8.6) */
+.cellar-glass {
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+}
+
 /* Reduced motion support */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
@@ -66,7 +57,7 @@ body {
   }
 }
 
-/* Driver.js coach-mark dark Vibe theme */
+/* Driver.js coach-mark Cellar Night theme */
 .driver-overlay {
   z-index: 10000 !important;
 }
@@ -82,15 +73,15 @@ body {
   margin-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
   border-radius: 1.5rem;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  background-color: #181822;
-  color: #F4F4F5;
+  background-color: #1E141A;
+  color: #F6EFEA;
   padding: 1rem 1.15rem;
-  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.8);
   font-family: var(--font-sans);
 }
 
 .driver-popover.winelm-tour-popover .driver-popover-description {
-  color: #E4E4E7;
+  color: #E7DADF;
   font-size: 0.9375rem;
   line-height: 1.5;
   margin: 0;
@@ -103,13 +94,13 @@ body {
 }
 
 .driver-popover.winelm-tour-popover .driver-popover-progress-text {
-  color: #A1A1AA;
+  color: #B9A9AD;
   font-size: 0.75rem;
   font-weight: 600;
 }
 
 .driver-popover.winelm-tour-popover button.driver-popover-next-btn {
-  background-color: #E11D48;
+  background-color: #B32552;
   color: #ffffff;
   border: none;
   border-radius: 0.75rem;
@@ -120,12 +111,12 @@ body {
 }
 
 .driver-popover.winelm-tour-popover button.driver-popover-next-btn:hover {
-  background-color: #BE123C;
+  background-color: #8E1B40;
 }
 
 .driver-popover.winelm-tour-popover button.driver-popover-prev-btn {
   background-color: rgba(255, 255, 255, 0.08);
-  color: #D4D4D8;
+  color: #E7DADF;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 0.75rem;
   padding: 0.45rem 0.75rem;

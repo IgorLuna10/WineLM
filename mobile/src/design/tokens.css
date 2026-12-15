@@ -1,0 +1,37 @@
+/* WineLM "Cellar Night" Design Tokens (§8.2) */
+
+@theme {
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-serif: 'Playfair Display Variable', Georgia, serif;
+
+  /* Cellar Night Surfaces */
+  --color-canvas: #0D090C;
+  --color-surface: #150E12;
+  --color-surface-2: #1E141A;
+  --color-cream: #0D090C;
+
+  /* Brand & Accents */
+  --color-wine: #B32552;
+  --color-wine-dark: #8E1B40;
+  --color-wine-light: #E8557B;
+  --color-wine-soft: rgba(179, 37, 82, 0.16);
+  --color-champagne: #F2DDAA;
+  --color-gold: #F5B94A;
+
+  /* Semantic Status */
+  --color-ok: #41D6A0;
+  --color-warn: #F5B94A;
+  --color-bad: #FF6B7A;
+}
+
+:root {
+  --bg-0: #0D090C;
+  --bg-1: #150E12;
+  --bg-2: #1E141A;
+  --stroke: rgba(255, 255, 255, 0.08);
+  --text-hi: #F6EFEA;
+  --text-mid: #B9A9AD;
+  --text-low: #7C6B71;
+  --brand: #B32552;
+  --champagne: #F2DDAA;
+}

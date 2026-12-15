@@ -4,10 +4,12 @@ import { hasConsent } from './lib/consent';
 import { AuthProvider } from './auth/AuthProvider';
 import Onboarding from './screens/Onboarding';
 import TabBar from './components/TabBar';
+import Home from './screens/Home';
 import Scan from './screens/Scan';
 import Result from './screens/Result';
 import History from './screens/History';
 import Cellar from './screens/Cellar';
+import Me from './screens/Me';
 import WelcomeModal from './tutorial/WelcomeModal';
 import TutorialDebugBadge from './tutorial/TutorialDebugBadge';
 import { useTour } from './tutorial/useTour';
@@ -63,9 +65,11 @@ export default function App() {
           <main id="main-mobile-content" className="flex-1 overflow-y-auto px-4 pb-32">
             <Routes>
               <Route path="/" element={<Scan />} />
+              <Route path="/home" element={<Home />} />
               <Route path="/result" element={<Result />} />
               <Route path="/history" element={<History />} />
               <Route path="/cellar" element={<Cellar />} />
+              <Route path="/me" element={<Me />} />
             </Routes>
           </main>
           <TabBar />

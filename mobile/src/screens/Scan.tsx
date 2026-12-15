@@ -8,6 +8,8 @@ import { PRIVACY_URL } from '../lib/config';
 import { hasAiConsent } from '../lib/consent';
 import QuotaPill from '../billing/QuotaPill';
 import { useEntitlements } from '../billing/useEntitlements';
+import ReadingOverlay from '../design/components/ReadingOverlay';
+import { hapticPrimary, hapticSuccess, hapticWarning } from '../lib/haptics';
 import { CameraIcon } from '../components/Icons';
 import { LogoMark, Wordmark } from '../components/Logo';
 import SettingsModal from '../components/SettingsModal';
@@ -54,16 +56,20 @@ export default function Scan() {
   async function submit() {
     if (!front) return;
     if (!aiAllowed) {
+      void hapticWarning();
       setError('AI label processing is turned off in Settings. Re-enable it to scan bottles.');
       return;
     }
+    void hapticPrimary();
     setBusy(true);
     setError(null);
     try {
       const result = await explain(front.blob, back?.blob);
+      void hapticSuccess();
       void refreshMe();
       nav('/result', { state: { result } });
     } catch (e) {
+      void hapticWarning();
       if (e instanceof ApiError && e.status === 402 && e.code === 'quota_exceeded') {
         const limitNum = Number(e.extras?.limit ?? (plan === 'guest' ? 3 : 10));
         const resetsAt = (e.extras?.resets_at as string | null | undefined) ?? null;
@@ -320,6 +326,8 @@ export default function Scan() {
           </a>
         </footer>
       </div>
+
+      <ReadingOverlay visible={busy} />
 
       <SettingsModal
         isOpen={settingsOpen}
