@@ -42,8 +42,9 @@ userdata.sqlite
 .idea/
 *.swp
 
-# Tests & local docs (keep local only)
-tests/
-mobile/src/test/
+# Local docs & private golden-set eval photos (keep local only)
 mobile/ios/Test.swift
 docs/APP_AND_CODE_GUIDE.md
+eval/cases.jsonl
+eval/images/
+eval/*.json

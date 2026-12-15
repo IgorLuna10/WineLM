@@ -1,0 +1,1 @@
+{"id": "sample_lynch_bages_2018", "images": ["tests/fixtures/sample_bottle.jpg"], "expected": {"producer": "Château Lynch-Bages", "vintage": 2018, "appellation": "Pauillac", "wine_type": "red", "grapes": ["Cabernet Sauvignon", "Merlot"]}}

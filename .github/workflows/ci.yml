@@ -9,6 +9,20 @@ on:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: winelm
+          POSTGRES_PASSWORD: winelm_ci_password
+          POSTGRES_DB: winelm
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,15 +34,20 @@ jobs:
           pip install -r requirements.txt pytest pytest-asyncio
       - name: Syntax check & import smoke test
         run: |
-          python -m compileall -q app
+          python -m compileall -q app eval scripts migrations
           python -c "from app.main import app; assert app.title"
-      - name: Run pytest (when tests/ is present)
-        run: |
-          if [ -d tests ]; then
-            python -m pytest -v
-          else
-            echo "tests/ directory is gitignored; skipping unit suite in CI."
-          fi
+      - name: Run Alembic migrations against Postgres 16
+        env:
+          DATABASE_URL: postgresql://winelm:winelm_ci_password@127.0.0.1:5432/winelm
+        run: alembic upgrade head
+      - name: Run pytest (SQLite mode)
+        run: python -m pytest -v
+      - name: Run pytest (PostgreSQL 16 mode)
+        env:
+          DATABASE_URL: postgresql://winelm:winelm_ci_password@127.0.0.1:5432/winelm
+        run: python -m pytest -v
+      - name: Run F24 eval harness smoke check
+        run: python eval/run_eval.py --cases eval/cases.sample.jsonl
 
   mobile:
     runs-on: ubuntu-latest
@@ -46,10 +65,5 @@ jobs:
         run: npm ci
       - name: Typecheck & production build
         run: npm run build
-      - name: Run vitest (when mobile/src/test is present)
-        run: |
-          if [ -d src/test ]; then
-            npm test
-          else
-            echo "mobile/src/test is gitignored; skipping vitest in CI."
-          fi
+      - name: Run Vitest suite
+        run: npm test
