@@ -27,11 +27,11 @@ logger = logging.getLogger(__name__)
 # Primary model requested (override via GEMINI_MODEL env var)
 DEFAULT_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash")
 FALLBACK_MODELS = ["gemini-3.1-flash-lite", "gemini-4-hydrogen", "gemini-3.6-flash"]
-DEFAULT_PROJECT = "738731032656"
-DEFAULT_LOCATION = "us-central1"
 
 MAX_VLM_IMAGE_EDGE = 1280
 MIN_RESIZE_BYTES = 250_000
+MAX_IMAGE_PIXELS = 25_000_000  # 25 MP ceiling to prevent decompression bombs on 512 MB RAM
+Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS
 
 _LOOP_CLIENTS: weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, httpx.AsyncClient] = weakref.WeakKeyDictionary()
 
@@ -69,6 +69,8 @@ def _optimize_image_for_vlm(image_bytes: bytes) -> tuple[bytes, str]:
             optimized = buf.getvalue()
             if len(optimized) < len(image_bytes):
                 return optimized, "image/jpeg"
+    except Image.DecompressionBombError:
+        raise ValueError("Image pixel dimensions exceed safety limit.")
     except Exception:
         pass
     return image_bytes, mime_type
@@ -90,16 +92,12 @@ class GeminiFlashVLM(VLMBackend):
         self,
         api_key: Optional[str] = None,
         model: str = DEFAULT_MODEL,
-        project_id: Optional[str] = None,
-        location: str = DEFAULT_LOCATION,
     ):
         raw_key = (api_key or os.getenv("GEMINI_API_KEY") or "").strip()
         if raw_key.startswith("GEMINI_API_KEY="):
             raw_key = raw_key.split("=", 1)[1].strip()
         self.api_key = raw_key.strip("\"'") or None
         self.model = model
-        self.project_id = project_id or os.getenv("GOOGLE_CLOUD_PROJECT", DEFAULT_PROJECT)
-        self.location = location
         self.fallback = MockVLMBackend()
 
     async def extract_label(self, image_bytes: bytes, prompt: str, system_prompt: str) -> str:

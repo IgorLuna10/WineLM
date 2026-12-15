@@ -14,14 +14,16 @@ Endpoints:
 """
 
 import hashlib
+import io
 import logging
+import os
 import uuid
 from typing import Optional, List, Dict, Any
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException, Depends, Query, Header, Request, Response
 from fastapi.concurrency import run_in_threadpool
-from slowapi import Limiter
-from slowapi.util import get_remote_address
+from PIL import Image
 
+from app.core.rate_limit import limiter
 from app.schemas.response import FinalResponse
 from app.schemas.cellar import CellarBottleCreate, CellarBottleResponse, ScanHistoryItem
 from app.pipeline.orchestrator import WinePipeline
@@ -30,23 +32,18 @@ from app.data.db import SqliteWineDatabase
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
-
-def client_ip(request: Request) -> str:
-    """Uses X-Forwarded-For, Fly-Client-IP, or remote address to avoid proxy rate-limit sharing."""
-    forwarded = request.headers.get("x-forwarded-for")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
-    return request.headers.get("fly-client-ip") or get_remote_address(request)
-
-
-limiter = Limiter(key_func=client_ip)
-
 # Default singleton pipeline instance and database instance
 _pipeline_instance: Optional[WinePipeline] = None
 _db_instance: Optional[SqliteWineDatabase] = None
 
-MAX_UPLOAD_BYTES = 8 * 1024 * 1024
+MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_BYTES", str(8 * 1024 * 1024)))
+MAX_TOTAL_UPLOAD_BYTES = int(os.getenv("MAX_TOTAL_UPLOAD_BYTES", str(16 * 1024 * 1024)))
+MAX_UPLOAD_FILES = 3
+MAX_IMAGE_PIXELS = 25_000_000
+MAX_ADDITIONAL_CONTEXT_LEN = 200
+MAX_CELLAR_BOTTLES_PER_DEVICE = int(os.getenv("MAX_CELLAR_BOTTLES", "500"))
 ALLOWED_TYPES = {"image/jpeg", "image/png", "image/heic", "image/webp"}
+Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS
 
 
 def looks_like_image(data: bytes) -> bool:
@@ -84,20 +81,39 @@ def device_id(x_device_id: str = Header(..., description="Unique client device U
         raise HTTPException(status_code=400, detail="Invalid or missing X-Device-ID header.")
 
 
-async def read_limited(f: UploadFile) -> bytes:
-    """Validates MIME type, enforces MAX_UPLOAD_BYTES, and verifies magic bytes on uploaded files."""
+async def read_limited(f: UploadFile, max_bytes: int = MAX_UPLOAD_BYTES) -> bytes:
+    """Validates MIME type, enforces byte limits, magic bytes, and pixel ceiling."""
     if f.content_type not in ALLOWED_TYPES:
         raise HTTPException(
             status_code=415,
             detail=f"Unsupported image type '{f.content_type}'. Allowed types: {', '.join(sorted(ALLOWED_TYPES))}",
         )
-    data = await f.read(MAX_UPLOAD_BYTES + 1)
-    if len(data) > MAX_UPLOAD_BYTES:
-        raise HTTPException(status_code=413, detail=f"Image file '{f.filename}' exceeds 8MB limit.")
+    cap = min(MAX_UPLOAD_BYTES, max_bytes)
+    if cap <= 0:
+        raise HTTPException(status_code=413, detail="Total upload size exceeds limit.")
+    data = await f.read(cap + 1)
+    if len(data) > cap:
+        raise HTTPException(status_code=413, detail=f"Image file '{f.filename}' exceeds size limit.")
     if len(data) == 0:
         raise HTTPException(status_code=400, detail=f"Uploaded file '{f.filename}' is empty.")
     if not looks_like_image(data):
         raise HTTPException(status_code=415, detail="That file is not a supported image.")
+
+    # Header-only pixel dimension check to block decompression bombs before Gemini/Pillow resize
+    if not (data[4:8] == b"ftyp" and data[8:12] in (b"heic", b"heix", b"mif1", b"msf1")):
+        try:
+            with Image.open(io.BytesIO(data)) as img:
+                w, h = img.size
+                if w * h > MAX_IMAGE_PIXELS:
+                    raise HTTPException(status_code=413, detail="Image resolution is too large.")
+        except HTTPException:
+            raise
+        except Image.DecompressionBombError:
+            raise HTTPException(status_code=413, detail="Image resolution is too large.")
+        except Exception:
+            # Allow graceful pass-through if header cannot be parsed cleanly here
+            pass
+
     return data
 
 
@@ -142,10 +158,24 @@ async def explain_wine(
 
     if not upload_list:
         raise HTTPException(status_code=400, detail="At least one image file must be uploaded.")
+    if len(upload_list) > MAX_UPLOAD_FILES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"You can upload at most {MAX_UPLOAD_FILES} photos per scan.",
+        )
+
+    ctx_text = (additional_context or "").strip()
+    if len(ctx_text) > MAX_ADDITIONAL_CONTEXT_LEN:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Additional context must be {MAX_ADDITIONAL_CONTEXT_LEN} characters or fewer.",
+        )
 
     image_bytes_list: List[bytes] = []
+    remaining_total = MAX_TOTAL_UPLOAD_BYTES
     for f in upload_list:
-        b = await read_limited(f)
+        b = await read_limited(f, max_bytes=remaining_total)
+        remaining_total -= len(b)
         image_bytes_list.append(b)
 
     # Global daily cap reservation (spend control before costly Gemini calls)
@@ -161,7 +191,7 @@ async def explain_wine(
     try:
         response = await pipeline.process_images(
             images=image_bytes_list,
-            additional_context=additional_context or "",
+            additional_context=ctx_text,
         )
 
         try:
@@ -185,7 +215,9 @@ async def explain_wine(
 # Backend Scan History Endpoints (Scoped by device_id)
 # -------------------------------------------------------------
 @router.get("/api/v1/history", response_model=List[ScanHistoryItem], tags=["history"])
+@limiter.limit("60/minute")
 def get_history(
+    request: Request,
     limit: int = Query(default=30, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
     dev_id: str = Depends(device_id),
@@ -196,7 +228,9 @@ def get_history(
 
 
 @router.get("/api/v1/history/{scan_id}", tags=["history"])
+@limiter.limit("60/minute")
 def get_history_detail(
+    request: Request,
     scan_id: str,
     dev_id: str = Depends(device_id),
     db: SqliteWineDatabase = Depends(get_db),
@@ -212,7 +246,9 @@ def get_history_detail(
 # Backend Cellar Management Endpoints (Scoped by device_id)
 # -------------------------------------------------------------
 @router.get("/api/v1/cellar", response_model=List[CellarBottleResponse], tags=["cellar"])
+@limiter.limit("60/minute")
 def get_cellar(
+    request: Request,
     limit: int = Query(default=100, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
     dev_id: str = Depends(device_id),
@@ -223,17 +259,26 @@ def get_cellar(
 
 
 @router.post("/api/v1/cellar", response_model=CellarBottleResponse, tags=["cellar"])
+@limiter.limit("30/minute")
 def add_bottle_to_cellar(
+    request: Request,
     bottle: CellarBottleCreate,
     dev_id: str = Depends(device_id),
     db: SqliteWineDatabase = Depends(get_db),
 ):
     """Saves a bottle to the persistent cellar inventory for this device."""
+    if db.count_cellar_bottles(dev_id) >= MAX_CELLAR_BOTTLES_PER_DEVICE:
+        raise HTTPException(
+            status_code=403,
+            detail="Cellar bottle limit reached for this device.",
+        )
     return db.add_cellar_bottle(bottle.model_dump(), device_id=dev_id)
 
 
 @router.delete("/api/v1/cellar/{bottle_id}", tags=["cellar"])
+@limiter.limit("30/minute")
 def delete_bottle_from_cellar(
+    request: Request,
     bottle_id: str,
     dev_id: str = Depends(device_id),
     db: SqliteWineDatabase = Depends(get_db),
@@ -249,7 +294,9 @@ def delete_bottle_from_cellar(
 # Privacy / Data Deletion Endpoints (GDPR & App Store compliance)
 # -------------------------------------------------------------
 @router.delete("/api/v1/me", status_code=204, tags=["privacy"])
+@limiter.limit("10/minute")
 def delete_my_data(
+    request: Request,
     dev_id: str = Depends(device_id),
     db: SqliteWineDatabase = Depends(get_db),
 ):
@@ -262,8 +309,10 @@ def delete_my_data(
 # Canonical Database Query Endpoints (Read-only Catalog)
 # -------------------------------------------------------------
 @router.get("/api/v1/wines/search", tags=["wines"])
+@limiter.limit("60/minute")
 def search_wines(
-    q: str = Query(..., min_length=2, description="Search query string"),
+    request: Request,
+    q: str = Query(..., min_length=2, max_length=100, description="Search query string"),
     limit: int = Query(default=20, ge=1, le=50),
     db: SqliteWineDatabase = Depends(get_db),
 ):

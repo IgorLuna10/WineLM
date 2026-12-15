@@ -170,6 +170,20 @@ def _salvage_truncated_json(raw_str: str) -> Optional[Dict[str, Any]]:
     return None
 
 
+def _sanitize_uncertainties(items: List[str]) -> List[str]:
+    """Strips URLs and control characters from VLM-supplied uncertainty notices."""
+    cleaned: List[str] = []
+    for raw in items:
+        if not raw:
+            continue
+        text = re.sub(r"https?://\S+", "", str(raw))
+        text = re.sub(r"[\x00-\x1f\x7f]+", " ", text)
+        text = re.sub(r"\s+", " ", text).strip()[:240]
+        if text and text not in cleaned:
+            cleaned.append(text)
+    return cleaned
+
+
 def _parse_extraction_output(raw_json_str: str) -> tuple[ExtractionOutput, bool]:
     """Parses raw VLM JSON into ExtractionOutput with fenced & truncated-JSON recovery.
 
@@ -177,13 +191,16 @@ def _parse_extraction_output(raw_json_str: str) -> tuple[ExtractionOutput, bool]
     """
     cleaned = _strip_json_fences(raw_json_str)
     try:
-        return ExtractionOutput.model_validate_json(cleaned), True
+        parsed = ExtractionOutput.model_validate_json(cleaned)
+        parsed.uncertainties = _sanitize_uncertainties(parsed.uncertainties)
+        return parsed, True
     except Exception as first_err:
         # Try extracting JSON dict directly or salvaging complete fields if truncated
         salvaged = _salvage_truncated_json(cleaned)
         if salvaged:
             try:
                 parsed = ExtractionOutput.model_validate(salvaged)
+                parsed.uncertainties = _sanitize_uncertainties(parsed.uncertainties)
                 logger.warning("Recovered partial ExtractionOutput from truncated VLM JSON: %s", first_err)
                 return parsed, True
             except Exception as salvage_err:

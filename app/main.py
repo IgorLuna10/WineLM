@@ -8,9 +8,10 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
-from slowapi import Limiter, _rate_limit_exceeded_handler
-from slowapi.util import get_remote_address
+from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
+
+from app.core.rate_limit import limiter
 
 logger = logging.getLogger("winelm")
 logging.getLogger("httpx").setLevel(logging.WARNING)
@@ -32,16 +33,6 @@ if sentry_dsn:
     except Exception:
         pass
 
-
-def client_ip(request: Request) -> str:
-    """Uses X-Forwarded-For, Fly-Client-IP, or remote address to avoid proxy rate-limit sharing."""
-    forwarded = request.headers.get("x-forwarded-for")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
-    return request.headers.get("fly-client-ip") or get_remote_address(request)
-
-
-limiter = Limiter(key_func=client_ip)
 
 app = FastAPI(
     title="WineLM Wine Explanation API",
@@ -76,6 +67,18 @@ async def add_security_headers(request: Request, call_next):
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     response.headers["Permissions-Policy"] = "camera=(self), microphone=(), geolocation=()"
+    response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline'; "
+        "style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data: blob:; "
+        "font-src 'self'; "
+        "connect-src 'self'; "
+        "frame-ancestors 'none'; "
+        "base-uri 'self'; "
+        "form-action 'self'"
+    )
     return response
 
 
@@ -87,22 +90,27 @@ async def reject_large_bodies(request: Request, call_next):
     return await call_next(request)
 
 
-# CORS configuration allowing mobile app, Netlify deployments, and Hugging Face Spaces
+# Strict CORS allowlist (exact origins only; localhost enabled only outside production)
 allowed_origins_env = os.getenv("ALLOWED_ORIGINS", "")
 custom_origins = [o.strip() for o in allowed_origins_env.split(",") if o.strip()]
+base_origins = [
+    "capacitor://localhost",
+    "https://winelm-api.onrender.com",
+    *custom_origins,
+]
+if os.getenv("REQUIRE_LIVE_VLM") != "1":
+    base_origins.extend([
+        "http://localhost:5173",
+        "http://localhost:3000",
+        "http://127.0.0.1:5173",
+    ])
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "capacitor://localhost",
-        "http://localhost:5173",
-        "http://localhost:3000",
-        *custom_origins,
-    ],
-    allow_origin_regex=r"https://winelm[a-z0-9-]*\.(netlify\.app|hf\.space|onrender\.com)",
+    allow_origins=list(dict.fromkeys(base_origins)),
     allow_credentials=False,
     allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
-    allow_headers=["*"],
+    allow_headers=["Content-Type", "X-Device-ID", "Authorization", "Idempotency-Key"],
 )
 
 # API routes

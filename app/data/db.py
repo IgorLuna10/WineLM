@@ -448,6 +448,13 @@ class SqliteWineDatabase:
             """, (device_id, limit, offset))
             return [dict(r) for r in cur.fetchall()]
 
+    def count_cellar_bottles(self, device_id: str) -> int:
+        """Returns the total number of cellar entries owned by device_id."""
+        with self.get_user_connection() as con:
+            cur = con.cursor()
+            cur.execute("SELECT COUNT(*) FROM cellar_bottles WHERE device_id = ?", (device_id,))
+            return int(cur.fetchone()[0])
+
     def delete_cellar_bottle(self, bottle_id: str, device_id: str) -> bool:
         """Deletes a bottle from the cellar inventory matching the device ID."""
         with self.get_user_connection() as con:

@@ -609,7 +609,8 @@
         window: "2024–2040",
         glass: "Bordeaux Grand Cru",
         structure: { acidity: 3, tannins: 4, body: 5 },
-        pairings: "<strong>Recommended:</strong> Roasted rack of lamb, ribeye steak with marrow sauce, aged Comté.<br><strong>Avoid:</strong> Delicate poached fish, citrus-forward salads, and heavily spiced curries."
+        recommended: "Roasted rack of lamb, ribeye steak with marrow sauce, aged Comté.",
+        avoid: "Delicate poached fish, citrus-forward salads, and heavily spiced curries."
       },
       faiveley: {
         producer: "Domaine Faiveley",
@@ -627,7 +628,8 @@
         window: "2023–2032",
         glass: "Burgundy Balloon",
         structure: { acidity: 4, tannins: 2, body: 3 },
-        pairings: "<strong>Recommended:</strong> Duck breast with cherry reduction, roasted quail, mushroom risotto.<br><strong>Avoid:</strong> Heavy barbecue ribs, spicy Mexican cuisine, and overpowering blue cheeses."
+        recommended: "Duck breast with cherry reduction, roasted quail, mushroom risotto.",
+        avoid: "Heavy barbecue ribs, spicy Mexican cuisine, and overpowering blue cheeses."
       }
     };
 
@@ -668,11 +670,28 @@
       if (elDecant) elDecant.textContent = data.decant;
       if (elWindow) elWindow.textContent = data.window;
       if (elGlass) elGlass.textContent = data.glass;
-      if (elPairings) elPairings.innerHTML = data.pairings;
+      if (elPairings) {
+        elPairings.textContent = "";
+        const recStrong = document.createElement("strong");
+        recStrong.textContent = "Recommended: ";
+        elPairings.appendChild(recStrong);
+        elPairings.appendChild(document.createTextNode(data.recommended));
+        elPairings.appendChild(document.createElement("br"));
+        const avoidStrong = document.createElement("strong");
+        avoidStrong.textContent = "Avoid: ";
+        elPairings.appendChild(avoidStrong);
+        elPairings.appendChild(document.createTextNode(data.avoid));
+      }
 
       // Update grapes list
       if (elGrapes) {
-        elGrapes.innerHTML = data.grapes.map(g => `<span class="grape-tag">${g}</span>`).join("");
+        elGrapes.textContent = "";
+        data.grapes.forEach(g => {
+          const span = document.createElement("span");
+          span.className = "grape-tag";
+          span.textContent = g;
+          elGrapes.appendChild(span);
+        });
       }
 
       // Update structure meters
